@@ -1,0 +1,19 @@
+{
+  "name": "museum",
+  "version": "1.0.0",
+  "description": "Macro Desk | The Kahn Museum",
+  "scripts": {
+    "test": "python3 scripts/check.py",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "type": "module",
+  "dependencies": {
+    "three": "^0.180.0",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "private": true
+}

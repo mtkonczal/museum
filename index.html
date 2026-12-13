@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Macro Desk | The Kahn Museum</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./museum.css" />
+  </head>
+  <body style="margin: 0">
+    <main id="stage"></main>
+    <div id="loading">Opening the museum…</div>
+    <header>
+      <div><small>Macro Desk</small><strong>The Kahn Museum</strong></div>
+      <span id="where"></span>
+    </header>
+    <nav>
+      <button id="mapButton" title="Floor plan (M)">
+        <svg
+          width="22"
+          height="19"
+          viewBox="0 0 24 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+        >
+          <path d="M1 4L8 1L16 4L23 1V16L16 19L8 16L1 19Z M8 1V16 M16 4V19" />
+        </svg>
+        Floor plan</button
+      ><button id="helpButton">Controls</button>
+    </nav>
+    <footer>
+      <button id="view"><kbd>V</kbd> View exhibits</button>
+      <section hidden id="browse">
+        <button id="back" aria-label="Previous chart">←</button
+        ><button id="read"></button
+        ><button id="next" aria-label="Next chart">→</button
+        ><button id="leave">Wander</button>
+      </section>
+    </footer>
+    <dialog id="map">
+      <button class="close" aria-label="Close">×</button>
+      <h1>Floor plan</h1>
+      <p>Select a gallery to travel there.</p>
+      <svg viewBox="-41 -38 82 76" id="plan"></svg>
+      <p><i></i> Just updated <b>▲</b> Your position</p>
+    </dialog>
+    <dialog id="help">
+      <button class="close" aria-label="Close">×</button>
+      <h1>Visiting the museum</h1>
+      <p>
+        Drag to look around. Click the floor to glide or use W A S D to walk.
+        Hold Shift to move faster.
+      </p>
+      <p>
+        Press M to travel between galleries. Walking or dragging cancels a trip.
+      </p>
+      <p>
+        Press V to focus on an exhibit. Use ← and → to browse the room. Click a
+        chart or press Enter to read it. Escape steps back.
+      </p>
+      <label><input type="checkbox" id="ix" /> Invert X</label>
+      <label><input type="checkbox" id="iy" /> Invert Y</label>
+    </dialog>
+    <dialog id="reader">
+      <button class="close" aria-label="Close">×</button>
+      <article>
+        <div id="picture"></div>
+        <aside>
+          <small id="collection"></small>
+          <h1 id="headline"></h1>
+          <p id="notes"></p>
+          <p id="source"></p>
+          <div id="exports">
+            <button>COPY</button><button>PNG</button><button>CSV</button>
+          </div>
+          <output id="status"></output>
+        </aside>
+      </article>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

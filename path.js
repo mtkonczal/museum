@@ -1,0 +1,142 @@
+// Navigation uses the same local metre coordinates as the modeled galleries.
+const clamp = (a, l, h) => Math.max(l, Math.min(h, a));
+export function geography({ rooms, court: c, opening }) {
+  const X = c.x + c.walk,
+    Z = c.z + c.walk;
+  for (const r of rooms) {
+    const a = Math.round(Math.cos((r.turn * Math.PI) / 2)),
+      b = Math.round(Math.sin((r.turn * Math.PI) / 2));
+    r.world = (x, z) => [r.x + a * x + b * z, r.z - b * x + a * z];
+    r.local = (x, z) => [
+      a * (x - r.x) - b * (z - r.z),
+      b * (x - r.x) + a * (z - r.z),
+    ];
+  }
+  function room(x, z) {
+    return rooms.find((r) => {
+      let [u, v] = r.local(x, z);
+      return Math.abs(u) < r.w / 2 && v > 0 && v <= r.d;
+    });
+  }
+  function ground(x, z, upper = false) {
+    if (Math.abs(x) <= X && Math.abs(z) <= Z) {
+      const a = Math.abs(x),
+        b = Math.abs(z);
+      if (a > X - 0.33 || b > Z - 0.33) {
+        if (
+          !rooms.some((r) => {
+            let [u, v] = r.local(x, z);
+            return (
+              Math.abs(v) < 0.4 && Math.abs(u - r.door) < opening / 2 - 0.28
+            );
+          })
+        )
+          return null;
+      }
+      if (Math.abs(a - c.x) < 0.23 && b < c.z + 0.1 && b > 2.8) return null;
+      if (
+        Math.abs(b - c.z) < 0.23 &&
+        a < c.x + 0.1 &&
+        a > 2.8 &&
+        Math.abs(x - c.bridge) > 1.62
+      )
+        return null;
+      if (Math.abs(a - 12.2) < 1.05 && b < 7.02) return null;
+      if (a < c.pool[0] && b < c.pool[1]) {
+        if (
+          !c.stones.some(
+            ([u, v]) => Math.abs(x - u) < 0.74 && Math.abs(z - v) < 0.66,
+          )
+        )
+          return null;
+        return -c.depth + 0.08;
+      }
+      return -c.depth * clamp(Math.min(c.x - a, c.z - b) / 2, 0, 1);
+    }
+    const r = room(x, z);
+    if (!r) return null;
+    const [u, v] = r.local(x, z);
+    if (
+      Math.abs(u) > r.w / 2 - 0.43 ||
+      v > r.d - 0.36 ||
+      (v < 0.32 && Math.abs(u - r.door) > opening / 2 - 0.28)
+    )
+      return null;
+    if (r.stairs) {
+      const [p, q, w, d, h] = r.stairs;
+      if (v <= q && upper)
+        return (u > p - w / 2 + 0.16 && u < p + w / 2 - 0.16) || v < q - 0.19
+          ? h
+          : null;
+      if (v > q && v < q + d && Math.abs(u - p) < w / 2 + 0.19) {
+        if (Math.abs(u - p) > w / 2 - 0.18) return null;
+        return (h * (q + d - v)) / d;
+      }
+    }
+    if (
+      r.blocks.some(
+        ([a, b, w, d]) =>
+          Math.abs(u - a) < w / 2 + 0.24 && Math.abs(v - b) < d / 2 + 0.24,
+      )
+    )
+      return null;
+    return 0;
+  }
+  // Sample segments including elevation so routes cannot cut across railings or stairs.
+  function line(a, b) {
+    let n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.11) || 1,
+      h = a[2];
+    for (let i = 1; i <= n; i++) {
+      let t = i / n,
+        H = ground(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, h > 3);
+      if (H === null || Math.abs(h - H) > 0.18) return false;
+      h = H;
+    }
+    return Math.abs(h - b[2]) < 0.14;
+  }
+  function route(start, end) {
+    if (line(start, end)) return [end];
+    const queue = [start],
+      seen = new Set(),
+      prev = new Map();
+    for (let i = 0; i < queue.length; i++) {
+      const p = queue[i];
+      if (Math.hypot(p[0] - end[0], p[1] - end[1]) < 0.85 && line(p, end)) {
+        let path = [end];
+        for (let q = p; q; q = prev.get(q)) path.push(q);
+        let result = [];
+        for (let j = path.length - 1; j > 0;) {
+          let k = 0;
+          while (k < j - 1 && !line(path[j], path[k])) k++;
+          result.push(path[k]);
+          j = k;
+        }
+        return result;
+      }
+      for (const [dx, dz] of [
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const x = Math.round(p[0] * 2 + dx) / 2,
+          z = Math.round(p[1] * 2 + dz) / 2;
+        const h = ground(x, z, p[2] > 3);
+        if (h === null || Math.abs(h - p[2]) > 0.45) continue;
+        const key = (x + 50) * 1000 + z * 2 + (h > 3 ? 1e6 : 0);
+        if (seen.has(key)) continue;
+        let q = [x, z, h];
+        if (!line(p, q)) continue;
+        seen.add(key);
+        prev.set(q, p);
+        queue.push(q);
+      }
+    }
+    return null;
+  }
+  return { room, ground, route, line };
+}

@@ -1,0 +1,187 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { kit } from "./tools";
+import { mats as m, loader, basic, standard, random } from "../materials";
+import { exhibit } from "../charts";
+import { special } from "./special";
+const pi = Math.PI;
+export function vault(k, r, opening) {
+  const { box, rod, add, light } = k,
+    W = r.w / 2,
+    D = r.d,
+    R = r.id === "entry" ? W : W / 2;
+  for (const x of R === W ? [0] : [-R, R]) {
+    const arc = (t, z) => [x + R * Math.cos(t), 4.5 + 2.5 * Math.sin(t), z];
+    for (const z of [0, D]) {
+      for (let j = 0; j < 40; j++) {
+        const a = (j * pi) / 40,
+          b = a + pi / 40;
+        rod(z ? m.cement : m.bronze, arc(a, z), arc(b, z), z ? 0.18 : 0.075);
+        if (z)
+          box(
+            m.cement,
+            x + R * Math.cos((a + b) / 2),
+            4.5 + 1.25 * Math.sin(b),
+            D - 0.03,
+            Math.abs(R * (Math.cos(a) - Math.cos(b))) + 0.014,
+            2.5 * Math.sin(b) + 0.04,
+            0.15,
+          );
+      }
+    }
+    const shape = new T.Shape();
+    shape.moveTo(-R, 0);
+    shape.absellipse(0, 0, R, 2.5, pi, 0, true);
+    add(new T.ShapeGeometry(shape, 48), m.glass, x, 4.5, 0);
+    box(m.bronze, x, 4.5, 0, 2 * R, 0.1, 0.15);
+    box(m.bronze, x, 5.74, 0, 0.08, 2.5, 0.12);
+    if (Math.abs(x - r.door) < 1) {
+      for (const s of [-1, 1]) {
+        let edge = r.door + (s * opening) / 2,
+          outer = x + s * R;
+        box(
+          m.glass,
+          (outer + edge) / 2,
+          2.25,
+          0,
+          Math.abs(outer - edge),
+          4.5,
+          0.04,
+        );
+        for (let y of [edge, outer]) box(m.bronze, y, 2.25, 0, 0.09, 4.5, 0.16);
+      }
+      box(m.glass, r.door, 3.92, 0, opening, 1.14, 0.05);
+      box(m.bronze, x, 3.36, 0, 2 * R, 0.08, 0.15);
+    }
+    box(m.sky, x, 7.04, D / 2, 1.08, 0.05, D);
+    for (let z = 0; z < D; z += 2) {
+      box(m.silver, x, 6.98, z, 1, 0.07, 0.055);
+      for (let s of [-1, 1])
+        rod(m.bronze, [x + s * 0.24, 7, z], [x + s * 0.37, 6.42, z], 0.012);
+    }
+    for (let s of [-1, 1]) {
+      box(m.silver, x + s * 0.44, 6.42, D / 2, 0.38, 0.045, D, 0, 0, s * 0.19);
+      box(m.glow, x + s * 0.61, 6.49, D / 2, 0.035, 0.04, D);
+    }
+    light(x, 6.28, D / 2, 1.3, D, 4);
+  }
+  for (let s of [-1, 1]) {
+    for (let z = 0; z <= D; z += 4) {
+      box(m.cement, s * (W - 0.08), 2.25, z, 0.26, 4.5, 0.42);
+      box(m.oak, 0, 0.012, z, r.w, 0.023, 0.19);
+    }
+    box(m.cement, s * (W - 0.06), 4.42, D / 2, 0.4, 0.33, D);
+    box(m.oak, s * (W - 0.36), 0.014, D / 2, 0.16, 0.026, D);
+  }
+  if (W !== R) {
+    box(m.cement, 0, 4.39, D / 2, 0.52, 0.53, D);
+    box(m.oak, 0, 0.015, D / 2, 0.27, 0.029, D);
+    for (let z of [0, D]) box(m.cement, 0, 2.25, z, 0.5, 4.5, 0.45);
+  }
+}
+export async function build(r, renderer, opening) {
+  const group = r.group,
+    k = kit(group, renderer, r),
+    { box, shadow, label, block } = k;
+  const [model, map] = await Promise.all([
+    new GLTFLoader().loadAsync("./" + r.id + ".glb"),
+    loader.loadAsync("./" + r.id + ".jpg"),
+  ]);
+  map.flipY = false;
+  map.channel = 1;
+  map.colorSpace = T.SRGBColorSpace;
+  model.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const mat = m[o.material.name].clone();
+    mat.lightMap = map;
+    mat.lightMapIntensity = r.id === "study" ? 0.65 : r.id === "cpi" ? 1 : 2.05;
+    o.material = mat;
+    o.receiveShadow = true;
+    o.castShadow = true;
+  });
+  group.add(model.scene);
+  const W = r.w / 2,
+    D = r.d,
+    faces = [];
+  function art(i, ...args) {
+    faces.push(exhibit(r.charts[i], i, r, k, renderer, ...args));
+  }
+  function plinth(i, x, z, w = 2, yaw = 0, mat = m.stone) {
+    // Slope the stone top parallel to the reading panel, clear of its lower edge.
+    const base = new T.BoxGeometry(w - 0.23, 1, 1.02);
+    const points = base.attributes.position;
+    for (let j = 0; j < points.count; j++) {
+      points.setY(
+        j,
+        points.getY(j) > 0 ? 1.08 - points.getZ(j) / Math.tan(1.02) : 0,
+      );
+    }
+    base.computeVertexNormals();
+    const pedestal = k.add(base, mat, x, 0, z);
+    pedestal.rotation.y = yaw;
+    pedestal.castShadow = pedestal.receiveShadow = true;
+    block(x, z, w + 0.24, 1.36);
+    shadow(x, z, w - 0.23, 1.02);
+    box(m.bronze, x, 0.09, z, w - 0.18, 0.14, 1.06, yaw);
+    art(i, x, z, yaw, w, 1.14, -1.02);
+  }
+  if (r.id !== "cpi") {
+    for (let s of [-1, 1]) shadow(s * W, D / 2, 0.04, D);
+    shadow(0, D, r.w, 0.04);
+  }
+  if (["gdp", "cpi", "study"].includes(r.id))
+    special(r, k, art, plinth, opening);
+  else {
+    vault(k, r, opening);
+    if (r.partition) {
+      const [x, z, a, d] = r.partition;
+      block(x, z, a + 0.3, d + 0.32);
+      shadow(x, z, a, d);
+      for (let s of [-1, 1]) {
+        box(m.cement, x, 2.18, z + (s * d) / 2, 0.54, 4.36, 0.52);
+        label(
+          r.title.toUpperCase(),
+          s * (a / 2 + 0.05),
+          3.12,
+          z,
+          d - 0.85,
+          0.5,
+          (s * pi) / 2,
+        );
+        for (let i = 0; i < 2; i++)
+          art(
+            (s === 1 ? 0 : 2) + i,
+            s * (a / 2 + 0.12),
+            z + s * (1 - 2 * i) * d * 0.215,
+            (s * pi) / 2,
+            (d - 0.95) / 2 - 0.2,
+          );
+      }
+      plinth(4, r.id === "jobs" ? 3.1 : 3, 10.6, 2.05);
+      for (let i = 5; i < r.charts.length; i++)
+        art(
+          i,
+          i <= 7 ? W - 0.14 : -W + 0.14,
+          i <= 7 ? 6 + 4 * (i - 5) : 6 + 4 * (i - 8),
+          i <= 7 ? -pi / 2 : pi / 2,
+          2.65,
+        );
+    } else {
+      r.charts.forEach((_, i) => {
+        let s = i % 2 ? 1 : -1;
+        art(i, s * (W - 0.14), 2 + 4 * Math.floor(i / 2), (-s * pi) / 2, 2.58);
+      });
+      label(
+        r.title.toUpperCase(),
+        0,
+        3.2,
+        D - 0.08,
+        Math.min(W * 1.75, 10),
+        0.65,
+        pi,
+      );
+    }
+  }
+  await Promise.all(faces);
+  k.finish();
+}

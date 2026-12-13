@@ -1,0 +1,21 @@
+"""Check a build using only a static server mounted at /museum/."""
+import http.server, threading,tempfile,shutil,pathlib,functools
+from playwright.sync_api import sync_playwright
+with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
+ shutil.copytree('dist',pathlib.Path(tmp)/'museum')
+ handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
+ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler)
+ threading.Thread(target=server.serve_forever,daemon=True).start()
+ browser=p.chromium.launch(channel='chrome')
+ page=browser.new_page()
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+ page.goto('http://127.0.0.1:%d/museum/'%server.server_port)
+ page.wait_for_selector('[data-ready]',timeout=60000)
+ page.keyboard.press('v')
+ page.keyboard.press('Enter')
+ page.wait_for_selector('#reader[open]')
+ assert not errors,errors
+ browser.close();server.shutdown()
+ print('Static /museum/ passed.')
