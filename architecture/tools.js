@@ -78,7 +78,10 @@ export function kit(group, renderer, r) {
   function label(str, x, y, z, w, h, yaw = 0, color = "#35291f") {
     const ctx = canvas(2048, Math.round((2048 * h) / w));
     ctx.fillStyle = color;
-    ctx.font = "600 " + Math.round(ctx.canvas.height * 0.69) + "px Helvetica";
+    ctx.font =
+      "600 " +
+      Math.round(ctx.canvas.height * 0.69) +
+      (r.pit || r.id === "gdp" ? "px Georgia" : "px Helvetica");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(str, 1024, ctx.canvas.height * 0.53, 2020);

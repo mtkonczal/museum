@@ -2,6 +2,8 @@
 import bpy as b,json,sys,os
 from math import *
 from mathutils import Vector
+sys.path.insert(0,os.path.abspath('scripts'))
+from halls import halls
 op=b.ops
 root=os.path.abspath('public')
 os.makedirs('.bakes',exist_ok=True)
@@ -11,7 +13,7 @@ def build(r):
  op.wm.read_factory_settings(use_empty=True)
  scene=b.context.scene
  scene.render.engine='CYCLES'
- scene.cycles.samples=12
+ scene.cycles.samples=32 if 'flights' in r else 12
  scene.cycles.max_bounces=4
  scene.cycles.seed=42
  scene.world=b.data.worlds.new('Sky')
@@ -20,39 +22,42 @@ def build(r):
  scene.world.node_tree.nodes.get('Background').inputs[1].default_value=1.35
  name=r['id']
  out=root+'/'+name
- img=b.data.images.new('irradiance',1024,1024,float_buffer=True)
+ if name=='gdp':
+  from atrium_light import daylight
+  daylight(scene)
+  scene.cycles.samples=int(os.getenv('GDP_SAMPLES','128'))
+  scene.cycles.max_bounces=7
+  scene.cycles.diffuse_bounces=5
+ size=int(os.getenv('GDP_SIZE','3072')) if name=='gdp' else 1024
+ img=b.data.images.new('irradiance',size,size,float_buffer=True)
  verts=[];faces=[];types=[];uv=[]
  def quad(m,a,c,d,e):
   i=len(verts);verts.extend((x,-z,y) for x,y,z in [a,c,d,e])
   faces.append([i,i+1,i+2,i+3]);types.append(m)
   w=(Vector(a)-Vector(c)).length;h=(Vector(a)-Vector(e)).length
-  uv.extend([(0,0),(w,0),(w,h),(0,h)])
+  if name=='gdp':
+   normal=(Vector(c)-Vector(a)).cross(Vector(e)-Vector(a))
+   axis=max(range(3),key=lambda j:abs(normal[j]))
+   uv.extend([((z,y),(x,z),(x,y))[axis] for x,y,z in [a,c,d,e]])
+  elif m=='vault':
+   uv.extend([(z,acos(max(-1,min(1,x/8)))/pi) for x,y,z in [a,c,d,e]])
+  else:uv.extend([(0,0),(w,0),(w,h),(0,h)])
  def slab(m,x,X,z,Z,y,ceil=False):
   if ceil:z,Z=Z,z
   quad(m,(x,y,Z),(X,y,Z),(X,y,z),(x,y,z))
  w=r['w']/2;D=r['d'];h={'study':4.6,'cpi':4,'gdp':9}.get(name,4.5)
  mat={'study':'walnut','gdp':'cement'}.get(name,'stone')
- slab('parquet' if name=='study' else 'floor',-w,w,0,D,0)
+ if 'flights' not in r:slab('parquet' if name=='study' else 'floor',-w,w,0,D,0)
  def wall(m,x,z,X,Z,y,H):
   quad(m,(x,y,z),(X,y,Z),(X,H,Z),(x,H,z))
- if name!='cpi':
+ if 'flights' in r:halls(r,wall,slab,quad)
+ else:
   for s in [-1,1]:
    wall(mat,s*w,D if s<0 else 0,s*w,0 if s<0 else D,0,h)
   wall(mat,w,D,-w,D,0,h)
- if name=='gdp':
-  x,z,width,length,H,n=r['stairs']
-  slab('cement',-w,w,0,z,H);slab('cement',-w,w,0,z,H-.36,True)
-  wall('cement',-w,z,w,z,H-.36,H)
-  for i in range(n):
-   Z=z+length*(1-i/n);Y=H*(i+1)/n
-   slab('cement',x-width/2,x+width/2,Z-length/n,Z,Y)
-   wall('cement',x-width/2,Z,x+width/2,Z,0,Y)
-  for a,A,l,L in [(-w,-6,0,D),(6,w,0,D),(-6,6,0,4),(-6,6,D-4,D)]:
-   slab('cement',a,A,l,L,h,True)
-  for a,A in [(-w,-4),(5,w)]:wall('cement',a,0,A,0,0,h)
- elif name=='study':
+ if name=='study':
   for i in range(6):slab('walnut',-w,w,i*D/5-.16,i*D/5+.16,h,True)
- elif name!='cpi':
+ elif 'flights' not in r:
   bays=1 if name=='entry' else 2
   R=w/bays
   for j in range(bays):
@@ -76,6 +81,8 @@ def build(r):
   material=b.data.materials.new(m);material.use_nodes=True
   nodes=material.node_tree.nodes
   nodes.get('Principled BSDF').inputs[0].default_value=(.23,.11,.05,1) if m in ['walnut','parquet'] else (.66,.57,.46,1)
+  if name=='gdp':
+   nodes.get('Principled BSDF').inputs[0].default_value=(*{'oak':(.46,.22,.079),'cement':(.49,.45,.4),'floor':(.64,.56,.47)}[m],1)
   tex=nodes.new('ShaderNodeTexImage');tex.image=img;nodes.active=tex
   mesh.materials.append(material)
  for f,m in zip(mesh.polygons,types):f.material_index=mesh.materials.find(m)
@@ -83,10 +90,13 @@ def build(r):
  for u,p in zip(layer.data,uv):u.uv=p
  mesh.uv_layers.new(name='Light');mesh.uv_layers.active_index=1
  op.object.mode_set(mode='EDIT');op.mesh.select_all(action='SELECT')
- op.uv.smart_project(island_margin=.004,angle_limit=.8)
+ if name=='gdp':
+  op.mesh.remove_doubles(threshold=.00001)
+  op.uv.smart_project(island_margin=.0025,angle_limit=.95,margin_method='FRACTION')
+ else:op.uv.smart_project(island_margin=.004,angle_limit=.8)
  op.object.mode_set(mode='OBJECT')
  mesh.uv_layers[1].active_render=True
- op.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=4)
+ op.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=6 if name=='gdp' else 4)
  img.filepath_raw=os.path.abspath('.bakes/'+name+'.png');img.file_format='PNG';img.save()
  mesh.uv_layers[0].active_render=True
  op.export_scene.gltf(filepath=out+'.glb',export_format='GLB',use_selection=True,export_yup=True)

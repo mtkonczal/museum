@@ -1,0 +1,27 @@
+{
+  "edition": "2026-11",
+  "build": "build-20261211T004734Z-ca93",
+  "renderer": "696e77618c79b7b5a1194a939ea6f972b49fd71668a59e867830675081437d2f",
+  "mounts": {
+    "jobs-1": "jobs-payroll-revisions",
+    "jobs-2": "jobs-unemployment-rate",
+    "jobs-3": "jobs-wage-momentum",
+    "jobs-4": "jobs-prime-age",
+    "jobs-5": "jobs-flows-four-types",
+    "jobs-6": "jobs-flow-contributions",
+    "jobs-7": "jobs-u-to-nlf",
+    "jobs-8": "jobs-unemployment-reasons",
+    "jobs-9": "jobs-unemployment-duration",
+    "jobs-10": "jobs-unrate-change-by-group",
+    "jobs-11": "jobs-youth-unemployment",
+    "jobs-12": "jobs-sahm-rule",
+    "jobs-13": "jobs-industry-composition",
+    "jobs-14": "jobs-diffusion-index",
+    "jobs-15": "jobs-health-care-cumulative",
+    "jobs-16": "jobs-health-care-12m",
+    "jobs-17": "jobs-blue-collar-trend",
+    "jobs-18": "jobs-gender-monthly",
+    "jobs-19": "jobs-gender-12m",
+    "jobs-20": "jobs-gender-cumulative"
+  }
+}

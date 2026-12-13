@@ -1,9 +1,71 @@
+import { setEmployment } from "./architecture/employment-layout";
 import * as T from "three";
 import { canvas, ink, basic, mats as m } from "./materials";
 export async function manifest() {
   const result = await fetch("./manifest.json", { cache: "no-cache" });
   if (!result.ok) throw Error("Museum manifest unavailable");
-  return result.json();
+  const layout = await result.json();
+  const jobs = layout.rooms.find((r) => r.id === "jobs");
+  // External adapter fixtures supply their own complete prototype layout.
+  if (!jobs.charts.some((c) => c.imageUrl)) {
+    const published = await fetch("./exhibits/jobs.json", {
+      cache: "no-cache",
+    });
+    if (!published.ok) throw Error("Employment catalog unavailable");
+    setEmployment(jobs, await published.json());
+  }
+  const gdp = layout.rooms.find((r) => r.id === "gdp");
+  const response = await fetch("./exhibits/gdp.json", { cache: "no-cache" });
+  if (!response.ok) throw Error("GDP catalog unavailable");
+  const { mounts, edition } = await response.json();
+  gdp.mounts = gdp.charts.map(({ id }) => {
+    const item = mounts[id];
+    if (item?.kind === "identity") return { id, ...item };
+    if (item === null) return { id, vacant: true };
+    if (!item?.imageUrl || !item.csvUrl)
+      throw Error("Incomplete GDP mount " + id);
+    return { id, ...item };
+  });
+  const byId = new Map(gdp.mounts.map((a) => [a.id, a]));
+  gdp.charts = Object.keys(mounts)
+    .map((id) => byId.get(id))
+    .filter((a) => !a.vacant);
+  gdp.vintage = edition.reference_month;
+  return layout;
+}
+function identity() {
+  const g = canvas(3072, 2160);
+  g.scale(3, 3);
+  g.fillStyle = "#123c3e";
+  g.fillRect(0, 0, 1024, 720);
+  function line(text, x, y, font, color = "#fff8e8") {
+    g.fillStyle = color;
+    g.font = font;
+    g.fillText(text, x, y, 900);
+  }
+  const gold = "#f7cd8f";
+  line("Gross domestic product", 62, 89, "48px Georgia", gold);
+  line("GDP = C + I + G + (X − M)", 58, 205, "74px Georgia");
+  g.fillStyle = gold;
+  g.fillRect(64, 256, 896, 2);
+  const rows = [
+    ["C", "Personal consumption"],
+    ["I", "Gross private domestic investment"],
+    ["G", "Government consumption and investment"],
+    ["X − M", "Net exports (exports minus imports)"],
+  ];
+  rows.forEach(([symbol, label], i) => {
+    line(symbol, 66, 328 + i * 65, "36px Georgia", gold);
+    line(label, 216, 328 + i * 65, "34px Helvetica");
+  });
+  line(
+    "Imports are already included in spending. We subtract",
+    64,
+    621,
+    "34px Georgia",
+  );
+  line("them to count only what we produce here.", 64, 666, "34px Georgia");
+  return g.canvas;
 }
 function placeholder(chart, i, dark) {
   const g = canvas(1024, 720),
@@ -85,12 +147,31 @@ export async function exhibit(
   const dark = r.id === "study",
     h = (w * 720) / 1024;
   let source;
-  if (chart.imageUrl) {
+  if (chart.vacant) {
+    k.box(m.bronze, x, y, z, w + 0.145, h + 0.145, 0.09, yaw, tilt);
+    k.box(
+      m.oak,
+      x + 0.054 * Math.sin(yaw),
+      y - 0.054 * Math.sin(tilt),
+      z + 0.054 * Math.cos(yaw) * Math.cos(tilt),
+      w + 0.085,
+      h + 0.085,
+      0.025,
+      yaw,
+      tilt,
+    );
+    return;
+  }
+  if (chart.kind === "identity") source = identity();
+  else if (chart.imageUrl) {
     source = await new T.ImageLoader().loadAsync(chart.imageUrl);
+    source.alt = chart.title;
   } else source = placeholder(chart, i, dark);
   chart.source = source;
-  const c = canvas(1024, 720),
+  const scale = chart.imageUrl ? 2 : 1;
+  const c = canvas(1024 * scale, 720 * scale),
     s = Math.min(1024 / source.width, 720 / source.height);
+  c.scale(scale, scale);
   c.fillStyle = dark ? "#202e3a" : "white";
   c.fillRect(0, 0, 1024, 720);
   c.drawImage(
@@ -128,7 +209,7 @@ export async function exportChart(chart, action) {
   const download = (url, ext) => {
     const a = document.createElement("a");
     a.href = url;
-    a.download = chart.id + "." + ext;
+    a.download = (chart.chartId || chart.id) + "." + ext;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
@@ -140,6 +221,17 @@ export async function exportChart(chart, action) {
       blob = await res.blob();
     } else blob = new Blob([chart.csv], { type: "text/csv" });
     download(URL.createObjectURL(blob), "csv");
+    return;
+  }
+  if (chart.imageUrl) {
+    const res = await fetch(chart.imageUrl);
+    if (!res.ok) throw Error("PNG unavailable");
+    const blob = await res.blob();
+    if (action === "COPY")
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
+    else download(URL.createObjectURL(blob), "png");
     return;
   }
   const img = chart.source,

@@ -1,0 +1,435 @@
+import * as T from "three";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { mats as m, standard, basic } from "../materials";
+import { labor } from "./labor";
+import { installUnemployment } from "./history";
+const pi = Math.PI;
+
+function vault(k, mat, w, z, Z, y, rise, bays) {
+  const pos = [],
+    uv = [],
+    indices = [];
+  const pt = (i, t, d = 0) => [
+    (w - d) * Math.cos((pi * i) / 80),
+    y + (rise - d) * Math.sin((pi * i) / 80),
+    t,
+  ];
+  for (let i = 0; i <= 80; i++) {
+    pos.push(...pt(i, z), ...pt(i, Z));
+    uv.push(0, i / 80, 1, i / 80);
+    let n = i * 2;
+    if (i) indices.push(n - 2, n - 1, n, n, n - 1, n + 1);
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  k.add(geo, mat, 0, 0, 0).castShadow = true;
+  for (let j = 0; j <= bays; j++) {
+    const t = z + (j * (Z - z)) / bays;
+    for (let i = 0; i < 80; i++) {
+      k.rod(m.stone, pt(i, t, 0.08), pt(i + 1, t, 0.08), 0.19);
+      k.rod(m.brass, pt(i, t, 0.26), pt(i + 1, t, 0.26), 0.047);
+    }
+  }
+}
+function windowArch(k, x, z, w, y, height, yaw) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    R = w / 2;
+  const p = (u, v, d = 0) => [x + u * c + d * s, y + v, z - u * s + d * c];
+  const spring = height - R,
+    shape = new T.Shape();
+  shape.moveTo(-R, 0);
+  shape.lineTo(R, 0);
+  shape.lineTo(R, spring);
+  shape.absarc(0, spring, R, 0, pi, false);
+  shape.closePath();
+  const glass = k.add(new T.ShapeGeometry(shape), m.sky, x, y, z);
+  glass.rotation.y = yaw;
+  for (let i = -6; i <= 6; i++) {
+    const u = (i * R) / 6;
+    k.rod(
+      m.bronze,
+      p(u, 0, 0.06),
+      p(u, spring + Math.sqrt(Math.max(0, R * R - u * u)), 0.06),
+      i % 3 ? 0.028 : 0.061,
+    );
+  }
+  for (let i = 0; i <= 4; i++)
+    k.rod(
+      m.bronze,
+      p(-R, (i * spring) / 4, 0.06),
+      p(R, (i * spring) / 4, 0.06),
+      0.044,
+    );
+  const arc = (i, d) =>
+    p(R * Math.cos((pi * i) / 36), spring + R * Math.sin((pi * i) / 36), d);
+  for (let i = 0; i < 36; i++) {
+    k.rod(m.stone, arc(i, 0.02), arc(i + 1, 0.02), 0.17);
+    k.rod(m.brass, arc(i, 0.18), arc(i + 1, 0.18), 0.037);
+    if (i % 4 === 0) k.rod(m.bronze, p(0, spring, 0.06), arc(i, 0.06), 0.036);
+  }
+}
+function rail(k, A, B) {
+  const point = (t, y) => [
+    A[0] + t * (B[0] - A[0]),
+    A[1] + t * (B[1] - A[1]) + y,
+    A[2] + t * (B[2] - A[2]),
+  ];
+  const n = Math.ceil(Math.hypot(A[2] - B[2], A[0] - B[0]) / 1.1);
+  for (const y of [0.13, 0.91, 1.04])
+    k.rod(
+      y === 1.04 ? m.brass : m.bronze,
+      point(0, y),
+      point(1, y),
+      y === 1.04 ? 0.055 : 0.033,
+    );
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    k.rod(m.bronze, point(t, 0), point(t, 1.04), 0.044);
+    k.rod(m.brass, point(t, 0.03), point(t, 0.2), 0.069);
+    if (i)
+      for (const s of [-1, 1])
+        k.rod(
+          m.bronze,
+          point(t - 1 / n, 0.52 + s * 0.38),
+          point(t, 0.52 - s * 0.38),
+          0.019,
+        );
+  }
+}
+function stairs(k, h, s) {
+  const { edge, stairFoot: a, stairWidth: w, center: z, deck: y, floor: f } = h;
+  const n = 22,
+    run = (edge - a) / n;
+  for (let i = 0; i < n; i++) {
+    const H = ((y - f) * (i + 1)) / n;
+    k.box(m.stone, s * (a + (i + 0.5) * run), f + H / 2, z, run, H, w);
+    k.box(
+      m.brass,
+      s * (a + (i + 0.09) * run),
+      f + H + 0.005,
+      z,
+      0.028,
+      0.01,
+      w - 0.1,
+    );
+  }
+  for (const side of [-1, 1]) {
+    const Z = z + side * (w / 2 - 0.08);
+    rail(k, [s * a, f + 0.08, Z], [s * edge, y + 0.08, Z]);
+    rail(k, [s * edge, y, Z], [s * edge, y, side < 0 ? h.throat : h.depth]);
+    for (const [x, Y] of [
+      [a, f],
+      [edge, y],
+    ]) {
+      k.box(m.stone, s * x, Y + 0.57, Z, 0.45, 1.14, 0.45);
+      k.box(m.brass, s * x, Y + 1.15, Z, 0.5, 0.08, 0.5);
+      k.rod(m.bronze, [s * x, Y + 1.2, Z], [s * x, Y + 1.67, Z], 0.07);
+      k.add(new T.SphereGeometry(0.19, 24, 16), m.glow, s * x, Y + 1.8, Z);
+    }
+  }
+}
+
+export async function employment(r, k, renderer, ceiling, exhibit) {
+  const h = r.hall,
+    {
+      floor: f,
+      deck: y,
+      center: z,
+      edge: e,
+      throat: F,
+      depth: D,
+      spring: H,
+    } = h;
+  const W = h.width / 2,
+    w = r.w / 2,
+    { box, rod, add, label, light } = k;
+  const allWindows =
+    new URLSearchParams(location.search).get("windows") === "full";
+  const glazed = (j) => allWindows || j === 1 || j === 2;
+  const art = [];
+  const mount = (i, ...args) =>
+    art.push(exhibit(r.mounts[i], i, r, k, renderer, ...args));
+  const trim = standard(0xb99d77),
+    inlay = standard(0x65564a, { roughness: 0.34 });
+  const mural = ceiling(renderer, 1);
+  mural.color.setHex(0x88b4b8);
+  mural.emissive.setHex(0x52656a);
+  vault(k, mural, W, F, D, H, h.crown - H, 4);
+  vault(k, mural, w, 0, F, 7.5, 3.8, 3);
+  box(m.floor, 0, -0.14, h.descent / 2, r.w, 0.28, h.descent);
+  const n = r.flights[0][6],
+    run = (F - h.descent) / n;
+  for (let i = 0; i < n; i++) {
+    const Y = (f * i) / n,
+      Z = h.descent + (i + 0.5) * run;
+    box(m.stone, 0, Y - 0.14, Z, r.w, 0.28, run);
+    box(m.bronze, 0, Y + 0.01, Z + run * 0.38, r.w, 0.015, 0.038);
+  }
+  box(m.floor, 0, f - 0.16, z, 2 * W, 0.32, D - F);
+  for (let i = -5; i <= 5; i++)
+    box(inlay, i * 2, f + 0.007, z, 0.022, 0.012, D - F);
+  for (let i = -6; i <= 6; i++)
+    box(inlay, 0, f + 0.008, z + i * 2, e * 2, 0.012, 0.023);
+  for (const R of [4.48, 4.61, 5.05]) {
+    const ring = add(
+      new T.RingGeometry(R, R + 0.063, 144),
+      m.brass,
+      0,
+      f + 0.017,
+      z,
+    );
+    ring.rotation.x = -pi / 2;
+  }
+  const polish = new Reflector(new T.PlaneGeometry(2 * e, D - F), {
+    textureWidth: 768,
+    textureHeight: 512,
+    color: 0xbeb6a5,
+    multisample: 0,
+  });
+  polish.rotation.x = -pi / 2;
+  polish.position.set(0, f + 0.025, z);
+  polish.layers.set(1);
+  polish.material.transparent = true;
+  polish.material.depthWrite = false;
+  polish.material.fragmentShader = polish.material.fragmentShader.replace(
+    "blendOverlay( base.rgb, color ), 1.0",
+    "blendOverlay( base.rgb, color ), 0.19",
+  );
+  const reflect = polish.onBeforeRender,
+    pose = new T.Matrix4();
+  polish.onBeforeRender = function (renderer, scene, camera) {
+    if (pose.equals(camera.matrixWorld)) return;
+    pose.copy(camera.matrixWorld);
+    reflect.call(this, renderer, scene, camera);
+  };
+  k.addMesh(polish);
+  // Monumental end walls. The entrance passage remains open beneath the vault.
+  for (const Z of [D, F]) {
+    const shape = new T.Shape();
+    shape.moveTo(-W, f);
+    if (Z === F) {
+      // The arch opens at floor level. Trace its edge in the perimeter,
+      // since a triangulated hole cannot intersect the outer boundary.
+      shape.lineTo(-w, f);
+      shape.lineTo(-w, 7.5);
+      shape.absellipse(0, 7.5, w, 3.8, pi, 0, true);
+      shape.lineTo(w, f);
+    }
+    shape.lineTo(W, f);
+    shape.lineTo(W, H);
+    shape.absellipse(0, H, W, h.crown - H, 0, pi, false);
+    shape.closePath();
+    const geo = new T.ShapeGeometry(shape, 60);
+    const endWall = add(geo, m.stone, 0, 0, Z);
+    endWall.castShadow = endWall.receiveShadow = true;
+    for (const Y of [H - 0.5, H - 0.19, H + 0.03])
+      box(
+        Y === H - 0.19 ? m.brass : trim,
+        0,
+        Y,
+        Z + (Z === D ? -0.12 : 0.12),
+        2 * W,
+        0.16,
+        0.32,
+      );
+    for (let j = -1; j <= 1; j++)
+      windowArch(
+        k,
+        j * 6.2,
+        Z + (Z === D ? -0.09 : 0.09),
+        5.6,
+        H + 0.32,
+        j ? 5.1 : 6.1,
+        Z === D ? pi : 0,
+      );
+  }
+  for (const s of [-1, 1]) {
+    const yaw = (-s * pi) / 2;
+    box(m.stone, s * (w + 0.15), (7.5 + f) / 2, F / 2, 0.3, 7.5 - f, F);
+    box(m.stone, s * 5.05, 3.8, 0, 5.9, 7.6, 0.28);
+    box(m.stone, 0, 5.75, 0, 4.21, 3.5, 0.28);
+    for (let j = 0; j < 3; j++) {
+      windowArch(k, s * (w - 0.07), 3 + j * 6, 5.4, 4, 3.4, yaw);
+      for (let Y of [3.7, 3.95, 7.36])
+        box(trim, s * (w - 0.09), Y, 3 + j * 6, 0.26, 0.14, 6);
+    }
+    for (let i = 0; i < 2; i++)
+      mount(2 * i + (s < 0 ? 0 : 1), s * (w - 0.19), 3 + i * 6, yaw, 4.05);
+    for (let j = 0; j <= 3; j++)
+      box(m.stone, s * (w - 0.09), (7.45 + f) / 2, j * 6, 0.48, 7.45 - f, 0.49);
+    // Long side galleries with clear views across the nave.
+    box(m.stone, s * (W + 0.17), (5.5 + f) / 2, z, 0.34, 5.5 - f, D - F);
+    // Recessed clear openings cast the fanlight and mullion shadows.
+    for (let j = 0; j < 4; j++) {
+      if (!glazed(j)) {
+        const center = F + (j + 0.5) * 6.5;
+        box(m.stone, s * (W + 0.17), 8.75, center, 0.34, 6.5, 6.5);
+        for (const side of [-1, 1]) {
+          box(
+            trim,
+            s * (W - 0.035),
+            8.45,
+            center + side * 2.35,
+            0.09,
+            5.25,
+            0.12,
+          );
+          box(
+            trim,
+            s * (W - 0.035),
+            8.45 + side * 2.58,
+            center,
+            0.09,
+            0.12,
+            4.7,
+          );
+        }
+        for (const radius of [1.13, 1.23]) {
+          const frame = add(
+            new T.TorusGeometry(radius, 0.04, 8, 80),
+            m.brass,
+            s * (W - 0.11),
+            8.45,
+            center,
+          );
+          frame.rotation.y = yaw;
+        }
+        for (let i = 0; i < 16; i++) {
+          const a = (i * pi) / 8;
+          const point = (t, d) => [
+            s * (W - 0.13),
+            8.45 + Math.sin(t) * d,
+            center + Math.cos(t) * d,
+          ];
+          rod(m.brass, point(a, 0.94), point(a + pi * 0.625, 0.94), 0.024);
+        }
+        continue;
+      }
+      const span = 6.5,
+        radius = 2.83,
+        top = 11.6 - radius;
+      const cut = new T.Shape();
+      cut.moveTo(-span / 2, 5.5);
+      cut.lineTo(-radius, 5.5);
+      cut.lineTo(-radius, top);
+      cut.absarc(0, top, radius, pi, 0, true);
+      cut.lineTo(radius, 5.5);
+      cut.lineTo(span / 2, 5.5);
+      cut.lineTo(span / 2, H);
+      cut.lineTo(-span / 2, H);
+      cut.closePath();
+      const pier = add(
+        new T.ShapeGeometry(cut),
+        m.stone,
+        s * W,
+        0,
+        F + (j + 0.5) * span,
+      );
+      pier.rotation.y = yaw;
+      pier.castShadow = pier.receiveShadow = true;
+    }
+    for (let Y of [f + 0.12, f + 0.32, y - 0.9])
+      box(trim, s * (W - 0.08), Y, z, 0.19, 0.16, D - F);
+    for (let j = 0; j < 8; j++) {
+      const Z = F + (j + 0.5) * 3.25;
+      box(inlay, s * (W - 0.06), f + 1.58, Z, 0.16, 2.52, 2.66);
+      box(m.stone, s * (W - 0.155), f + 1.58, Z, 0.07, 2.36, 2.49);
+      for (const side of [-1, 1])
+        box(
+          m.brass,
+          s * (W - 0.21),
+          f + 1.58,
+          Z + side * 1.22,
+          0.05,
+          2.4,
+          0.024,
+        );
+    }
+    k.shadow(s * W, z, 0.62, D - F, f);
+    for (const Z of [24.5, 37.5, 21.25, 40.75])
+      k.shadow(s * e, Z, 0.58, 0.58, f);
+    k.shadow((s * (e + h.stairFoot)) / 2, z, e - h.stairFoot, h.stairWidth, f);
+
+    const mid = (s * (W + e)) / 2;
+    box(m.stone, mid, y - 0.25, z, W - e, 0.5, D - F);
+    for (const Y of [y - 0.51, y - 0.12])
+      box(m.brass, s * e, Y, z, 0.12, 0.075, D - F);
+    for (const Z of [21.25, 24.5, 37.5, 40.75]) {
+      box(m.stone, s * e, (y + f) / 2, Z, 0.56, y - f, 0.56);
+      for (const Y of [y - 0.66, f + 0.18])
+        box(trim, s * e, Y, Z, 0.78, 0.31, 0.78);
+    }
+    for (let j = 0; j < 8; j++) {
+      const Z = F + ((j + 0.5) * (D - F)) / 8;
+      mount((s > 0 ? 4 : 12) + j, s * (W - 0.18), Z, yaw, 2.63, y + 1.75);
+      box(m.bronze, s * (W - 0.26), y + 2.99, Z, 0.25, 0.1, 2.06);
+      box(m.glow, s * (W - 0.32), y + 2.93, Z, 0.09, 0.025, 1.92);
+    }
+    for (let j = 0; j < 4; j++)
+      if (glazed(j))
+        windowArch(k, s * (W - 0.07), F + (j + 0.5) * 6.5, 5.66, 5.5, 6.1, yaw);
+    for (const Y of [4.98, 5.24, 11.6, 11.87])
+      box(trim, s * (W - 0.09), Y, z, 0.36, 0.18, D - F);
+    for (let i = 0; i <= 4; i++) {
+      const Z = F + 6.5 * i;
+      box(m.stone, s * (W - 0.11), (H + f) / 2, Z, 0.53, H - f, 0.48);
+      for (const Y of [y + 0.15, 4.69, 5.09, 11.36, 11.75])
+        box(trim, s * (W - 0.2), Y, Z, 0.63, 0.16, 0.79);
+      for (const side of [-1, 1])
+        box(m.brass, s * (W - 0.39), 8.27, Z + side * 0.16, 0.028, 5.91, 0.04);
+    }
+    stairs(k, h, s);
+    label(
+      s > 0 ? "HOUSEHOLD SURVEY" : "PAYROLL SURVEY",
+      s * (W - 0.35),
+      4.72,
+      z,
+      5.6,
+      0.52,
+      yaw,
+    );
+    for (const Z of [F + 0.24, D - 0.24])
+      for (const X of [10.95, 15.4]) {
+        box(m.stone, s * X, (H + f) / 2, Z, 0.6, H - f, 0.48);
+        for (const Y of [f + 0.3, 1.5, 11.25, 11.6])
+          box(trim, s * X, Y, Z, 0.92, 0.29, 0.7);
+      }
+    for (const Z of [23, 39]) {
+      const X = s * 10.55;
+      rod(m.bronze, [X, 8.47, Z], [X, 18, Z], 0.036);
+      for (const Y of [8.4, 8.18]) {
+        add(
+          new T.TorusGeometry(1.08, 0.054, 8, 48),
+          m.brass,
+          X,
+          Y,
+          Z,
+        ).rotation.x = pi / 2;
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = (pi * i) / 6,
+          x = X + 1.08 * Math.cos(a),
+          zz = Z + 1.08 * Math.sin(a);
+        rod(m.glow, [x, 8.22, zz], [x, 8.75, zz], 0.079);
+        if (i % 3 === 0) rod(m.bronze, [X, 9.83, Z], [x, 8.4, zz], 0.031);
+      }
+    }
+    light(s * 10, 11.5, z, 8, 24, 1.5);
+    light(s * 5, 7.1, 8, 4, 15, 2);
+    k.shadow(s * (W - 0.21), z, 0.2, D - F, y);
+    k.shadow(s * (w - 0.21), 6, 0.2, 12);
+  }
+  const front = new T.Shape();
+  front.absellipse(0, 0, w, 3.8, 0, pi, false);
+  front.closePath();
+  add(new T.ShapeGeometry(front), m.stone, 0, 7.5, 0);
+  label("E M P L O Y M E N T    S I T U A T I O N", 0, 5.75, 0.19, 11, 0.86);
+  light(0, 13.5, z, 13, 21, 1.25);
+  k.shadow(0, D, 2 * W, 0.4, f);
+  labor(r, k, renderer);
+  await Promise.all([...art, installUnemployment(r, k)]);
+}

@@ -47,7 +47,8 @@ async function open() {
   sun.shadow.normalBias = 0.028;
   sun.shadow.bias = -0.00015;
   sun.position.set(13, 26, -40);
-  scene.add(sun, sun.target, new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34));
+  const skyLight = new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34);
+  scene.add(sun, sun.target, skyLight);
   const [layout] = await Promise.all([manifest(), surfaces()]);
   const rooms = layout.rooms;
   for (const r of rooms) {
@@ -66,17 +67,50 @@ async function open() {
     active;
   function draw(now) {
     const r = step(Math.min(0.06, (now - last) / 1000));
+    const targetFov =
+      (r?.pit || r?.hall) && !document.body.classList.contains("viewing")
+        ? 76
+        : 64;
+    if (Math.abs(targetFov - camera.fov) > 0.01) {
+      camera.fov +=
+        (targetFov - camera.fov) *
+        (last === now ? 1 : 1 - Math.exp((-8 * (now - last)) / 1000));
+      camera.updateProjectionMatrix();
+    }
     last = now;
     if (active !== r) {
       active = r;
+      if (r?.id === "gdp") camera.layers.enable(2);
+      else camera.layers.disable(2);
+      if (r?.pit || r?.hall) camera.layers.enable(1);
+      else camera.layers.disable(1);
       for (const other of rooms)
         other.lights.forEach((l) => (l.visible = other === r));
       sun.target.position.copy(r?.group.position ?? new T.Vector3());
-      sun.position.copy(sun.target.position).add(new T.Vector3(13, 26, -40));
+      if (r?.hall) sun.target.position.z += r.hall.center;
+      sun.intensity = r?.hall ? 3.5 : 3.15;
+      renderer.toneMappingExposure = r?.hall ? 0.78 : 0.95;
+      skyLight.intensity = r?.hall ? 0.22 : 0.34;
+      const daylight = {
+        jobs: [-38, 23, -8],
+        gdp: [-20.58, 42, -13.44],
+        cpi: [21, 42, -10],
+      };
+      sun.position
+        .copy(sun.target.position)
+        .add(new T.Vector3(...(daylight[r?.id] ?? [13, 26, -40])));
       renderer.shadowMap.needsUpdate = true;
     }
+    if (import.meta.env.DEV && document.body.dataset.rendered) {
+      for (const other of rooms)
+        if (other.mirrorLayer) {
+          if (other === r) camera.layers.enable(other.mirrorLayer);
+          else camera.layers.disable(other.mirrorLayer);
+        }
+    }
+    r?.animate?.(now / 1000, camera);
     water.value = now * 0.00015;
-    renderer.render(scene, camera);
+    renderer.render(scene, r?.tableCamera ?? camera);
     requestAnimationFrame(draw);
   }
   draw(last);
@@ -89,6 +123,17 @@ async function open() {
     }),
   );
   renderer.shadowMap.autoUpdate = false;
+  if (import.meta.env.DEV && location.search.includes("captureShell")) {
+    const { snapshot } = await import("./scripts/snapshot.js");
+    window.captureShell = (id) => snapshot(scene, rooms, id);
+  }
+  if (import.meta.env.DEV) {
+    const edition = new URLSearchParams(location.search).get("edition");
+    if (edition) {
+      const { preview } = await import("./architecture/edition.js");
+      await preview(scene, rooms, renderer, edition);
+    }
+  }
   document.body.dataset.ready = "true";
 }
 open().catch((e) => {

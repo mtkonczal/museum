@@ -254,3 +254,73 @@ output {
 #plan g[data-id="entry"] text {
   font-size: 1.46px;
 }
+#briefing {
+  color: #0f5c66;
+  font-size: 15px;
+}
+#exports {
+  margin-top: 18px;
+}
+#picture {
+  overflow: auto;
+  max-height: 80vh;
+  cursor: zoom-in;
+  padding: 0;
+}
+#picture.zoom {
+  cursor: zoom-out;
+}
+#picture.zoom > * {
+  width: auto;
+  max-width: none;
+  max-height: none;
+}
+@media (max-width: 760px) {
+  #reader article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+#flows {
+  width: 860px;
+  line-height: 1.5;
+}
+#flows a {
+  color: #0f5c66;
+}
+#flows table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#flows td,
+#flows th {
+  text-align: right;
+  padding: 10px 7px;
+}
+#flows th:first-child {
+  text-align: left;
+}
+#flows thead {
+  border-block: 1px solid #8f8271;
+}
+#flows tbody {
+  border-bottom: 1px solid #8f8271;
+}
+#flows small {
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 14px;
+}
+.flowTable {
+  overflow: auto;
+}
+
+.inspecting #stage canvas {
+  cursor: grab;
+}
+.inspecting #stage canvas:active {
+  cursor: grabbing;
+}

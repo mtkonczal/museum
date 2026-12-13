@@ -3,7 +3,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { kit } from "./tools";
 import { mats as m, loader, basic, standard, random } from "../materials";
 import { exhibit } from "../charts";
+import { atriumMaterials, litShell, finishes, stairStone } from "./atrium";
 import { special } from "./special";
+import { modernHall, concourse, ceiling } from "./halls";
 const pi = Math.PI;
 export function vault(k, r, opening) {
   const { box, rod, add, light } = k,
@@ -83,28 +85,44 @@ export async function build(r, renderer, opening) {
   const group = r.group,
     k = kit(group, renderer, r),
     { box, shadow, label, block } = k;
-  const [model, map] = await Promise.all([
+  if (r.hall) {
+    const { employment } = await import("./employment.js");
+    await employment(r, k, renderer, ceiling, exhibit);
+    k.finish();
+    return;
+  }
+  const [model, map, pbr] = await Promise.all([
     new GLTFLoader().loadAsync("./" + r.id + ".glb"),
     loader.loadAsync("./" + r.id + ".jpg"),
+    r.id === "gdp" ? atriumMaterials(renderer) : null,
   ]);
   map.flipY = false;
   map.channel = 1;
   map.colorSpace = T.SRGBColorSpace;
+  m.plaster ??= standard(0xf8f5f1, { side: 2 });
+
+  if (r.pit) m.vault = ceiling(renderer, r.d);
+  let concrete;
   model.scene.traverse((o) => {
     if (!o.isMesh) return;
-    const mat = m[o.material.name].clone();
+    const mat = (pbr ?? m)[o.material.name].clone();
     mat.lightMap = map;
-    mat.lightMapIntensity = r.id === "study" ? 0.65 : r.id === "cpi" ? 1 : 2.05;
+    mat.lightMapIntensity =
+      r.id === "study" ? 0.65 : r.pit ? 1.6 : r.decks ? 1.9 : 2.05;
+    if (pbr) litShell(mat, o.material.name);
+    if (pbr && o.material.name === "cement") concrete = o;
+    o.userData.shellFinish = o.material.name;
     o.material = mat;
     o.receiveShadow = true;
     o.castShadow = true;
   });
+  if (pbr) stairStone(concrete, r, concrete.material, pbr.floor);
   group.add(model.scene);
   const W = r.w / 2,
     D = r.d,
     faces = [];
   function art(i, ...args) {
-    faces.push(exhibit(r.charts[i], i, r, k, renderer, ...args));
+    faces.push(exhibit((r.mounts ?? r.charts)[i], i, r, k, renderer, ...args));
   }
   function plinth(i, x, z, w = 2, yaw = 0, mat = m.stone) {
     // Slope the stone top parallel to the reading panel, clear of its lower edge.
@@ -117,6 +135,13 @@ export async function build(r, renderer, opening) {
       );
     }
     base.computeVertexNormals();
+    if (pbr) {
+      mat = pbr.floor.clone();
+      mat.color.set(0xdbc7b0);
+      const uv = base.attributes.uv;
+      for (let j = 0; j < uv.count; j++)
+        uv.setXY(j, uv.getX(j) * w, uv.getY(j) * 1.4);
+    }
     const pedestal = k.add(base, mat, x, 0, z);
     pedestal.rotation.y = yaw;
     pedestal.castShadow = pedestal.receiveShadow = true;
@@ -129,8 +154,9 @@ export async function build(r, renderer, opening) {
     for (let s of [-1, 1]) shadow(s * W, D / 2, 0.04, D);
     shadow(0, D, r.w, 0.04);
   }
-  if (["gdp", "cpi", "study"].includes(r.id))
-    special(r, k, art, plinth, opening);
+  if (r.decks) modernHall(r, k, art, plinth, opening);
+  else if (r.pit) concourse(r, k, art, renderer);
+  else if (r.id === "study") special(r, k, art, plinth, opening);
   else {
     vault(k, r, opening);
     if (r.partition) {
@@ -157,7 +183,7 @@ export async function build(r, renderer, opening) {
             (d - 0.95) / 2 - 0.2,
           );
       }
-      plinth(4, r.id === "jobs" ? 3.1 : 3, 10.6, 2.05);
+      plinth(4, r.id === "jolts" ? 3.1 : 3, 10.6, 2.05);
       for (let i = 5; i < r.charts.length; i++)
         art(
           i,
@@ -183,5 +209,10 @@ export async function build(r, renderer, opening) {
     }
   }
   await Promise.all(faces);
+  if (pbr) {
+    finishes(k, r, pbr);
+    const { installGDP } = await import("./history.js");
+    await installGDP(r, k);
+  }
   k.finish();
 }

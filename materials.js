@@ -45,6 +45,7 @@ export async function surfaces() {
     ["floor", "marble_01", [205, 187, 164], 4, 4],
     ["parquet", "herringbone_parquet", [99, 64, 41], 4, 4],
     ["walnut", "natural_walnut_veneer", [97, 61, 39], 2, 2],
+    ["ash", "oak_veneer_01", [212, 186, 156], 1.9, 4],
     ["oak", "oak_veneer_01", [187, 148, 104], 2, 2],
   ];
   await Promise.all(
@@ -62,7 +63,7 @@ export async function surfaces() {
       let avg = 0;
       for (let i = 0; i < p.length; i += 4) avg += p[i + 1] / (n * n);
       const stone = key === "stone" || key === "floor",
-        wood = ["walnut", "parquet", "oak"].includes(key);
+        wood = ["walnut", "parquet", "oak", "ash"].includes(key);
       for (let y = 0; y < n; y++) {
         const vein = stone
           ? Math.sin(y * 0.32) * 1.7 + Math.sin(y * 0.054) * 2
@@ -73,6 +74,11 @@ export async function surfaces() {
             (p[i + 1] - avg) * (stone ? 0.52 : wood ? 0.66 : 0.62) +
             vein +
             (random() - 0.5) * 9;
+          if (key === "ash") {
+            const board = Math.floor(x / 128);
+            v += 8 * Math.sin(board * 3.69);
+            if (x % 128 < 2 || (y + board * 320) % 1024 < 2) v -= 58;
+          }
           if (stone && random() < 0.013) v -= random() * 58;
           if (key === "cement") {
             const d = Math.hypot((x % 256) - 128, (y % 256) - 128);

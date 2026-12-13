@@ -19,13 +19,14 @@
       "z": 14,
       "turn": 0,
       "w": 16,
-      "d": 20,
-      "door": 4,
+      "d": 28,
+      "door": 0,
       "view": [
-        4.7,
-        16.5,
-        0.15,
-        5
+        0,
+        25.2,
+        0,
+        9,
+        0.65
       ],
       "charts": [
         {
@@ -99,13 +100,48 @@
           "csvUrl": null
         }
       ],
-      "partition": [
-        0,
-        7.8,
-        0.46,
-        7
+      "updated": true,
+      "pit": [
+        4,
+        5,
+        9,
+        19,
+        23,
+        2.1
       ],
-      "updated": true
+      "flights": [
+        [
+          0,
+          5,
+          8,
+          4,
+          0,
+          -2.1,
+          13
+        ],
+        [
+          0,
+          23,
+          8,
+          -4,
+          0,
+          -2.1,
+          13
+        ]
+      ],
+      "history": {
+        "series": "UNRATE",
+        "wall": [
+          0,
+          2.7,
+          13.75,
+          4.8
+        ],
+        "eye": [
+          0,
+          18
+        ]
+      }
     },
     {
       "id": "jolts",
@@ -114,13 +150,13 @@
       "z": 0,
       "turn": -1,
       "w": 16,
-      "d": 18,
+      "d": 20,
       "door": 4,
       "view": [
-        2,
-        15,
-        3,
-        2
+        4.7,
+        16.5,
+        0.15,
+        5
       ],
       "charts": [
         {
@@ -165,6 +201,12 @@
           "imageUrl": null,
           "csvUrl": null
         }
+      ],
+      "partition": [
+        0,
+        7.8,
+        0.46,
+        7
       ]
     },
     {
@@ -175,12 +217,13 @@
       "turn": 2,
       "w": 19,
       "d": 21,
-      "door": 0,
+      "door": -3,
       "view": [
-        -1.5,
-        20,
-        2,
-        3
+        2.7,
+        20.35,
+        -1.6,
+        4,
+        3.45
       ],
       "charts": [
         {
@@ -224,9 +267,91 @@
           "unit": "12-month change, %",
           "imageUrl": null,
           "csvUrl": null
+        },
+        {
+          "id": "cpi-7",
+          "title": "Rent",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "cpi-8",
+          "title": "Food away from home",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "cpi-9",
+          "title": "Medical care",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "cpi-10",
+          "title": "New vehicles",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "cpi-11",
+          "title": "Apparel",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "cpi-12",
+          "title": "Recreation",
+          "unit": "12-month change, %",
+          "imageUrl": null,
+          "csvUrl": null
         }
       ],
-      "updated": true
+      "updated": true,
+      "flights": [
+        [
+          7.25,
+          5,
+          3.5,
+          9,
+          4.4,
+          0,
+          26
+        ]
+      ],
+      "decks": [
+        [
+          4.4,
+          -9.5,
+          9.5,
+          0,
+          5
+        ],
+        [
+          4.4,
+          -9.5,
+          -5,
+          5,
+          21
+        ]
+      ],
+      "history": {
+        "series": "CPIAUCNS",
+        "wall": [
+          2.25,
+          5.97,
+          13.3,
+          5.55
+        ],
+        "eye": [
+          2.25,
+          10
+        ]
+      }
     },
     {
       "id": "gdp",
@@ -235,13 +360,14 @@
       "z": -14,
       "turn": 2,
       "w": 19,
-      "d": 21,
+      "d": 25,
       "door": 1,
       "view": [
-        4.45,
-        20,
-        -1.6,
-        6
+        0.4,
+        4.35,
+        -7.4,
+        25,
+        5.6
       ],
       "charts": [
         {
@@ -285,16 +411,120 @@
           "unit": "Annualized quarterly change, %",
           "imageUrl": null,
           "csvUrl": null
+        },
+        {
+          "id": "gdp-7",
+          "title": "Residential investment",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "gdp-8",
+          "title": "Business investment",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "gdp-9",
+          "title": "Exports",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "gdp-10",
+          "title": "Imports",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "gdp-11",
+          "title": "Real gross domestic income",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
+        },
+        {
+          "id": "gdp-12",
+          "title": "GDP price index",
+          "unit": "Annualized quarterly change, %",
+          "imageUrl": null,
+          "csvUrl": null
         }
       ],
-      "stairs": [
-        6.7,
-        5,
-        3.2,
-        9,
-        4.4,
-        26
-      ]
+      "flights": [
+        [
+          5.4,
+          5,
+          3.4,
+          9,
+          4.2,
+          0,
+          25
+        ],
+        [
+          -6.38,
+          5,
+          2.36,
+          9,
+          8.4,
+          4.2,
+          25
+        ]
+      ],
+      "decks": [
+        [
+          4.2,
+          -9.5,
+          9.5,
+          0,
+          5
+        ],
+        [
+          4.2,
+          -9.5,
+          -5,
+          5,
+          25
+        ],
+        [
+          8.4,
+          -9.5,
+          9.5,
+          0,
+          5
+        ],
+        [
+          8.4,
+          -9.5,
+          -7.56,
+          5,
+          14
+        ],
+        [
+          8.4,
+          -9.5,
+          -5,
+          14,
+          25
+        ]
+      ],
+      "history": {
+        "series": "GDPC1",
+        "wall": [
+          2.25,
+          7,
+          12.8,
+          9.4
+        ],
+        "eye": [
+          2.25,
+          12
+        ]
+      }
     },
     {
       "id": "pce",

@@ -31,6 +31,12 @@
     </nav>
     <footer>
       <button id="view"><kbd>V</kbd> View exhibits</button>
+      <button id="inspect" hidden><kbd>T</kbd> Labor table</button>
+      <section id="tableTools" hidden>
+        <button id="resetTable">Overview</button>
+        <button id="numbers"><kbd>F</kbd> Flow counts</button>
+        <button id="leaveTable">Return to hall</button>
+      </section>
       <section hidden id="browse">
         <button id="back" aria-label="Previous chart">←</button
         ><button id="read"></button
@@ -42,35 +48,85 @@
       <button class="close" aria-label="Close">×</button>
       <h1>Floor plan</h1>
       <p>Select a gallery to travel there.</p>
-      <svg viewBox="-41 -38 82 76" id="plan"></svg>
+      <svg viewBox="-43 -41 86 102" id="plan"></svg>
       <p><i></i> Just updated <b>▲</b> Your position</p>
     </dialog>
     <dialog id="help">
       <button class="close" aria-label="Close">×</button>
       <h1>Visiting the museum</h1>
       <p>
-        Drag to look around. Click the floor to glide or use W A S D to walk.
-        Hold Shift to move faster.
+        Turn with Q and E or use the arrow keys to look around. Drag to look, or
+        press L for hands-free mouse look. Click or press Escape to release the
+        pointer. Click the floor to glide or use W A S D to walk. Hold Shift to
+        move faster.
       </p>
       <p>
         Press M to travel between galleries. Walking or dragging cancels a trip.
       </p>
       <p>
-        Press V to focus on an exhibit. Use ← and → to browse the room. Click a
-        chart or press Enter to read it. Escape steps back.
+        In Employment, click the model or press T to inspect the labor table.
+        Drag to turn it, scroll to zoom, and press F for the flow counts. Press
+        V to focus on an exhibit. Use ← and → to browse the room. Click a chart
+        or press Enter to read it. Escape steps back.
       </p>
       <label><input type="checkbox" id="ix" /> Invert X</label>
       <label><input type="checkbox" id="iy" /> Invert Y</label>
     </dialog>
+    <dialog id="flows" aria-labelledby="flowTitle">
+      <button class="close" aria-label="Close">×</button>
+      <h1 id="flowTitle"></h1>
+      <p>
+        Each district’s land area represents its share of the civilian
+        noninstitutional population age 16 and older. A district twice as large
+        represents twice as many people. Buildings and terrain are decorative.
+      </p>
+      <p>
+        Follow the moving lights from one group to another. Wider colored lanes
+        mean more people changed status. One light per second represents 500,000
+        people moving in that direction during the month.
+      </p>
+      <div class="flowTable">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">People this month</th>
+              <th scope="col">Moved to employment</th>
+              <th scope="col">Moved to unemployment</th>
+              <th scope="col">Left the labor force</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p>
+        Read each row from left to right. The first number counts people in that
+        group this month. The others count people who moved from that group last
+        month to a different one this month. These flows use people observed in
+        both months, so they may not fully explain changes in the totals.
+      </p>
+      <small></small>
+      <p>
+        <a
+          href="https://mtkonczal.github.io/working_questions/lab/labor-market/"
+          target="_blank"
+          rel="noopener"
+          >Explore the labor market in Working Questions</a
+        >
+      </p>
+    </dialog>
     <dialog id="reader">
       <button class="close" aria-label="Close">×</button>
       <article>
-        <div id="picture"></div>
+        <button id="picture" title="Toggle full resolution"></button>
         <aside>
           <small id="collection"></small>
           <h1 id="headline"></h1>
           <p id="notes"></p>
           <p id="source"></p>
+          <a id="briefing" target="_blank" rel="noopener" hidden
+            >Read the Working Questions briefing</a
+          >
           <div id="exports">
             <button>COPY</button><button>PNG</button><button>CSV</button>
           </div>

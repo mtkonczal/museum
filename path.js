@@ -1,4 +1,5 @@
 // Navigation uses the same local metre coordinates as the modeled galleries.
+import { employmentGround } from "./architecture/employment-layout";
 const clamp = (a, l, h) => Math.max(l, Math.min(h, a));
 export function geography({ rooms, court: c, opening }) {
   const X = c.x + c.walk,
@@ -15,10 +16,14 @@ export function geography({ rooms, court: c, opening }) {
   function room(x, z) {
     return rooms.find((r) => {
       let [u, v] = r.local(x, z);
-      return Math.abs(u) < r.w / 2 && v > 0 && v <= r.d;
+      return (
+        Math.abs(u) < (r.hall && v >= r.hall.throat ? r.hall.width : r.w) / 2 &&
+        v > 0 &&
+        v <= r.d
+      );
     });
   }
-  function ground(x, z, upper = false) {
+  function ground(x, z, height = 0) {
     if (Math.abs(x) <= X && Math.abs(z) <= Z) {
       const a = Math.abs(x),
         b = Math.abs(z);
@@ -41,7 +46,12 @@ export function geography({ rooms, court: c, opening }) {
         Math.abs(x - c.bridge) > 1.62
       )
         return null;
-      if (Math.abs(a - 12.2) < 1.05 && b < 7.02) return null;
+      if (
+        Math.abs(b - c.z) < 0.52 &&
+        [3, 9, 15].some((p) => Math.abs(a - p) < 0.55)
+      )
+        return null;
+      if (Math.abs(a - c.x) < 0.52 && Math.abs(b - 3) < 0.55) return null;
       if (a < c.pool[0] && b < c.pool[1]) {
         if (
           !c.stones.some(
@@ -57,21 +67,77 @@ export function geography({ rooms, court: c, opening }) {
     if (!r) return null;
     const [u, v] = r.local(x, z);
     if (
-      Math.abs(u) > r.w / 2 - 0.43 ||
+      Math.abs(u) >
+        (r.hall && v >= r.hall.throat ? r.hall.width : r.w) / 2 - 0.43 ||
       v > r.d - 0.36 ||
       (v < 0.32 && Math.abs(u - r.door) > opening / 2 - 0.28)
     )
       return null;
-    if (r.stairs) {
-      const [p, q, w, d, h] = r.stairs;
-      if (v <= q && upper)
-        return (u > p - w / 2 + 0.16 && u < p + w / 2 - 0.16) || v < q - 0.19
-          ? h
-          : null;
-      if (v > q && v < q + d && Math.abs(u - p) < w / 2 + 0.19) {
-        if (Math.abs(u - p) > w / 2 - 0.18) return null;
-        return (h * (q + d - v)) / d;
+    if (r.hall) return employmentGround(r, u, v, height);
+    // Query the surface reachable at the visitor's current elevation. The upper floors overlap the ground plan.
+    if (r.pit) {
+      const [a, f, g, l, b, h] = r.pit;
+      if (v > f && v < b) {
+        if (Math.abs(Math.abs(u) - a) < 0.22) return null;
+        if (Math.abs(u) < a) {
+          if (Math.hypot(u, v - (g + l) / 2) < 1.85) return null;
+          return -h * Math.min(1, (v - f) / (g - f), (b - v) / (b - l));
+        }
       }
+    }
+    for (const [x, z, w, d, top, base] of r.flights || []) {
+      if (r.pit) break;
+      if (v > z && v < z + d && Math.abs(u - x) < w / 2 + 0.18) {
+        if (Math.abs(u - x) > w / 2 - 0.18) return null;
+        const y = top + ((base - top) * (v - z)) / d;
+        if (Math.abs(height - y) < 0.8) return y;
+        return null;
+      }
+    }
+    if (r.decks) {
+      if (
+        height < 1 &&
+        r.id === "cpi" &&
+        v > 3.95 &&
+        v < 6.06 &&
+        Math.abs(u + 5.35) < 0.36
+      )
+        return null;
+      if (
+        height < 1 &&
+        r.id === "gdp" &&
+        Math.abs(v - 5) < 0.57 &&
+        Math.abs(u - 7.48) < 0.53
+      )
+        return null;
+      const [x, z, w, d] = r.flights[0];
+      if (height > 1.2) {
+        for (const [y, L, R, F, B] of r.decks) {
+          if (Math.abs(y - height) > 0.8 || u < L || u > R || v < F || v > B)
+            continue;
+          if (
+            v <= z &&
+            v > z - 0.22 &&
+            u > -5.15 &&
+            (height > 7 || Math.abs(u - x) > w / 2 - 0.19)
+          )
+            return null;
+          if (
+            r.id === "gdp" &&
+            v > 4.73 &&
+            u > -5.21 &&
+            (height > 7 || Math.abs(u - x) > w / 2 - 0.19)
+          )
+            return null;
+          if (v > z && u <= -5 && u > -5.22) return null;
+          if (r.id === "gdp" && height > 7 && u > -7.74 && v >= 14 && v < 14.25)
+            return null;
+          return y;
+        }
+        return null;
+      }
+      if (v > z && v < z + d && Math.abs(u - x) < w / 2 + 0.2) return null;
+      if (r.id === "gdp" && u < -4.25 && v > 4.77) return null;
     }
     if (
       r.blocks.some(
@@ -88,7 +154,7 @@ export function geography({ rooms, court: c, opening }) {
       h = a[2];
     for (let i = 1; i <= n; i++) {
       let t = i / n,
-        H = ground(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, h > 3);
+        H = ground(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, h);
       if (H === null || Math.abs(h - H) > 0.18) return false;
       h = H;
     }
@@ -125,9 +191,9 @@ export function geography({ rooms, court: c, opening }) {
       ]) {
         const x = Math.round(p[0] * 2 + dx) / 2,
           z = Math.round(p[1] * 2 + dz) / 2;
-        const h = ground(x, z, p[2] > 3);
+        const h = ground(x, z, p[2]);
         if (h === null || Math.abs(h - p[2]) > 0.45) continue;
-        const key = (x + 50) * 1000 + z * 2 + (h > 3 ? 1e6 : 0);
+        const key = (x + 50) * 1000 + z * 2 + Math.round(h * 10) * 1e6;
         if (seen.has(key)) continue;
         let q = [x, z, h];
         if (!line(p, q)) continue;

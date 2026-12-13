@@ -1,0 +1,20 @@
+{
+  "collection": "gdp",
+  "edition": "2026-09",
+  "build": "build-20261125T144752Z-8593",
+  "renderer": "ae9a45496b38bb4c39c32e7e043eec9a39aada761e817ce99e6ce5623186637e",
+  "mounts": {
+    "gdp-3": "gdp-growth-overview",
+    "gdp-2": "gdp-contributions",
+    "gdp-1": "gdp-yoy-growth",
+    "gdp-4": "identity",
+    "gdp-5": "gdp-revisions-measures",
+    "gdp-6": "gdp-revisions-contributions",
+    "gdp-7": "gdp-estimates-by-component",
+    "gdp-8": "gdp-revisions-price-nominal",
+    "gdp-9": "gdp-revisions-ai-proxy",
+    "gdp-10": "gdp-ai-net-revision",
+    "gdp-11": "gdp-ai-net-contribution",
+    "gdp-12": "gdp-investment-components"
+  }
+}
