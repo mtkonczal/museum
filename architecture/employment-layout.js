@@ -1,5 +1,5 @@
 // Retain the original court frontage and the baked prototype on disk.
-// The cross hall starts beyond the back wall of the entrance (local z=16).
+// The wider cross hall starts 18 m west of the court frontage.
 export const hall = {
   width: 32,
   throat: 18,

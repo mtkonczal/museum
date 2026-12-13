@@ -1,6 +1,14 @@
+import { onWalk, walkHeight } from "./architecture/walk";
 // Navigation uses the same local metre coordinates as the modeled galleries.
 import { employmentGround } from "./architecture/employment-layout";
+const extent = (r) => (r.id === "study" ? r.d + 12 : r.d);
 const clamp = (a, l, h) => Math.max(l, Math.min(h, a));
+function blocked(blocks, x, z) {
+  return blocks.some(
+    ([u, v, w, d]) =>
+      Math.abs(x - u) < w / 2 + 0.24 && Math.abs(z - v) < d / 2 + 0.24,
+  );
+}
 export function geography({ rooms, court: c, opening }) {
   const X = c.x + c.walk,
     Z = c.z + c.walk;
@@ -16,10 +24,17 @@ export function geography({ rooms, court: c, opening }) {
   function room(x, z) {
     return rooms.find((r) => {
       let [u, v] = r.local(x, z);
+      if (
+        r.id === "study" &&
+        (onWalk(u, v) ||
+          (u >= -8 && u <= 34 && v >= 22.5 && v <= 31) ||
+          (u > 26 && u <= 34 && v >= -7 && v < 22.5))
+      )
+        return true;
       return (
         Math.abs(u) < (r.hall && v >= r.hall.throat ? r.hall.width : r.w) / 2 &&
         v > 0 &&
-        v <= r.d
+        v <= extent(r)
       );
     });
   }
@@ -38,20 +53,7 @@ export function geography({ rooms, court: c, opening }) {
         )
           return null;
       }
-      if (Math.abs(a - c.x) < 0.23 && b < c.z + 0.1 && b > 2.8) return null;
-      if (
-        Math.abs(b - c.z) < 0.23 &&
-        a < c.x + 0.1 &&
-        a > 2.8 &&
-        Math.abs(x - c.bridge) > 1.62
-      )
-        return null;
-      if (
-        Math.abs(b - c.z) < 0.52 &&
-        [3, 9, 15].some((p) => Math.abs(a - p) < 0.55)
-      )
-        return null;
-      if (Math.abs(a - c.x) < 0.52 && Math.abs(b - 3) < 0.55) return null;
+      if (blocked(c.blocks, x, z)) return null;
       if (a < c.pool[0] && b < c.pool[1]) {
         if (
           !c.stones.some(
@@ -66,14 +68,25 @@ export function geography({ rooms, court: c, opening }) {
     const r = room(x, z);
     if (!r) return null;
     const [u, v] = r.local(x, z);
+    if (r.id === "study" && (u >= 8 || v >= 22.5)) {
+      if (onWalk(u, v))
+        return blocked(r.blocks, u, v) ? null : walkHeight(u, v);
+      if (v < -6.6 || (v < 22.5 && u < 26.4 && Math.abs(v + 4) > 1))
+        return null;
+      return blocked(r.blocks, u, v) ? null : 0;
+    }
     if (
       Math.abs(u) >
         (r.hall && v >= r.hall.throat ? r.hall.width : r.w) / 2 - 0.43 ||
-      v > r.d - 0.36 ||
+      (v > extent(r) - 0.36 && !(r.id === "eci" && Math.abs(u + 3) <= 1)) ||
+      (r.id === "study" && v >= 19 && v < 22.5 && Math.abs(u) > 5) ||
       (v < 0.32 && Math.abs(u - r.door) > opening / 2 - 0.28)
     )
       return null;
-    if (r.hall) return employmentGround(r, u, v, height);
+    if (r.hall) {
+      const y = employmentGround(r, u, v, height);
+      return y === r.hall.floor && blocked(r.blocks, u, v) ? null : y;
+    }
     // Query the surface reachable at the visitor's current elevation. The upper floors overlap the ground plan.
     if (r.pit) {
       const [a, f, g, l, b, h] = r.pit;
@@ -139,13 +152,7 @@ export function geography({ rooms, court: c, opening }) {
       if (v > z && v < z + d && Math.abs(u - x) < w / 2 + 0.2) return null;
       if (r.id === "gdp" && u < -4.25 && v > 4.77) return null;
     }
-    if (
-      r.blocks.some(
-        ([a, b, w, d]) =>
-          Math.abs(u - a) < w / 2 + 0.24 && Math.abs(v - b) < d / 2 + 0.24,
-      )
-    )
-      return null;
+    if (blocked(r.blocks, u, v)) return null;
     return 0;
   }
   // Sample segments including elevation so routes cannot cut across railings or stairs.

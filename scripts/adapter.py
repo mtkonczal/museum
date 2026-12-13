@@ -15,7 +15,7 @@ with sync_playwright() as p:
  page.route('**/manifest.json',lambda route:route.fulfill(json=manifest))
  page.route('**/example.png',lambda route:route.fulfill(body=buf.getvalue(),content_type='image/png'))
  page.route('**/example.csv',lambda route:route.fulfill(body=csv,content_type='text/csv'))
- page.goto('http://localhost:5173/?audit')
+ page.goto('http://localhost:5173/?audit#jobs')
  page.wait_for_selector('[data-ready]',timeout=60000)
  page.keyboard.press('v')
  page.wait_for_function('state().chart && !state().moving')

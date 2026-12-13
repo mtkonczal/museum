@@ -5,6 +5,10 @@ export async function manifest() {
   const result = await fetch("./manifest.json", { cache: "no-cache" });
   if (!result.ok) throw Error("Museum manifest unavailable");
   const layout = await result.json();
+  // Keep original mount IDs stable while retiring the two demo prints.
+  const cpi = layout.rooms.find((r) => r.id === "cpi");
+  cpi.mounts = cpi.charts;
+  cpi.charts = cpi.mounts.filter((a) => a.id !== "cpi-5" && a.id !== "cpi-6");
   const jobs = layout.rooms.find((r) => r.id === "jobs");
   // External adapter fixtures supply their own complete prototype layout.
   if (!jobs.charts.some((c) => c.imageUrl)) {

@@ -5,7 +5,7 @@ with sync_playwright() as p:
  page.on("pageerror",lambda e:print(e,flush=True))
  page.on("console",lambda e:print(e.type,e.text[:300],flush=True))
  page.add_init_script('Object.defineProperty(navigator, "clipboard", {value: {write: async ([item])=>{window.pngBytes=(await item.getType("image/png")).size}}})')
- page.goto('http://localhost:5173/?audit')
+ page.goto('http://localhost:5173/?audit#jobs')
  page.wait_for_selector('[data-ready]',timeout=60000)
  print(page.evaluate('audit()'),flush=True)
  def wait():

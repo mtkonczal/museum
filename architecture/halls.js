@@ -1,21 +1,9 @@
+import { pane, guard } from "./glazing.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import * as T from "three";
 import { mats as m, standard, basic, canvas, ink } from "../materials.js";
 const pi = Math.PI;
 // A single flight description drives the baked treads, soffits, handrails and walking surface.
-function addBalustrade(k, x, z, d, y, Y) {
-  const geo = new T.BufferGeometry();
-  geo.setAttribute(
-    "position",
-    new T.Float32BufferAttribute(
-      [x, y, z, x, Y, z + d, x, Y + 1, z + d, x, y + 1, z],
-      3,
-    ),
-  );
-  geo.setIndex([0, 1, 2, 0, 2, 3]);
-  geo.computeVertexNormals();
-  k.add(geo, m.glass, 0, 0, 0);
-}
 function stairs(r, k) {
   const { box, rod } = k;
   for (const [x, z, w, d, top, base, n] of r.flights) {
@@ -41,7 +29,10 @@ function stairs(r, k) {
         );
       const metal = r.id === "cpi" ? m.iron : m.brass;
       rod(metal, [X, top + 1, z], [X, base + 1, z + d], 0.043);
-      if (r.id === "cpi") addBalustrade(k, X, z, d, top, base);
+      if (r.id === "cpi") {
+        guard(k, [X, top, z], [X, base, z + d], 1);
+        rod(metal, [X, top + 1, z], [x + (s * w) / 2, top + 1.08, z], 0.041);
+      }
       for (let i = 0; i <= 6; i++) {
         const y = top - (rise * i) / 6,
           Z = z + (d * i) / 6;
@@ -62,13 +53,12 @@ function stairs(r, k) {
   }
 }
 function rail(k, x, z, X, Z, h, mode) {
-  const { rod, box } = k,
-    len = Math.hypot(X - x, Z - z),
-    yaw = Math.atan2(z - Z, X - x);
+  const { rod } = k,
+    len = Math.hypot(X - x, Z - z);
   const metal = mode === "jobs" ? m.brass : mode === "cpi" ? m.iron : m.bronze;
   const pt = (t, y) => [x + (X - x) * t, h + y, z + (Z - z) * t];
   rod(metal, pt(0, 1.08), pt(1, 1.08), 0.037);
-  if (mode === "cpi") box(m.glass, ...pt(0.5, 0.54), len, 1.08, 0.028, yaw);
+  if (mode === "cpi") guard(k, pt(0, 0), pt(1, 0), 1.055);
   else
     for (let y of [0.14, mode === "jobs" ? 0.96 : 0.55])
       rod(metal, pt(0, y), pt(1, y), 0.021);
@@ -99,8 +89,21 @@ export function modernHall(r, k, art, plinth, opening) {
     b = x + w / 2;
   const wall = gdp ? m.cement : m.plaster;
   for (const y of gdp ? [Y, Y * 2] : [Y]) {
-    box(wall, 0, y - 0.16, z, r.w, 0.32, 0.055);
-    box(wall, -5, y - 0.16, (D + z) / 2, 0.05, 0.32, D - z);
+    if (gdp) {
+      box(wall, 0, y - 0.16, z, r.w, 0.32, 0.055);
+      box(wall, -5, y - 0.16, (D + z) / 2, 0.05, 0.32, D - z);
+    } else {
+      // Return the fascia only along exposed edges, below the oak nosing.
+      for (const [l, h] of [
+        [-5, a],
+        [b, W],
+      ]) {
+        box(wall, (l + h) / 2, y - 0.175, z, h - l, 0.29, 0.055);
+        box(m.ash, (l + h) / 2, y - 0.016, z, h - l, 0.03, 0.062);
+      }
+      box(wall, -5, y - 0.175, (D + z) / 2, 0.05, 0.29, D - z);
+      box(m.ash, -5, y - 0.016, (D + z) / 2, 0.06, 0.03, D - z);
+    }
     rail(k, -5, z, gdp && y > Y ? W : a, z, y, r.id);
     rail(k, -5, z, -5, D, y, r.id);
     if (!gdp || y === Y) rail(k, b, z, W, z, y, r.id);
@@ -175,7 +178,7 @@ export function modernHall(r, k, art, plinth, opening) {
     for (let s of [-1, 1]) {
       const edge = r.door + (s * opening) / 2,
         out = s < 0 ? -5 : 6;
-      box(m.glass, (edge + out) / 2, 2, 0, Math.abs(edge - out), 4, 0.055);
+      pane(k, (edge + out) / 2, 0, Math.abs(edge - out), 4);
       box(m.bronze, edge, 2, 0, 0.09, 4, 0.14);
       box(wall, s < 0 ? -4.76 : 7.48, 1.83, 5, 0.55, 3.66, 0.62);
     }
@@ -211,14 +214,21 @@ export function modernHall(r, k, art, plinth, opening) {
       [-W, door - opening / 2],
       [door + opening / 2, 0.6],
     ]) {
-      box(m.glass, (l + L) / 2, 2.1, 0, L - l, 4.2, 0.05);
+      pane(k, (l + L) / 2, 0, L - l, 4.2);
       for (let u of [l, L]) box(m.iron, u, 2.1, 0, 0.05, 4.2, 0.08);
     }
     box(m.glass, door, 3.91, 0, opening, 0.65, 0.05);
     // Leave the white oak portal clear across the side aisle.
     for (let u of [-9.3, -5.35]) box(m.ash, u, 2, 5, 0.24, 4, 1.6);
     box(m.ash, -7.3, 3.83, 5, 4.3, 0.33, 1.6);
-    box(m.sky, 0.5, 9.03, 11, 9.2, 0.06, 10.2);
+    // The shell cutout runs from -4 to 5 and 6 to 16.
+    box(m.sky, 0.5, 9.5, 11, 9, 0.04, 10);
+    for (const side of [-1, 1]) {
+      box(m.plaster, 0.5 + side * 4.55, 9.25, 11, 0.1, 0.5, 10);
+      box(m.plaster, 0.5, 9.25, 11 + side * 5.05, 9, 0.5, 0.1);
+      box(m.silver, 0.5 + side * 4.48, 9.42, 11, 0.04, 0.06, 10);
+      box(m.silver, 0.5, 9.42, 11 + side * 4.98, 8.96, 0.06, 0.04);
+    }
     for (const s of [-1, 1]) {
       box(m.iron, 0.5 + s * 6.3, 8.972, D / 2, 0.043, 0.045, D - 1);
       for (let z = 2; z < D; z += 3)
@@ -229,15 +239,16 @@ export function modernHall(r, k, art, plinth, opening) {
     art(0, -W + 0.16, 13, pi / 2, 4.15);
     art(1, -W + 0.16, 7.85, pi / 2, 3.4);
     for (let j = 0; j < 2; j++) art(2 + j, 2.87 + j * 4.12, 0.16, 0, 3.36);
-    for (let j = 0; j < 2; j++) art(4 + j, 4.7 - 6.8 * j, D - 0.15, pi, 3.64);
+    // The two rear demo mounts have given way to the CPI installation.
     for (let j = 0; j < 3; j++)
       art(6 + j, 6 - j * 5.9, 0.15, 0, 3.52, Y + 1.75);
     for (let j = 0; j < 3; j++)
       art(9 + j, -W + 0.15, 7.85 + 5 * j, pi / 2, 3.54, Y + 1.75);
     for (let y of [0, Y]) shadow(-W, D / 2, 0.04, D, y);
-    box(m.iron, -1, 0.21, 9.8, 0.76, 0.39, 3.36);
+    const seat = k.seat(-1, 9.8, 1, 3.84, -pi / 2);
+    box(m.iron, -1, 0.21, 9.8, 0.76, 0.39, 3.36, 0, 0, 0, seat);
     for (let i = 0; i < 12; i++)
-      box(m.dark, -1, 0.45, 8.04 + i * 0.32, 0.95, 0.16, 0.314);
+      box(m.dark, -1, 0.45, 8.04 + i * 0.32, 0.95, 0.16, 0.314, 0, 0, 0, seat);
     shadow(-1, 9.8, 0.8, 3.65);
     block(-1, 9.8, 1, 3.84);
   }

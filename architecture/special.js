@@ -1,3 +1,4 @@
+import { pane } from "./glazing";
 import * as T from "three";
 import { mats as m, standard, basic, random } from "../materials";
 
@@ -10,7 +11,7 @@ export function special(r, k, art, plinth, opening) {
     for (let s of [-1, 1]) {
       const a = s < 0 ? l : L,
         b = r.door + (s * opening) / 2;
-      box(m.glass, (a + b) / 2, h / 2, 0, Math.abs(a - b), h, 0.06);
+      pane(k, (a + b) / 2, 0, Math.abs(a - b), h, "study");
       for (let x of [a, b]) box(mat, x, h / 2, 0, 0.11, h, 0.16);
     }
     box(m.glass, r.door, (h + 3.3) / 2, 0, opening, h - 3.3, 0.06);
@@ -77,7 +78,7 @@ export function special(r, k, art, plinth, opening) {
           }
         }
       }
-      for (let z of [5, 11.5]) {
+      for (let z of [5.65, 11.5]) {
         let x = s * 3.35;
         block(x, z, 3.36, 3.24);
         shadow(x, z, 1.6, 3);

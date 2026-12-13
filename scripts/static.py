@@ -13,6 +13,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
  page.goto('http://127.0.0.1:%d/museum/'%server.server_port)
  page.wait_for_selector('[data-ready]',timeout=60000)
+ assert page.inner_text('#where')=='Entrance'
+ page.keyboard.press('m')
+ page.locator('[data-id="jobs"]').click()
+ page.wait_for_function("document.querySelector('#where').textContent.startsWith('Employment')")
  page.keyboard.press('v')
  page.keyboard.press('Enter')
  page.wait_for_selector('#reader[open]')

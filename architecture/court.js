@@ -1,8 +1,11 @@
+import { courtSeat } from "./furniture";
+import { pane, threshold } from "./glazing";
 import { Water } from "three/addons/objects/Water.js";
 import * as T from "three";
 import { kit } from "./tools";
 import { mats as m, standard, random, canvas } from "../materials";
 const pi = Math.PI;
+export const soffitInset = 0.02;
 export function court(layout, scene, renderer) {
   const c = layout.court,
     {
@@ -14,6 +17,8 @@ export function court(layout, scene, renderer) {
     } = c,
     k = kit(scene, renderer, c);
   const { box } = k;
+  c.blocks = [];
+  courtSeat(k);
   // The cloister shelters the portals and opens at the corners.
   for (const r of layout.rooms) {
     // The oak-lined upper galleries have a deep, weather-facing stone skin.
@@ -61,6 +66,7 @@ export function court(layout, scene, renderer) {
       0.12,
       a,
     );
+    threshold(k, x, z, layout.opening, a);
     k.label(
       r.title,
       x - Math.sin(a) * 0.23,
@@ -85,18 +91,41 @@ export function court(layout, scene, renderer) {
   box(m.stone, 0, -depth - 0.12, 0, 2 * X, 0.24, 2 * Z);
   for (let s of [-1, 1]) {
     // Deep stone soffits over the promenade with open corner loggias.
-    // Leave the north soffit just inside the facade so its end face
-    // doesn't share a plane with the GDP and CPI upper gallery walls.
-    const span = s < 0 ? c.walk - 0.02 : c.walk;
+    const span = c.walk - soffitInset;
     box(m.cement, 0, 4.38, s * (Z + span / 2), 2 * X, 0.58, span);
-    box(m.cement, s * (X + c.walk / 2), 4.38, 0, c.walk, 0.58, 2 * Z);
-    for (let x of [-15, -9, -3, 3, 9, 15])
-      box(m.stone, x, 2.15, s * Z, 0.61, 4.3, 0.72);
-    for (let z of [-3, 3]) box(m.stone, s * X, 2.15, z, 0.72, 4.3, 0.61);
-    for (let x of [6, 12]) box(m.glass, x, 2, s * Z, 5.5, 4, 0.043);
-    for (let z of [-6, 6]) box(m.glass, s * X, 2, z, 0.04, 4, 5.5);
-    box(m.glass, -13.5, 2, s * Z, 3, 4, 0.043);
-    box(m.glass, -4.5, 2, s * Z, 3, 4, 0.043);
+    box(m.cement, s * (X + span / 2), 4.38, 0, span, 0.58, 2 * Z);
+    const half = 0.305;
+    for (const x of [-15, -9, -3, 3, 9, 15]) {
+      box(m.stone, x, 2.15, s * Z, 2 * half, 4.3, 0.72);
+      k.block(x, s * Z, 2 * half, 0.72);
+    }
+    for (const z of [-3, 3]) {
+      box(m.stone, s * X, 2.15, z, 0.72, 4.3, 2 * half);
+      k.block(s * X, z, 0.72, 2 * half);
+    }
+    // End the short western pane at the bridge reveal. The western
+    // pier is the other jamb, so the crossing stays centred on the stones.
+    const left = -9 + half,
+      right = 2 * bridge - left;
+    for (const [lo, hi] of [
+      [-X + half, left - 2 * half],
+      [right, -3 - half],
+      [3 + half, 9 - half],
+      [9 + half, X - half],
+    ]) {
+      const x = (lo + hi) / 2;
+      pane(k, x, s * Z, hi - lo, 4, "court");
+      k.block(x, s * Z, hi - lo, 0.082);
+    }
+    for (const side of [-1, 1]) {
+      const length = Z - 3 - half,
+        z = side * (Z - length / 2);
+      pane(k, s * X, z, length, 4, "court", pi / 2);
+      k.block(s * X, z, 0.082, length);
+    }
+    threshold(k, bridge, s * Z, right - left, s < 0 ? pi : 0, depth);
+    threshold(k, 0, s * Z, 6 - 2 * half, s < 0 ? pi : 0, depth);
+    threshold(k, s * X, 0, 6 - 2 * half, (s * pi) / 2, depth);
     box(
       m.floor,
       0,

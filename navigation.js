@@ -1,3 +1,4 @@
+import { onWalk, walkY } from "./architecture/walk";
 import * as T from "three";
 import { geography } from "./path";
 import { exportChart } from "./charts";
@@ -52,7 +53,8 @@ function floorplan(layout, travel) {
       rect(0, 0, w, h, "inherit");
     if (r.hall) {
       const H = r.hall,
-        dz = H.center - h / 2;
+        dz = H.center - r.d / 2;
+      svg += `<g transform="rotate(${-90 * r.turn})">`;
       svg += rect(0, dz, H.width, H.depth - H.throat, "inherit");
       for (const s of [-1, 1])
         for (let j = 0; j < 12; j++)
@@ -63,7 +65,7 @@ function floorplan(layout, travel) {
             H.stairWidth,
             "#b9ab94",
           );
-      svg += rect(0, dz, H.tableWidth, H.tableDepth, "#957852");
+      svg += rect(0, dz, H.tableWidth, H.tableDepth, "#957852") + "</g>";
     }
     const [u, v] = r.world(r.door, 0);
     svg += rect(
@@ -85,22 +87,26 @@ function floorplan(layout, travel) {
       );
     }
     for (const [a, b, d, e] of r.flights || []) {
-      for (let j = 0; j < 10; j++)
+      for (let j = 0; j < 10; j++) {
+        const [X, Z] = r.world(a, b + (j * e) / 10);
         svg += rect(
-          a * Math.cos((r.turn * pi) / 2),
-          (b - r.d / 2 + (j * e) / 10) * Math.cos((r.turn * pi) / 2),
-          d,
-          0.11,
+          X - x,
+          Z - z,
+          r.turn % 2 ? 0.11 : d,
+          r.turn % 2 ? d : 0.11,
           "#b9ab94",
         );
+      }
     }
     words.forEach(
       (s, i) =>
         (svg +=
-          '<text y="' +
+          '<text x="' +
+          (r.hall ? r.d / 2 - r.hall.throat / 2 : 0) +
+          '" y="' +
           (i * 1.9 -
             0.4 +
-            (r.hall ? -14 : r.partition ? -2.9 : r.id === "gdp" ? -5.1 : 0)) +
+            (r.partition ? (r.turn ? -2.9 : 4.3) : r.id === "gdp" ? -5.1 : 0)) +
           '">' +
           s +
           "</text>"),
@@ -114,21 +120,66 @@ function floorplan(layout, travel) {
         '" r=".72"/>';
     svg += "</g>";
   }
+  const study = rooms.find((r) => r.id === "study");
+  const [tx, tz] = study.world(0, study.d);
+  svg +=
+    '<g tabindex="0" role="button" data-id="terrace" transform="translate(' +
+    tx +
+    " " +
+    tz +
+    ')">' +
+    rect(0, 1.75, 10, 3.5, "inherit") +
+    rect(1, 7.75, 18, 8.5, "inherit") +
+    rect(22, 7.75, 24, 8.5, "inherit") +
+    rect(10, 5.1, 0.5, 3.2, "#e6deca") +
+    rect(-3.55, 0, 2.3, 0.5, "#e6deca") +
+    rect(0.45, 3.5, 3.3, 0.5, "#e6deca") +
+    '<text y="8.5">River Terrace</text></g>' +
+    '<g tabindex="0" role="button" aria-label="River Terrace near ECI" data-id="return">' +
+    rect(tx + 30, tz - 11.25, 8, 29.5, "inherit") +
+    rect(tx + 26, tz - 23, 0.5, 2.6, "#e6deca") +
+    "</g>";
+  svg += `<g tabindex="0" role="button" data-id="walk" transform="translate(${tx} ${tz})">
+    ${rect(17, 16, 50, 8, "inherit")}${rect(38, -7, 8, 38, "inherit")}
+    <text x="15" y="16.6">River Walk</text>
+    <path stroke="#998b78" stroke-width=".32" d="M-7 13h2.2 M-7 14h2.2 M-7 15h2.2 M35 -24v2 M36 -24v2 M37 -24v2"/>
+  </g>`;
+  const corners = rooms.flatMap((r) =>
+    [-1, 1].flatMap((s) => [
+      r.world((s * r.w) / 2, 0),
+      r.world((s * (r.hall?.width ?? r.w)) / 2, r.d),
+    ]),
+  );
+  corners.push([tx + 42, tz + 20]);
+  const ranges = [0, 1].map((i) => {
+    const coords = corners.map((p) => p[i]);
+    return [Math.min(...coords) - 2, Math.max(...coords) + 2];
+  });
+  const [[left, right], [top, bottom]] = ranges;
+  $("plan").setAttribute(
+    "viewBox",
+    [left, top, right - left, bottom - top].join(" "),
+  );
   $("plan").innerHTML =
     svg +
     '<path id="you" fill="#075864" stroke="white" stroke-width=".18" pointer-events="none" d="M0 -1.5L1 1L0 .6L-1 1Z"/>';
-  for (let el of $("plan").querySelectorAll("g")) {
+  for (let el of $("plan").querySelectorAll("g[data-id]")) {
     el.onclick = () => {
       if (!document.body.dataset.ready) return;
       $("map").close();
-      travel(rooms.find((r) => r.id === el.dataset.id));
+      travel(
+        rooms.find((r) => r.id === el.dataset.id),
+        el.dataset.id === "terrace" || el.dataset.id === "return",
+        el.dataset.id === "return",
+        el.dataset.id === "walk",
+      );
     };
     el.onkeydown = (e) => {
       if (e.key === "Enter") el.onclick();
     };
   }
 }
-export function navigate(layout, camera, renderer, scene) {
+export function navigate(layout, camera, renderer, scene, initial) {
   const { rooms } = layout,
     canvas = renderer.domElement,
     geo = geography(layout),
@@ -143,7 +194,78 @@ export function navigate(layout, camera, renderer, scene) {
     timer,
     speed = 5;
   const pos = camera.position,
-    current = () => [pos.x, pos.z, pos.y - 1.72];
+    shift = new T.Vector3(),
+    current = () => [
+      pos.x + shift.x * offset,
+      pos.z + shift.z * offset,
+      pos.y + offset * 0.5 - 1.72,
+    ];
+  const study = rooms.find((r) => r.id === "study");
+  let seat = null,
+    offset = 0;
+  function outside() {
+    return (
+      here === study && (pos.z >= study.z + study.d || pos.x >= study.x + 8)
+    );
+  }
+  function nearbySeat() {
+    if (selected || inspection || route.length) return;
+    if (here === study && !outside()) return;
+    const area = here ?? layout.court;
+    const [x, z] = area.local ? area.local(pos.x, pos.z) : [pos.x, pos.z];
+    // Measure from the closest edge, including the ends of long benches.
+    let nearest,
+      limit = 1;
+    for (const s of area.seats ?? []) {
+      if (Math.abs(pos.y - 1.72 - s.y) > 0.15) continue;
+      const distance = Math.hypot(
+        Math.max(0, Math.abs(x - s.x) - s.w / 2),
+        Math.max(0, Math.abs(z - s.z) - s.d / 2),
+      );
+      if (distance <= limit) {
+        nearest = s;
+        limit = distance;
+      }
+    }
+    return nearest;
+  }
+  function sit(place) {
+    if (!place || inspection) return;
+    // Finish the rise before planning a second seat from the standing point.
+    if (offset) {
+      pos.addScaledVector(shift, offset);
+      pos.y += offset * 0.5;
+      offset = 0;
+    }
+    const area = [...rooms, layout.court].find((r) => r.seats?.includes(place));
+    const [x, z] = area.world
+      ? area.world(place.x, place.z)
+      : [place.x, place.z];
+    const yaw = place.yaw + ((area.turn ?? 0) * pi) / 2;
+    const dx = Math.sin(yaw),
+      dz = Math.cos(yaw);
+    stop();
+    keys.clear();
+    if (
+      go(
+        [x + dx, z + dz, place.y],
+        new T.Vector3(x + 10 * dx, place.y + 1.38, z + 10 * dz),
+        5,
+      )
+    ) {
+      shift.set(dx, 0, dz);
+      seat = place;
+    }
+  }
+  function toggleSeat() {
+    if (seat) stand();
+    else if (!$("sit").hidden) sit(nearbySeat());
+  }
+  function stand() {
+    seat = null;
+    stop();
+  }
+  $("sit").onclick = toggleSeat;
   function arrive(r) {
     if (!r) return [[0, 7, geo.ground(0, 7)], new T.Vector3(0, 0.4, 0)];
     const [x, z, u, v] = r.view;
@@ -152,23 +274,36 @@ export function navigate(layout, camera, renderer, scene) {
       r.group.localToWorld(new T.Vector3(u, r.view[4] ?? 2.85, v)),
     ];
   }
-  const [p, t] = arrive(
-    rooms.find((r) => r.id === location.hash.slice(1)) || rooms[0],
-  );
+  const [p, t] = arrive(initial);
   pos.set(p[0], 1.72 + p[2], p[1]);
   camera.lookAt(t);
   function go(end, target, rate) {
     const path = geo.route(current(), end);
     if (!path) return false;
+    seat = null;
     route = path;
     aim = target;
     speed = rate;
     return true;
   }
-  floorplan(layout, (r) => {
+  floorplan(layout, (r, terrace, east, walk) => {
     closeTable();
     selected = null;
-    go(...arrive(r), 18);
+    if (walk)
+      go(
+        [...study.world(38, 36), walkY],
+        new T.Vector3(study.x + 49, 0.45, study.z + 40),
+        12,
+      );
+    else if (terrace && (east || here?.id === "eci"))
+      go([...study.world(28, 1), 0], new T.Vector3(42, 1.55, 35), 12);
+    else if (terrace)
+      go(
+        [...study.world(0, 23.35), 0],
+        new T.Vector3(study.x, 1.56, study.z + 31),
+        12,
+      );
+    else go(...arrive(r), 18);
   });
   // A separate inspection camera leaves the walking position unchanged.
   let inspection = null;
@@ -224,15 +359,16 @@ export function navigate(layout, camera, renderer, scene) {
         new T.Vector3(),
       );
       if (!hit) return;
-      const [x, z] = room.world(0, room.hall.center);
+      const [u, v] = room.local(hit.x, hit.z);
       const shift = 1 - inspection.distance / distance;
       inspection.offsetX = T.MathUtils.clamp(
-        inspection.offsetX + shift * (hit.x - x - inspection.offsetX),
+        inspection.offsetX + shift * (u - inspection.offsetX),
         -room.hall.tableWidth / 2,
         room.hall.tableWidth / 2,
       );
       inspection.offsetZ = T.MathUtils.clamp(
-        inspection.offsetZ + shift * (hit.z - z - inspection.offsetZ),
+        inspection.offsetZ +
+          shift * (v - room.hall.center - inspection.offsetZ),
         -room.hall.tableDepth / 2,
         room.hall.tableDepth / 2,
       );
@@ -259,20 +395,61 @@ export function navigate(layout, camera, renderer, scene) {
     if (!a) return;
     const r = a.room,
       target = a.obj.getWorldPosition(new T.Vector3());
-    const dist = a.tilt
-      ? 0.89 * a.w
-      : Math.max(0.76, 0.59 / camera.aspect) * a.w;
-    const x = a.obj.position.x + Math.sin(a.yaw) * dist,
-      z = a.obj.position.z + Math.cos(a.yaw) * dist;
-    const end = [...r.world(x, z), a.tilt ? 0 : a.obj.position.y - 1.75];
-    return { end, target };
+    // Fit the face at 64 degrees vertically, reserving side margins on
+    // narrow displays. Stay on the same continuous patch of walkable floor.
+    const halfSpan =
+      0.5 * Math.max(a.obj.scale.y / 0.56, a.w / (0.8 * camera.aspect));
+    const ideal = a.tilt ? 0.89 * a.w : halfSpan / Math.tan((32 * pi) / 180);
+    function pose(dist) {
+      const x = a.obj.position.x + Math.sin(a.yaw) * dist,
+        z = a.obj.position.z + Math.cos(a.yaw) * dist;
+      return [...r.world(x, z), a.tilt ? 0 : a.obj.position.y - 1.75];
+    }
+    let dist = Math.min(0.76 * a.w, ideal);
+    while (dist < ideal) {
+      const next = Math.min(dist + 0.04, ideal),
+        [x, z, h] = pose(next);
+      const y = geo.ground(x, z, h);
+      if (y === null || Math.abs(h - y) > 0.01) break;
+      dist = next;
+    }
+    const fov = a.tilt ? 64 : (360 / pi) * Math.atan(halfSpan / dist);
+    return { end: pose(dist), target, dist, fov };
   }
   function focus(a) {
     if (!a) return;
-    const { end, target } = viewpoint(a);
-    if (go(end, target, 9)) selected = a;
+    const { end, target, fov } = viewpoint(a);
+    if (go(end, target, 9)) {
+      selected = a;
+      camera.userData.viewFov = fov;
+    }
   }
   if (import.meta.env.DEV && location.search.includes("audit")) {
+    window.framing = () =>
+      rooms.flatMap((r) =>
+        r.charts.map((a) => {
+          const { dist, fov, end, target } = viewpoint(a);
+          const view = new T.PerspectiveCamera(fov, camera.aspect, 0.055, 160);
+          view.position.set(end[0], end[2] + 1.72, end[1]);
+          view.lookAt(target);
+          view.updateMatrixWorld();
+          const bounds = new T.Box3();
+          for (const x of [-0.5, 0.5])
+            for (const y of [-0.5, 0.5])
+              bounds.expandByPoint(
+                a.obj.localToWorld(new T.Vector3(x, y, 0)).project(view),
+              );
+          const size = bounds.getSize(new T.Vector3());
+          return {
+            id: a.id,
+            dist,
+            fov,
+            width: size.x / 2,
+            height: size.y / 2,
+            bottom: (1 - bounds.min.y) / 2,
+          };
+        }),
+      );
     window.audit = () => {
       scene.updateMatrixWorld(true);
       const errors = [];
@@ -296,6 +473,33 @@ export function navigate(layout, camera, renderer, scene) {
             errors.push(hall.id + " stair obstruction");
         }
       const c = layout.court;
+      const entrance = rooms.find((r) => r.id === "entry");
+      for (const x of [-3.2, 0, 3.2]) {
+        const ray = new T.Raycaster(
+          new T.Vector3(x, 1.72, 65),
+          new T.Vector3(0, 0, -1),
+          0,
+          65 - entrance.z - entrance.d - 0.2,
+        );
+        if (ray.intersectObjects(scene.children, true).length)
+          errors.push("entrance approach blocked " + x);
+      }
+      for (const r of rooms) {
+        const outside = [...r.world(r.door, -1), 0],
+          inside = [...r.world(r.door, 1), 0];
+        if (!geo.line(outside, inside) || !geo.line(inside, outside))
+          errors.push(r.id + " door");
+        if (!r.hall) continue;
+        const h = r.hall;
+        for (const s of [-1, 1]) {
+          const foot = [...r.world(s * h.stairFoot, h.center), h.floor],
+            top = [...r.world(s * h.edge, h.center), h.deck];
+          if (!geo.line(foot, top) || !geo.line(top, foot))
+            errors.push("balcony stair " + s);
+        }
+        if (geo.ground(...r.world(0, h.center), h.floor) !== null)
+          errors.push("relief collision");
+      }
       if (!geo.line([c.bridge, 8, -c.depth / 2], [c.bridge, -8, -c.depth / 2]))
         errors.push("bridge obstruction");
       for (const r of rooms) {
@@ -303,31 +507,28 @@ export function navigate(layout, camera, renderer, scene) {
         if (!geo.route(current(), start)) errors.push(r.id + " inaccessible");
         let prev = start;
         for (const a of r.charts) {
-          const { end, target } = viewpoint(a);
+          const { end } = viewpoint(a);
           const y = geo.ground(end[0], end[1], end[2]);
           if (y === null || Math.abs(y - end[2]) > 0.1)
             errors.push(a.id + " blocked " + end);
           if (!geo.route(prev, end)) errors.push(a.id + " no path");
           const origin = new T.Vector3(end[0], 1.72 + end[2], end[1]);
-          const hit = new T.Raycaster(
-            origin,
-            target.clone().sub(origin).normalize(),
-          )
-            .intersectObjects(scene.children, true)
-            .find((h) => !h.object.material.transparent);
-          if (hit?.object !== a.obj) errors.push(a.id + " obstructed");
-          if (a.tilt)
-            for (const dy of [-0.42, 0.42]) {
-              const panel = a.obj.localToWorld(new T.Vector3(0, dy, 0));
-              const intersection = new T.Raycaster(
-                origin,
-                panel.sub(origin).normalize(),
-              )
-                .intersectObjects(scene.children, true)
-                .find((h) => !h.object.material.transparent);
-              if (intersection?.object !== a.obj)
-                errors.push(a.id + " edge blocked");
-            }
+          // Keep the centre probe just off the face's triangle seam.
+          for (const [dx, dy] of [
+            [0.0001, 0],
+            [-0.498, -0.498],
+            [-0.498, 0.498],
+            [0.498, -0.498],
+            [0.498, 0.498],
+          ]) {
+            const point = a.obj.localToWorld(new T.Vector3(dx, dy, 0));
+            const hit = new T.Raycaster(origin, point.sub(origin).normalize())
+              .intersectObjects(r.group.children, true)
+              .find((h) => !h.object.material.transparent);
+            if (hit?.object !== a.obj)
+              errors.push(a.id + " blocked at " + dx + " " + dy);
+          }
+          if (!geo.route(end, prev)) errors.push(a.id + " no return");
           prev = end;
         }
       }
@@ -347,6 +548,15 @@ export function navigate(layout, camera, renderer, scene) {
       );
     };
     window.state = () => ({
+      seated: !!seat && offset > 0.99,
+      eye: pos.y,
+      fov: camera.fov,
+      aiming:
+        !seat &&
+        !!aim &&
+        camera
+          .getWorldDirection(new T.Vector3())
+          .angleTo(aim.clone().sub(pos)) > 0.002,
       angle: camera.rotation.y,
       room: here?.id,
       moving: !!route.length,
@@ -360,6 +570,7 @@ export function navigate(layout, camera, renderer, scene) {
     focus(list[(list.indexOf(selected) + n + list.length) % list.length]);
   }
   function stop() {
+    if (route.length) seat = null;
     selected = aim = null;
     route = [];
   }
@@ -423,6 +634,11 @@ export function navigate(layout, camera, renderer, scene) {
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === "b" && !inspection && !e.repeat) {
+      toggleSeat();
+      return;
+    }
+    if (seat && ["w", "a", "s", "d", "escape"].includes(k)) stand();
     if (k === "t" && !e.repeat && here?.hall) {
       inspection ? closeTable() : inspect();
       return;
@@ -458,7 +674,7 @@ export function navigate(layout, camera, renderer, scene) {
       if (document.pointerLockElement) document.exitPointerLock();
       $("mapButton").click();
     }
-    if (k === "v") {
+    if (k === "v" && !outside()) {
       if (document.pointerLockElement) document.exitPointerLock();
       selected ? stop() : focus(nearest());
     }
@@ -545,6 +761,9 @@ export function navigate(layout, camera, renderer, scene) {
     const hit = ray
       .intersectObjects(scene.children, true)
       .find((h) => h.object.userData.labor || !h.object.material.transparent);
+    const place =
+      hit?.object.userData.seat ?? hit?.object.userData.seats?.[hit.instanceId];
+    if (place) return sit(place);
     if (hit?.object.userData.labor) return inspect();
     if (!hit) return;
     if (hit.object.userData.chart) return reader(hit.object.userData.chart);
@@ -573,9 +792,8 @@ export function navigate(layout, camera, renderer, scene) {
       ));
       c.aspect = camera.aspect;
       c.updateProjectionMatrix();
-      const [cx, cz] = room.world(0, room.hall.center);
-      const x = cx + inspection.offsetX,
-        z = cz + inspection.offsetZ;
+      const x = inspection.offsetX,
+        z = room.hall.center + inspection.offsetZ;
       const y = room.hall.floor + 1;
       const d = distance * Math.max(1, 1.56 / c.aspect);
       c.position.set(
@@ -583,12 +801,18 @@ export function navigate(layout, camera, renderer, scene) {
         y + d * Math.sin(pitch),
         z - d * Math.cos(azimuth) * Math.cos(pitch),
       );
-      c.lookAt(x, y, z);
+      room.group.localToWorld(c.position);
+      c.lookAt(room.group.localToWorld(new T.Vector3(x, y, z)));
       return room;
     }
     if (here?.tableCamera) here.tableCamera = null;
+    // Navigate from the clear floor in front of the bench. Apply the
+    // seated eye offset only for rendering so paths never start in stone.
+    pos.y += offset * 0.5;
+    pos.addScaledVector(shift, offset);
+    const rising = (!seat || route.length > 0) && offset > 0;
     if (!document.querySelector("dialog[open]")) {
-      let distance = speed * dt;
+      let distance = rising ? 0 : speed * dt;
       while (route.length && distance > 0) {
         const [x, z, h] = route[0],
           d = Math.hypot(pos.x - x, pos.z - z);
@@ -643,7 +867,7 @@ export function navigate(layout, camera, renderer, scene) {
         .normalize()
         .multiplyScalar(dt * (keys.has("shift") ? 6 : 3.2))
         .applyAxisAngle(new T.Vector3(0, 1, 0), camera.rotation.y);
-      if (delta.lengthSq()) {
+      if (!rising && delta.lengthSq()) {
         move(delta.x, 0);
         move(0, delta.z);
       }
@@ -658,14 +882,32 @@ export function navigate(layout, camera, renderer, scene) {
         : here?.decks && elevation > 3.9
           ? " · Level " + (elevation > 8 ? 3 : 2)
           : "";
-    const title = here
-      ? here.title + floorName + (here.vintage ? "" : " · Demo")
-      : "Water Court";
+    const lower = seat && !route.length;
+    offset = T.MathUtils.clamp(offset + (lower ? 1 : -1) * dt * 1.7, 0, 1);
+    pos.y -= offset * 0.5;
+    pos.addScaledVector(shift, -offset);
+    const title = outside()
+      ? onWalk(...study.local(pos.x, pos.z))
+        ? "River Walk"
+        : "River Terrace"
+      : here
+        ? here.title +
+          floorName +
+          (here.vintage || here.id === "entry" ? "" : " · Demo")
+        : "Water Court";
     if ($("where").textContent !== title) $("where").textContent = title;
     document.body.classList.toggle("viewing", !!selected);
     $("browse").hidden = !selected;
     $("inspect").hidden = !here?.hall || !!selected;
-    $("view").hidden = !!selected || !here?.charts.length;
+    $("view").hidden = !!selected || !here?.charts.length || outside();
+    $("sit").hidden = !seat && !nearbySeat();
+    const action = seat
+      ? route.length
+        ? "Cancel"
+        : "Stand up"
+      : "Sit on bench";
+    if ($("seatAction").textContent !== action)
+      $("seatAction").textContent = action;
     if (selected) {
       const list = selected.room.charts,
         text =

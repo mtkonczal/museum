@@ -1,3 +1,6 @@
+import { openRearWall, terrace, eciDoor } from "./terrace";
+import { seating, welcome, fitEntrance } from "./furniture";
+import { pane } from "./glazing";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { kit } from "./tools";
@@ -41,15 +44,7 @@ export function vault(k, r, opening) {
       for (const s of [-1, 1]) {
         let edge = r.door + (s * opening) / 2,
           outer = x + s * R;
-        box(
-          m.glass,
-          (outer + edge) / 2,
-          2.25,
-          0,
-          Math.abs(outer - edge),
-          4.5,
-          0.04,
-        );
+        pane(k, (outer + edge) / 2, 0, Math.abs(outer - edge), 4.5);
         for (let y of [edge, outer]) box(m.bronze, y, 2.25, 0, 0.09, 4.5, 0.16);
       }
       box(m.glass, r.door, 3.92, 0, opening, 1.14, 0.05);
@@ -81,10 +76,12 @@ export function vault(k, r, opening) {
     for (let z of [0, D]) box(m.cement, 0, 2.25, z, 0.5, 4.5, 0.45);
   }
 }
-export async function build(r, renderer, opening) {
+export async function build(r, renderer, layout) {
+  const { opening } = layout;
   const group = r.group,
     k = kit(group, renderer, r),
     { box, shadow, label, block } = k;
+  seating(k, r);
   if (r.hall) {
     const { employment } = await import("./employment.js");
     await employment(r, k, renderer, ceiling, exhibit);
@@ -117,6 +114,8 @@ export async function build(r, renderer, opening) {
     o.castShadow = true;
   });
   if (pbr) stairStone(concrete, r, concrete.material, pbr.floor);
+  fitEntrance(model.scene, r);
+  openRearWall(model.scene, r);
   group.add(model.scene);
   const W = r.w / 2,
     D = r.d,
@@ -156,10 +155,13 @@ export async function build(r, renderer, opening) {
   }
   if (r.decks) modernHall(r, k, art, plinth, opening);
   else if (r.pit) concourse(r, k, art, renderer);
-  else if (r.id === "study") special(r, k, art, plinth, opening);
-  else {
+  else if (r.id === "study") {
+    special(r, k, art, plinth, opening);
+    faces.push(terrace(r, renderer));
+  } else {
     vault(k, r, opening);
-    if (r.partition) {
+    if (r.id === "entry") welcome(k, layout);
+    else if (r.partition) {
       const [x, z, a, d] = r.partition;
       block(x, z, a + 0.3, d + 0.32);
       shadow(x, z, a, d);
@@ -193,20 +195,25 @@ export async function build(r, renderer, opening) {
           2.65,
         );
     } else {
+      if (r.id === "eci") eciDoor(k, r);
       r.charts.forEach((_, i) => {
         let s = i % 2 ? 1 : -1;
         art(i, s * (W - 0.14), 2 + 4 * Math.floor(i / 2), (-s * pi) / 2, 2.58);
       });
       label(
         r.title.toUpperCase(),
-        0,
+        r.id === "eci" ? 3.25 : 0,
         3.2,
-        D - 0.08,
-        Math.min(W * 1.75, 10),
+        D - (r.id === "eci" ? 0.15 : 0.08),
+        r.id === "eci" ? 5.35 : Math.min(W * 1.75, 10),
         0.65,
         pi,
       );
     }
+  }
+  if (r.id === "cpi") {
+    const { installCPI } = await import("./cpi.js");
+    faces.push(installCPI(r, k, renderer));
   }
   await Promise.all(faces);
   if (pbr) {

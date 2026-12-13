@@ -6,7 +6,16 @@ import { loader, standard, mats as m } from "../materials.js";
 // UV0 is in metres, UV1 indexes the Cycles atlas. The atlas already contains
 // direct sunlight and bounced diffuse illumination. Keep real-time specular
 // response but don't add a second sky and sun on top of the baked surfaces.
-export async function atriumMaterials(renderer) {
+// GDP and the preview shells clone their finishes but can share the nine
+// source textures. Keep one set per WebGL renderer.
+const finishesByRenderer = new WeakMap();
+export function atriumMaterials(renderer) {
+  if (!finishesByRenderer.has(renderer))
+    finishesByRenderer.set(renderer, loadFinishes(renderer));
+  return finishesByRenderer.get(renderer);
+}
+
+async function loadFinishes(renderer) {
   const sets = {};
   await Promise.all(
     ["cement", "floor", "oak"].map(async (key) => {
@@ -40,12 +49,26 @@ export async function atriumMaterials(renderer) {
   );
   return sets;
 }
-export function litShell(mat, key) {
+export function litShell(mat, key, retiredWallZ = null) {
+  // Old CPI bakes contain shadows from two removed prints. Restrict
+  // compensation to the lower rear wall of the checkpoint edition.
+  mat.customProgramCacheKey = () => "shell-" + retiredWallZ;
   mat.lightMapIntensity = key === "oak" ? 10 : 9;
   mat.onBeforeCompile = (shader) => {
+    if (retiredWallZ !== null) {
+      shader.vertexShader =
+        "varying vec3 wallPoint;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n wallPoint=(modelMatrix*vec4(position,1.)).xyz;",
+        );
+      shader.fragmentShader =
+        "varying vec3 wallPoint;\n" + shader.fragmentShader;
+    }
     shader.fragmentShader = shader.fragmentShader.replace(
       "vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
       `vec3 baked = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity * RECIPROCAL_PI * diffuseColor.rgb;
+ ${retiredWallZ === null ? "" : `if(abs(wallPoint.z - (${retiredWallZ.toFixed(4)}))<.005 ) baked=mix(max(baked,vec3(1.12,.93,.67)*diffuseColor.rgb),baked,smoothstep(3.35,4.8,wallPoint.y));`}
  vec3 totalDiffuse = baked * .94 + reflectedLight.indirectDiffuse * .06 + reflectedLight.directDiffuse * .055;
  totalDiffuse *= 1.0 + 0.55*dot(normal - nonPerturbedNormal, normalize(mat3(viewMatrix)*vec3(-0.49,1.,-0.32)));`,
     );
@@ -204,12 +227,15 @@ export function floorMirror(k, r, materials, layer = 2) {
     multisample: 0,
     clipBias: 0.001,
   });
+  r.mirrorLayer = layer;
+  r.mirror = mirror;
   mirror.layers.set(layer);
   mirror.position.set(0, 0.006, r.d / 2);
   mirror.rotation.x = -Math.PI / 2;
   const mat = mirror.material;
   mat.transparent = true;
   mat.depthWrite = false;
+  mat.uniforms.interior = { value: 0 };
   mat.uniforms.polish = {
     value: (r.id === "study" || r.id === "cpi"
       ? materials.oak
@@ -223,7 +249,7 @@ export function floorMirror(k, r, materials, layer = 2) {
       "void main() { floorPoint=(modelMatrix*vec4(position,1.)).xyz;",
     );
   mat.fragmentShader =
-    "varying vec3 floorPoint; uniform sampler2D polish;\n" +
+    "varying vec3 floorPoint; uniform sampler2D polish; uniform float interior;\n" +
     mat.fragmentShader
       .replace(
         "vec4 base = texture2DProj( tDiffuse, vUv );",
@@ -243,7 +269,7 @@ export function floorMirror(k, r, materials, layer = 2) {
       )
       .replace(
         "vec4( blendOverlay( base.rgb, color ), 1.0 )",
-        "vec4(base.rgb, (.025+.26*pow(fresnel,2.))*(1.-rough))",
+        "vec4(base.rgb, interior*(.025+.26*pow(fresnel,2.))*(1.-rough))",
       );
   const render = mirror.onBeforeRender,
     pose = new T.Matrix4(),

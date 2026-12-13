@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Macro Desk | The Kahn Museum</title>
+    <title>Macro Desk Museum</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./museum.css" />
   </head>
@@ -11,7 +11,7 @@
     <main id="stage"></main>
     <div id="loading">Opening the museum…</div>
     <header>
-      <div><small>Macro Desk</small><strong>The Kahn Museum</strong></div>
+      <strong>Macro Desk Museum</strong>
       <span id="where"></span>
     </header>
     <nav>
@@ -31,6 +31,9 @@
     </nav>
     <footer>
       <button id="view"><kbd>V</kbd> View exhibits</button>
+      <button id="sit" hidden>
+        <kbd>B</kbd> <span id="seatAction">Sit on bench</span>
+      </button>
       <button id="inspect" hidden><kbd>T</kbd> Labor table</button>
       <section id="tableTools" hidden>
         <button id="resetTable">Overview</button>
@@ -48,7 +51,7 @@
       <button class="close" aria-label="Close">×</button>
       <h1>Floor plan</h1>
       <p>Select a gallery to travel there.</p>
-      <svg viewBox="-43 -41 86 102" id="plan"></svg>
+      <svg id="plan"></svg>
       <p><i></i> Just updated <b>▲</b> Your position</p>
     </dialog>
     <dialog id="help">
@@ -59,6 +62,11 @@
         press L for hands-free mouse look. Click or press Escape to release the
         pointer. Click the floor to glide or use W A S D to walk. Hold Shift to
         move faster.
+      </p>
+      <p>
+        Enter River Terrace through Prices &amp; Productivity or ECI. Take either
+        staircase down to River Walk. Click any bench or press B when the seating prompt appears. Look around as usual. Press B, Escape, or
+        walk to stand up.
       </p>
       <p>
         Press M to travel between galleries. Walking or dragging cancels a trip.

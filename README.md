@@ -1,6 +1,6 @@
-# Macro Desk | The Kahn Museum
+# Macro Desk Museum
 
-A desktop WebGL 2 museum. GDP has 11 published Working Questions charts, an accounting tablet and a permanent real GDP installation. Employment has a walkable architectural proof with 20 Working Questions exhibits, a labor-flow relief table and an unemployment history. The other rooms and map update markers are illustrative. The visitor loads static assets only.
+A desktop WebGL 2 museum. GDP has 11 published Working Questions charts, an accounting tablet and a permanent real GDP installation. Employment has a walkable architectural proof with 20 Working Questions exhibits, a labor-flow relief table and an unemployment history. CPI has a monthly inflation installation. Its remaining framed exhibits, the other rooms and map update markers are illustrative. The visitor loads static assets only.
 
 ## Visit locally
 
@@ -11,22 +11,64 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. Use #jobs, #gdp, #cpi, #study, #entry, #pce, #eci or #jolts to start in a particular gallery.
+Open the local URL Vite prints. The default visit starts in the seven-metre entrance facing Water Court. The raised plan marks the entrance in brass. Employment is west of the court and JOLTS is south of it. Use #jobs, #gdp, #cpi, #study, #entry, #pce, #eci or #jolts to start in a particular gallery.
 
 - Turn with Q/E or look around with arrow keys. L toggles pointer lock in supported browsers. Drag to look, click a floor surface to glide, or walk with WASD. Hold Shift for speed. Controls includes both inversion switches.
 - M opens the plan. Select a room to follow a fast route through the doors. Walk or drag to interrupt.
-- V frames a nearby exhibit. Left and right step through that room. Enter or a click opens the Reader. Escape returns one level.
+- V frames a nearby exhibit. Wall graphics target 56% of screen height on desktop, with a width limit on narrow windows. The three angled tablets retain their reading distance. Left and right step through that room. Enter or a click opens the Reader. Escape returns one level.
 - Copy places the chart image on the clipboard in a secure browser context (HTTPS or localhost). The other buttons save a PNG or CSV.
+
+## River Terrace
+
+Walk through Prices & Productivity to an open-air room overlooking the East River. A covered L-shaped passage with deep window openings connects it to the rear door of the Employment Cost Index gallery. On the plan, the right leg takes you to the ECI end. Click a bench to approach it, or press B when the prompt appears within one metre of a bench edge on your floor. B has no effect away from benches. Drag or use the arrow keys to look around. Click Stand up, press B or Escape, or start walking to leave the seat.
+
+The site is a fictional widening of the southern tip of Roosevelt Island, inspired by [Four Freedoms Park](https://fdr4freedoms.org/franklin-d-roosevelt-four-freedoms-park/). The open room faces west toward the UN. Take the stairs at the north end of the terrace or near ECI to reach River Walk, 1.8 metres below the upper floor. The two paths form a circuit. The floor plan’s River Walk button takes you to the southern overlook. Three oak benches on each leg face the water. The museum’s service side remains closed. Reduced motion freezes the river ripples and ferry. The Water Court pool and the river reflect the same sky. Both rear gallery walls are opened in memory. The original models and lightmaps remain intact.
+
+### Skyline geometry
+
+The browser loads `public/midtown.json` and constructs the buildings locally. No NYC API call or panorama is required at runtime. The installed file contains 765 Manhattan, 77 Queens and 22 Brooklyn buildings derived from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue). The reference point is 40.74972° N, 73.96139° W. In the exterior coordinate system +X is south and +Z west. A local tangent plane, bounding boxes aligned to the Manhattan grid, integer metre rounding and a height-to-distance filter keep the file small. The source query selects roofs over 100 feet. The conversion to metres uses 0.3048. The model simplifies footprints, roof profiles, setbacks, materials and windows. Landmark crowns, the low UN complex, shorelines, road and ferry route are illustrative.
+
+To refresh, run `python3 scripts/river_buildings.py` from the root. This replaces the packed JSON from the live API. To replay a saved response, append its local JSON path. The packed file records the query and SHA-256 of the raw response. A later API response may differ. The shipped file suffices to reproduce the installed view.
+
+`architecture/river.js` draws the city in batches. The exterior uses a longer camera range near the two approaches and a separate reflection camera that sees the waterfront and sky. The old lake images remain available for reference. Vite copies them into dist/ but the current walkthrough does not request them.
+
+With Vite on port 5173, run `python3 scripts/terrace.py` for both terrace seats, the corner, the ECI threshold and the map. Use `--edition plain` for the base shell or `--shots PATH` for screenshots. Run `python3 scripts/river_walk.py` for both staircases, the outer railing, map travel and the six lower benches. Run `python3 scripts/benches.py` for the other nine benches.
+
+## First visit performance
+
+Gallery assets load after the initial room. The renderer holds the area light count steady across doors, updates static shadows on construction and stages offscreen texture uploads one per frame. The museum is navigable during warmup. In the browser, `document.body.dataset.ready` marks completed construction and `document.body.dataset.warm` marks completion of the texture queue.
+
+Run `python3 scripts/room_timing.py` alone with Vite on port 5173. It measures animation frame intervals during map travel and a four-second turn in each of five galleries in a fresh 1280 × 800 Chrome context. Each interval includes any browser delays between callbacks. Compare repeated runs on the same hardware and browser. The script does not measure GPU time or simulate a slow network.
 
 ## Publish under /museum/
 
 Run `npm run build`. Copy the **contents** of dist/ to the museum/ directory of the static site output. Preserve assets/ and all the adjacent models, lightmaps, material images and manifest.json. Vite uses relative URLs. The root project, references, Blender, npm and QA files stay out of the published directory.
 
+## CPI wall
+
+Open `#cpi` for *The Cost of Living*. On the rear wall the brass wire traces the 12-month percent change in the all-items CPI-U, U.S. city average, NSA (BLS CUUR0000SA0). The pin marks the newest available release when a comparison exists. An absent level breaks the line twice, that month and one year later. The fixed 1965–2034 calendar slides forward one year with each January observation starting in 2035. Reserved space contains no projections.
+
+The objects are a visual motif. Their mix and count have no statistical meaning. A completed year's stack fits beneath its June reading. The current bay and brass clamp respond to the latest month. The two former demo frames (Energy and Transportation services) are omitted from the hang and View sequence. The [Poly Haven models](https://polyhaven.com/license) are stored locally under public/cpi-objects. See [source URLs and checksums](concepts/cpi-wall/webgl/sources.json).
+
+The original URLs and checksums cover the design study. The installed set omits the boombox. To regenerate the runtime assets, run `python3 scripts/pack_cpi.py PATH_TO_ORIGINAL_CACHE` with Pillow installed. The packer preserves glTF paths, including the original 1k filenames, but stores color at 512 px and surface maps at 256 px. Only repack when changing the collection.
+
+After Working Questions publishes the monthly CPI edition, replace the example month below. The updater reads the sibling checkout offline. Use `--source PATH` for another checkout.
+
+```sh
+python3 scripts/update_cpi.py --edition 2026-11 --check
+python3 scripts/update_cpi.py --edition 2026-11
+node scripts/test_cpi.mjs
+```
+
+The first command validates without writing. The second replaces only public/exhibits/cpi-wall.json. The updater verifies run hashes, checks common levels against the December 12, 2026 FRED archive, fills the earlier history from that archive and rejects changes to previously installed rates. It records the source run, retrieval time and raw file hash. Each rate is 100 × (index this month / index twelve months earlier − 1). Reload the preview after updating. Publish the new JSON with the static site. No model export or lighting bake is needed.
+
+Walking uses a 64° vertical field of view throughout the museum. The sun and shadow projection stay fixed. Interior fill and reflections ease in over four metres, with ten metres for Employment exposure and sky fill. The 20261213-014043 preview softens residual baked shadows below the CPI installation. Fresh bakes exclude the monthly geometry. With Vite on port 5173, run `python3 scripts/walkthrough.py` to check the doors and exhibit views.
+
 ## Employment hall proof
 
 Visit `#jobs` at the top of the descent. Walk down toward the miniature districts. The left staircase leads to household data and the right to payroll data. Click the model or press T to inspect it. Drag to orbit, scroll toward a district to zoom, press F for the three stocks and six monthly flows, and use Escape to return. Press V at arrival to start with payroll revisions. Four headline exhibits line the entry passage and eight charts hang on each balcony.
 
-The proof uses Three.js geometry in `architecture/employment.js` and dimensions in `architecture/employment-layout.js`. It retains the original court frontage. Beyond 18 metres the hall widens to 32 metres, with 21.1 metres from the sunken floor to the crown. The floor plan, collision tests and camera use the extended footprint. The old Employment shell and lightmap remain intact. Blender still describes the previous Employment shell. Do not use its jobs bake for this proof. Transfer the approved geometry to the bake pipeline before rendering final lightmaps.
+The proof uses Three.js geometry in `architecture/employment.js` and dimensions in `architecture/employment-layout.js`. It has a 16 m west frontage. Beyond 18 metres the hall widens to 32 metres, with 21.1 metres from the sunken floor to the crown. The floor plan, collision tests and camera use the extended footprint. The old Employment shell and lightmap remain intact. Blender still describes the previous Employment shell. Do not use its jobs bake for this proof. Transfer the approved geometry to the bake pipeline before rendering final lightmaps.
 
 The provisional hang is in [curation/jobs.json](curation/jobs.json). The importer matches the dated story’s explicit windows and otherwise uses each frozen chart’s default. PNG and CSV come from the same renderer instance. The relief uses the corresponding reference month of the Working Questions labor-market lab, whose saved run can differ from the briefing run. Its stocks and gross transitions are seasonally adjusted CPS counts in thousands. The same outline is scaled in both axes by the square root of relative population so district areas are proportional to stocks. Buildings are decorative. Colored lane widths and light frequencies are proportional to gross monthly flows. One light per second corresponds to 500,000 transitions that month. The bronze wall independently uses monthly BLS UNRATE via FRED from January 1948. A missing observation breaks the line.
 
@@ -37,7 +79,7 @@ python3 scripts/import_jobs.py
 npm run build
 ```
 
-With Vite running on port 5173, run `python3 scripts/employment_qa.py` to check both stairs, the table, map travel, View and downloads. This replaces the `qa/relief-*` proof shots only.
+With Vite running on port 5173, run `python3 scripts/employment_qa.py` to check both stairs, the table, map travel, View and downloads. This replaces the `qa/relief-*` proof shots. With an edition argument, shots use the `qa/edition-<edition>-*` prefix instead. Run from a fresh directory with a qa/ folder and a symlink to the project’s public/ directory to retain existing shots.
 
 ## Curate GDP
 
@@ -152,6 +194,12 @@ These checks overwrite the original QA images. Run the screenshot scripts from a
 
 The focus is desktop. Touch-first navigation, mobile performance tuning and public deployment remain outside this pilot.
 
+
+## Walkthrough prototype, December 13
+
+[Open the local walkthrough](http://localhost:5173/?edition=20261213-014043) and reload. The west hall occupies x = −64 to −38 and z = −16 to +16 beyond the descent. The prototype adapts the original entrance shell and court soffits in memory. Existing lightmaps still reflect the previous furniture, entrance and courtyard arrangement. Review [matched views](qa/walkthrough-20261213/) before making a new edition. The before/after Employment screenshots use V and the arrow keys at 1440 × 900. The first balcony exhibit is jobs-5.
+
+Run `python3 scripts/walkthrough.py 20261213-014043` with Vite running. The script checks the eight preview pairs, entrance approach, doors, stairs, center and corner sightlines, framing, map travel and crossing the bridge in both directions. It leaves saved proof shots alone.
 
 ## Overnight architectural review
 

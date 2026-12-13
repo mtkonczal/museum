@@ -32,8 +32,7 @@ with sync_playwright() as p:
         print(ids,flush=True)
         assert len(ids.split(','))==8
         assert not errors
-        browser.close()
-        sys.exit()
+
     def visit(name,*args):
         assert page.evaluate('a=>visit("jobs",...a)',args),name
         shot(name)

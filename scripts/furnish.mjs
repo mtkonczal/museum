@@ -8,7 +8,7 @@ const layout = JSON.parse(readFileSync("public/manifest.json"));
 for (const key of ["cement", "oak", "walnut", "stone", "floor"]) mats[key] = {};
 const geometry = [];
 function capture(mat, geo, object) {
-  if (mat === mats.glass || mat === mats.glow) return;
+  if (mat.transparent || mat === mats.glow) return;
   object.updateMatrix();
   geo.applyMatrix4(object.matrix);
   const data = geo.attributes.position,

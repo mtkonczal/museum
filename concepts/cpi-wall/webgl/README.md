@@ -1,0 +1,5 @@
+# Found objects, in-engine study
+
+With Vite on port 5173, run `python3 concepts/cpi-wall/webgl/capture.py` from the repository root. This downloads the pinned [Poly Haven](https://polyhaven.com/license) CC0 models into a separate scratch cache on first use and replaces the four local goods screenshots. The browser substitutes the installation for two chart mounts only in this Playwright session. The interactive exhibit list is deliberately out of scope.
+
+This is a materials test. The 54 stacks use the observation with the greatest absolute 12-month change in each successive group of 13 or 14 months from 1965 through 2024. This overrepresents peaks, loses monthly detail and can omit negative values. Objects are scaled to fit, with some wider items spanning adjacent columns. The wall uses temporary contact shadows and a local brightness adjustment to suppress the two old frame shadows. No new baked lighting. For a finished exhibit, retain the full monthly series independently of the placement of the objects.

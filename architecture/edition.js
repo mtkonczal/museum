@@ -1,3 +1,6 @@
+import { openRearWall } from "./terrace";
+import { fitEntrance } from "./furniture";
+import { soffitInset } from "./court.js";
 import { mats } from "../materials.js";
 
 // Only replace opaque architectural surfaces. Keep the live exhibits, water,
@@ -25,7 +28,7 @@ const finishes = {
 
 // Development review only. The original shell stays visible until a verified
 // pair is available. The courtyard is a scene root containing all the rooms.
-export async function preview(scene, rooms, renderer, edition) {
+export async function preview(scene, rooms, renderer, edition, layoutCourt) {
   if (!/^\d{8}-\d{6}$/.test(edition)) throw Error("Invalid render edition");
   const pbr = await atriumMaterials(renderer);
   const installed = [];
@@ -56,14 +59,47 @@ export async function preview(scene, rooms, renderer, edition) {
     map.flipY = false;
     map.channel = 1;
     map.colorSpace = T.SRGBColorSpace;
+    fitEntrance(model.scene, room);
+    openRearWall(model.scene, room);
+    model.scene.updateMatrixWorld(true);
     model.scene.traverse((o) => {
       if (!o.isMesh) return;
       const name = o.material.name;
+      // Move just the old soffit ends in memory, retaining both UV sets.
+      // The north slab and future captures already have this setback.
+      if (id === "court" && name === "cement") {
+        const pos = o.geometry.attributes.position,
+          point = new T.Vector3();
+        const inverse = o.matrixWorld.clone().invert();
+        const { x, z, walk } = layoutCourt;
+        for (let i = 0; i < pos.count; i++) {
+          point.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          if (point.y < 4.08 || point.y > 4.68) continue;
+          if (
+            Math.abs(Math.abs(point.x) - x - walk) < 0.001 &&
+            Math.abs(point.z) <= z + 0.001
+          )
+            point.x -= Math.sign(point.x) * soffitInset;
+          else if (
+            Math.abs(point.z - z - walk) < 0.001 &&
+            Math.abs(point.x) <= x + 0.001
+          )
+            point.z -= soffitInset;
+          else continue;
+          point.applyMatrix4(inverse);
+          pos.setXYZ(i, point.x, point.y, point.z);
+        }
+        pos.needsUpdate = true;
+      }
       const [key, tint] = finishes[name];
       const material = pbr[key].clone();
       material.color.setHex(tint);
       material.lightMap = map;
-      litShell(material, key);
+      litShell(
+        material,
+        key,
+        id === "cpi" && edition === "20261213-014043" ? room.z - room.d : null,
+      );
       o.material = material;
       o.receiveShadow = o.castShadow = true;
     });

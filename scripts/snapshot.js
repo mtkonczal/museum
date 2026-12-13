@@ -9,8 +9,14 @@ export function snapshot(scene, rooms, id) {
     lights = [];
   const groups = new Set(rooms.map((r) => r.group));
   function collect(o, neighbor = false) {
+    if (o.userData.previewOnly || o.userData.monthlyWall) return;
     if (o.isRectAreaLight && !neighbor)
-      lights.push([...o.position.toArray(), o.width, o.height, o.intensity]);
+      lights.push([
+        ...o.position.toArray(),
+        o.width,
+        o.height,
+        o.userData.fullIntensity ?? o.intensity,
+      ]);
     if (o.isMesh) {
       const mat = o.material;
       if (

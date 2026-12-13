@@ -1,0 +1,190 @@
+{
+  "alarm_clock_01/alarm_clock_01.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/alarm_clock_01/alarm_clock_01_1k.gltf",
+    "md5": "8b21feb17dbc39d8dda7a9cf2b12deea"
+  },
+  "alarm_clock_01/textures/alarm_clock_01_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/alarm_clock_01/alarm_clock_01_diff_1k.jpg",
+    "md5": "27a85fe476bc1c0debe34b37ac824ad8"
+  },
+  "alarm_clock_01/textures/alarm_clock_01_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/alarm_clock_01/alarm_clock_01_nor_gl_1k.jpg",
+    "md5": "7cd24fe02d79a68cce132650b6ede34b"
+  },
+  "alarm_clock_01/alarm_clock_01.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/alarm_clock_01/alarm_clock_01.bin",
+    "md5": "276d0e4b0863c2d5ab976abaa5ea0451"
+  },
+  "alarm_clock_01/textures/alarm_clock_01_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/alarm_clock_01/alarm_clock_01_arm_1k.jpg",
+    "md5": "cb2b21cf42ccda7f0c5e1f82d47b85bf"
+  },
+  "boombox/boombox.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boombox/boombox_1k.gltf",
+    "md5": "5ee2b292c7bce0849e3a4ee7cc971460"
+  },
+  "boombox/textures/boombox_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_nor_gl_1k.jpg",
+    "md5": "e1f5256415729fe490c773df9025e648"
+  },
+  "boombox/textures/boombox_speakers_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_speakers_arm_1k.jpg",
+    "md5": "538e3be9297c7ce6dd99cebfdffab747"
+  },
+  "boombox/textures/boombox_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_diff_1k.jpg",
+    "md5": "9f1c66463f38afd0c6bbd2df200133c4"
+  },
+  "boombox/boombox.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/boombox/boombox.bin",
+    "md5": "ba9bafe30c57ad41db783ab5b7e352cf"
+  },
+  "boombox/textures/boombox_speakers_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_speakers_diff_1k.jpg",
+    "md5": "8864d80c9109df1e1868e3624afadcd4"
+  },
+  "boombox/textures/boombox_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_arm_1k.jpg",
+    "md5": "6ac0afa41b5df4c5c4e1672c3f561c15"
+  },
+  "food_apple_01/food_apple_01.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf",
+    "md5": "222a8e136b40f36c1acb87a6036c1106"
+  },
+  "food_apple_01/textures/food_apple_01_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg",
+    "md5": "3ddf2b8313f20c95f3e04fb057b32d7b"
+  },
+  "food_apple_01/food_apple_01.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin",
+    "md5": "26b23e40de43097b0185a0d93cd72d3b"
+  },
+  "food_apple_01/textures/food_apple_01_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_nor_gl_1k.jpg",
+    "md5": "e456cb63d6a4c298c826b63be0adfaf7"
+  },
+  "food_apple_01/textures/food_apple_01_rough_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_rough_1k.jpg",
+    "md5": "e46e242f52a3c2138a1e8c6ce0d82438"
+  },
+  "leather_cleaner_can/leather_cleaner_can.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/leather_cleaner_can/leather_cleaner_can_1k.gltf",
+    "md5": "76de021cd29bb24c85d13e776aea6a12"
+  },
+  "leather_cleaner_can/textures/leather_cleaner_can_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/leather_cleaner_can/leather_cleaner_can_nor_gl_1k.jpg",
+    "md5": "233a81e4c1dbd4fcaaae0273afff4b32"
+  },
+  "leather_cleaner_can/textures/leather_cleaner_can_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/leather_cleaner_can/leather_cleaner_can_diff_1k.jpg",
+    "md5": "d20af477202c7000908743d6dd93c9e7"
+  },
+  "leather_cleaner_can/leather_cleaner_can.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/leather_cleaner_can/leather_cleaner_can.bin",
+    "md5": "ab693e849efd9f7c635d01c4cde5ec13"
+  },
+  "leather_cleaner_can/textures/leather_cleaner_can_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/leather_cleaner_can/leather_cleaner_can_arm_1k.jpg",
+    "md5": "31028b196617ac385f10c4889005873c"
+  },
+  "long_life_food/long_life_food.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/long_life_food/long_life_food_1k.gltf",
+    "md5": "fbdae30e5d57523abf1582a9c794ee79"
+  },
+  "long_life_food/textures/long_life_food_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_nor_gl_1k.jpg",
+    "md5": "230043dc547be2c3be0d7895f317d36e"
+  },
+  "long_life_food/textures/long_life_food_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_diff_1k.jpg",
+    "md5": "572a480d7cf1b01e99c7b98dd21969dd"
+  },
+  "long_life_food/textures/long_life_food_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_arm_1k.jpg",
+    "md5": "417d9dc995b0aa98d18d8ff742a3ee6f"
+  },
+  "long_life_food/long_life_food.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/long_life_food/long_life_food.bin",
+    "md5": "c2920566fe14cea54121ba23450af26b"
+  },
+  "multi_cleaner_bottle/multi_cleaner_bottle.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/multi_cleaner_bottle/multi_cleaner_bottle_1k.gltf",
+    "md5": "dd3d295d11354307b37de077aa0354c7"
+  },
+  "multi_cleaner_bottle/textures/multi_cleaner_bottle_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/multi_cleaner_bottle/multi_cleaner_bottle_arm_1k.jpg",
+    "md5": "eeb08388d78c175394c8e0bfa0705fda"
+  },
+  "multi_cleaner_bottle/textures/multi_cleaner_bottle_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/multi_cleaner_bottle/multi_cleaner_bottle_nor_gl_1k.jpg",
+    "md5": "d6f0cffc0f834947ebf3b990d6b811d1"
+  },
+  "multi_cleaner_bottle/multi_cleaner_bottle.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/multi_cleaner_bottle/multi_cleaner_bottle.bin",
+    "md5": "6b1f06fdd8a785cc2df490836b1fe4b0"
+  },
+  "multi_cleaner_bottle/textures/multi_cleaner_bottle_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/multi_cleaner_bottle/multi_cleaner_bottle_diff_1k.jpg",
+    "md5": "67ebca3e44b07a6b8532f84a06345fe8"
+  },
+  "plastic_bottle_gallon/plastic_bottle_gallon.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
+    "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684"
+  },
+  "plastic_bottle_gallon/textures/plastic_bottle_gallon_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg",
+    "md5": "8d1149d4c332907ccaf2fda0a4d343c0"
+  },
+  "plastic_bottle_gallon/textures/plastic_bottle_gallon_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg",
+    "md5": "e3655eb80c6bce520865a4f4a2b37bd9"
+  },
+  "plastic_bottle_gallon/textures/plastic_bottle_gallon_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg",
+    "md5": "9c8b20cae8a297d617ba3ec64ddb6209"
+  },
+  "plastic_bottle_gallon/plastic_bottle_gallon.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin",
+    "md5": "6c2ca21c091dade524b0ea318ce0a8da"
+  },
+  "russian_food_cans_01/russian_food_cans_01.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/russian_food_cans_01/russian_food_cans_01_1k.gltf",
+    "md5": "a9bc79ca5c80203ebc5e602aa31075fb"
+  },
+  "russian_food_cans_01/textures/russian_food_cans_01_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_diff_1k.jpg",
+    "md5": "bc1110c0388b5451ce825d53134a33ef"
+  },
+  "russian_food_cans_01/textures/russian_food_cans_01_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_arm_1k.jpg",
+    "md5": "3e11cb0857bf09ea7cee78f338b7e4c4"
+  },
+  "russian_food_cans_01/textures/russian_food_cans_01_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_nor_gl_1k.jpg",
+    "md5": "db6a5bae2597e8970e2ddf7171d4613c"
+  },
+  "russian_food_cans_01/russian_food_cans_01.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/russian_food_cans_01/russian_food_cans_01.bin",
+    "md5": "0abf139e24697f4ae88224df21a4015c"
+  },
+  "vintage_electric_kettle/vintage_electric_kettle.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
+    "md5": "2b916b831d913ba1785a8b08ab2f0f61"
+  },
+  "vintage_electric_kettle/textures/vintage_electric_kettle_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_electric_kettle/vintage_electric_kettle_nor_gl_1k.jpg",
+    "md5": "a8d86ddd33e47a4781105f66582e4b7c"
+  },
+  "vintage_electric_kettle/textures/vintage_electric_kettle_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_electric_kettle/vintage_electric_kettle_diff_1k.jpg",
+    "md5": "758b520b36cd419442d06fa5ea2b4924"
+  },
+  "vintage_electric_kettle/textures/vintage_electric_kettle_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_electric_kettle/vintage_electric_kettle_arm_1k.jpg",
+    "md5": "3b2f4b53442fa5d3fac05da5c529aeb8"
+  },
+  "vintage_electric_kettle/vintage_electric_kettle.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_electric_kettle/vintage_electric_kettle.bin",
+    "md5": "3e817b9bd20bad65c016e5464ee03bc3"
+  }
+}

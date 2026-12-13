@@ -192,13 +192,18 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   });
   polish.rotation.x = -pi / 2;
   polish.position.set(0, f + 0.025, z);
+  r.mirror = polish;
+  r.mirrorLayer = 1;
   polish.layers.set(1);
+  polish.material.uniforms.interior = { value: 0 };
   polish.material.transparent = true;
   polish.material.depthWrite = false;
-  polish.material.fragmentShader = polish.material.fragmentShader.replace(
-    "blendOverlay( base.rgb, color ), 1.0",
-    "blendOverlay( base.rgb, color ), 0.19",
-  );
+  polish.material.fragmentShader =
+    "uniform float interior;\n" +
+    polish.material.fragmentShader.replace(
+      "blendOverlay( base.rgb, color ), 1.0",
+      "blendOverlay( base.rgb, color ), interior*0.19",
+    );
   const reflect = polish.onBeforeRender,
     pose = new T.Matrix4();
   polish.onBeforeRender = function (renderer, scene, camera) {
@@ -364,7 +369,9 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
         box(trim, s * e, Y, Z, 0.78, 0.31, 0.78);
     }
     for (let j = 0; j < 8; j++) {
-      const Z = F + ((j + 0.5) * (D - F)) / 8;
+      // Clear the projecting end piers with the full bronze frame.
+      const Z =
+        F + ((j + 0.5) * (D - F)) / 8 + (j === 0 ? 0.29 : j === 7 ? -0.29 : 0);
       mount((s > 0 ? 4 : 12) + j, s * (W - 0.18), Z, yaw, 2.63, y + 1.75);
       box(m.bronze, s * (W - 0.26), y + 2.99, Z, 0.25, 0.1, 2.06);
       box(m.glow, s * (W - 0.32), y + 2.93, Z, 0.09, 0.025, 1.92);

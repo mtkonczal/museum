@@ -40,17 +40,24 @@ export function kit(group, renderer, r) {
     group.add(obj);
     return obj;
   }
-  function batch(geo, mat) {
+  function seat(x, z, w, d, yaw = 0, y = 0) {
+    const place = { x, z, w, d, y, yaw };
+    (r.seats ??= []).push(place);
+    return place;
+  }
+  function batch(geo, mat, place) {
     scratch.updateMatrix();
     let key = geo.uuid + mat.uuid;
     if (!batches.has(key)) batches.set(key, { geo, mat, arr: [] });
-    batches.get(key).arr.push(scratch.matrix.clone());
+    const batch = batches.get(key);
+    if (place) (batch.seats ??= [])[batch.arr.length] = place;
+    batch.arr.push(scratch.matrix.clone());
   }
-  function box(mat, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) {
+  function box(mat, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0, place) {
     scratch.position.set(x, y, z);
     scratch.scale.set(w, h, d);
     scratch.rotation.set(rx, ry, rz, "YXZ");
-    batch(cube, mat);
+    batch(cube, mat, place);
   }
   function rod(mat, a, b, t = 0.03) {
     let A = v(...a),
@@ -61,9 +68,10 @@ export function kit(group, renderer, r) {
     batch(stick, mat);
   }
   function finish() {
-    for (const { geo, mat, arr } of batches.values()) {
+    for (const { geo, mat, arr, seats } of batches.values()) {
       const o = new T.InstancedMesh(geo, mat, arr.length);
       arr.forEach((a, i) => o.setMatrixAt(i, a));
+      if (seats) o.userData.seats = seats;
       o.castShadow = !mat.transparent && !mat.isMeshBasicMaterial;
       o.receiveShadow = true;
       group.add(o);
@@ -136,9 +144,11 @@ export function kit(group, renderer, r) {
     o.position.set(x, y, z);
     o.rotation.x = -Math.PI / 2;
     group.add(o);
+    o.visible = false; // Activated with the other room lights on the next frame.
     r.lights.push(o);
   }
   return {
+    seat,
     shade,
     addMesh: (o) => group.add(o),
     box,

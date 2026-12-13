@@ -15,9 +15,9 @@
     {
       "id": "jobs",
       "title": "Employment Situation",
-      "x": -12,
-      "z": 14,
-      "turn": 0,
+      "x": -20,
+      "z": 0,
+      "turn": -1,
       "w": 16,
       "d": 28,
       "door": 0,
@@ -146,9 +146,9 @@
     {
       "id": "jolts",
       "title": "Job Openings & Labor Turnover",
-      "x": -20,
-      "z": 0,
-      "turn": -1,
+      "x": -12,
+      "z": 14,
+      "turn": 0,
       "w": 16,
       "d": 20,
       "door": 4,
@@ -219,11 +219,11 @@
       "d": 21,
       "door": -3,
       "view": [
-        2.7,
-        20.35,
-        -1.6,
-        4,
-        3.45
+        1.9,
+        10,
+        1.9,
+        21,
+        3.85
       ],
       "charts": [
         {
@@ -342,13 +342,13 @@
       "history": {
         "series": "CPIAUCNS",
         "wall": [
-          2.25,
-          5.97,
+          1.9,
+          4.3,
           13.3,
-          5.55
+          7.8
         ],
         "eye": [
-          2.25,
+          1.9,
           10
         ]
       }
@@ -714,49 +714,21 @@
     },
     {
       "id": "entry",
-      "title": "The Big Questions",
+      "title": "Entrance",
       "x": 0,
       "z": 14,
       "turn": 0,
       "w": 7,
-      "d": 16,
+      "d": 7,
       "door": 0,
       "view": [
         0,
-        14,
+        5,
         0,
-        3
+        -6,
+        1.45
       ],
-      "charts": [
-        {
-          "id": "entry-1",
-          "title": "Who is working?",
-          "unit": "Employment rate, %",
-          "imageUrl": null,
-          "csvUrl": null
-        },
-        {
-          "id": "entry-2",
-          "title": "What can a paycheck buy?",
-          "unit": "Real earnings index",
-          "imageUrl": null,
-          "csvUrl": null
-        },
-        {
-          "id": "entry-3",
-          "title": "How fast is output growing?",
-          "unit": "Annualized quarterly change, %",
-          "imageUrl": null,
-          "csvUrl": null
-        },
-        {
-          "id": "entry-4",
-          "title": "Who gains from growth?",
-          "unit": "Labor share, %",
-          "imageUrl": null,
-          "csvUrl": null
-        }
-      ]
+      "charts": []
     }
   ]
 }

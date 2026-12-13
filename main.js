@@ -1,3 +1,5 @@
+import { exteriorLayer } from "./architecture/river";
+import { cloudNoise, skyGLSL } from "./architecture/sky";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
@@ -7,11 +9,19 @@ import { build } from "./architecture/rooms";
 import { court } from "./architecture/court";
 import { navigate } from "./navigation";
 async function open() {
+  // Avoid evaluating the area-light integral for unused slots.
+  T.ShaderChunk.lights_fragment_begin =
+    T.ShaderChunk.lights_fragment_begin.replace(
+      "RE_Direct_RectArea( rectAreaLight,",
+      "if(any(greaterThan(rectAreaLight.color,vec3(0.)))) RE_Direct_RectArea( rectAreaLight,",
+    );
   const renderer = new T.WebGLRenderer({ antialias: true });
   document.querySelector("#stage").append(renderer.domElement);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const camera = new T.PerspectiveCamera(64, 1, 0.055, 160);
   function resize() {
@@ -29,24 +39,54 @@ async function open() {
   scene.environmentIntensity = 0.4;
   env.dispose();
   pm.dispose();
-  scene.background = new T.Color(0xeaf4fc);
+  // Both water surfaces reflect the same sky.
+  const sky = new T.Mesh(
+    new T.SphereGeometry(78, 32, 16),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: { cloudNoise },
+      vertexShader: `varying vec3 direction;
+    void main(){
+      direction=position;
+      vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+      gl_Position=p.xyww;
+    }`,
+      fragmentShader: `${skyGLSL}
+    varying vec3 direction;
+    void main(){
+      vec3 color=lakeSky(normalize(direction));
+      gl_FragColor=vec4(color,1.);
+      #include <colorspace_fragment>
+    }`,
+    }),
+  );
+  sky.layers.enable(exteriorLayer);
+  sky.userData.previewOnly = true;
+  sky.frustumCulled = false;
+  sky.raycast = () => {};
+  sky.renderOrder = 100;
+  scene.add(sky);
   scene.fog = new T.FogExp2(0xf7f2df, 0.008);
   RectAreaLightUniformsLib.init();
   const sun = new T.DirectionalLight(0xffebce, 3.15);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  // One shadow projection covers the court and all galleries. Moving the
+  // sun with the visitor used to relight distant rooms at every doorway.
+  sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, {
-    left: -26,
-    right: 26,
-    top: 26,
-    bottom: -26,
+    left: -60,
+    right: 60,
+    top: 47,
+    bottom: -47,
     near: 0.1,
-    far: 105,
+    far: 180,
   });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.028;
   sun.shadow.bias = -0.00015;
-  sun.position.set(13, 26, -40);
+  sun.target.position.set(-12, 0, -2);
+  sun.position.set(26, 52, -80).add(sun.target.position);
   const skyLight = new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34);
   scene.add(sun, sun.target, skyLight);
   const [layout] = await Promise.all([manifest(), surfaces()]);
@@ -61,16 +101,38 @@ async function open() {
     r.lights = [];
   }
   const water = court(layout, scene, renderer);
-  await build(rooms[0], renderer, layout.opening);
-  const step = navigate(layout, camera, renderer, scene);
-  let last = performance.now(),
-    active;
+  const initial =
+    rooms.find((r) => r.id === location.hash.slice(1)) ??
+    rooms.find((r) => r.id === "entry");
+  await build(initial, renderer, layout);
+  // Three keys shader programs on light counts. Pad to the largest room
+  // (six reading lamps and three terrace lights), even in the courtyard.
+  const spare = Array.from(
+    { length: 9 },
+    () => new T.RectAreaLight(0xffffff, 0),
+  );
+  for (const light of spare) light.userData.previewOnly = true;
+  scene.add(...spare);
+  const step = navigate(layout, camera, renderer, scene, initial);
+  let last = performance.now();
   function draw(now) {
     const r = step(Math.min(0.06, (now - last) / 1000));
-    const targetFov =
-      (r?.pit || r?.hall) && !document.body.classList.contains("viewing")
-        ? 76
-        : 64;
+    const depth = r ? r.local(camera.position.x, camera.position.z)[1] : 0;
+    const river =
+      (r?.id === "study" && (depth > 13 || camera.position.x >= r.x + 8)) ||
+      (r?.id === "eci" && depth > 10);
+    const far = river ? 5200 : 160;
+    if (camera.far !== far) {
+      camera.far = far;
+      camera.updateProjectionMatrix();
+      for (const layer of [exteriorLayer, exteriorLayer + 1]) {
+        if (river) camera.layers.enable(layer);
+        else camera.layers.disable(layer);
+      }
+    }
+    const targetFov = document.body.classList.contains("viewing")
+      ? camera.userData.viewFov
+      : 64;
     if (Math.abs(targetFov - camera.fov) > 0.01) {
       camera.fov +=
         (targetFov - camera.fov) *
@@ -78,37 +140,34 @@ async function open() {
       camera.updateProjectionMatrix();
     }
     last = now;
-    if (active !== r) {
-      active = r;
-      if (r?.id === "gdp") camera.layers.enable(2);
-      else camera.layers.disable(2);
-      if (r?.pit || r?.hall) camera.layers.enable(1);
-      else camera.layers.disable(1);
-      for (const other of rooms)
-        other.lights.forEach((l) => (l.visible = other === r));
-      sun.target.position.copy(r?.group.position ?? new T.Vector3());
-      if (r?.hall) sun.target.position.z += r.hall.center;
-      sun.intensity = r?.hall ? 3.5 : 3.15;
-      renderer.toneMappingExposure = r?.hall ? 0.78 : 0.95;
-      skyLight.intensity = r?.hall ? 0.22 : 0.34;
-      const daylight = {
-        jobs: [-38, 23, -8],
-        gdp: [-20.58, 42, -13.44],
-        cpi: [21, 42, -10],
-      };
-      sun.position
-        .copy(sun.target.position)
-        .add(new T.Vector3(...(daylight[r?.id] ?? [13, 26, -40])));
-      renderer.shadowMap.needsUpdate = true;
+    // The doorway itself always has the court's lighting. Ease in the
+    // room-specific fill and floor sheen over the first few metres.
+    const interior = T.MathUtils.smoothstep(depth, 0, 4);
+    let active = 0;
+    for (const room of rooms) {
+      const weight = room === r ? interior : 0;
+      for (const light of room.lights) {
+        light.userData.fullIntensity ??= light.intensity;
+        light.visible = weight > 0;
+        if (light.visible) active++;
+        light.intensity = light.userData.fullIntensity * weight;
+      }
+      if (room.mirror) {
+        room.mirror.material.uniforms.interior.value = weight;
+        if (weight > 0 && !(room.id === "study" && depth > 21))
+          camera.layers.enable(room.mirrorLayer);
+        else camera.layers.disable(room.mirrorLayer);
+      }
     }
-    if (import.meta.env.DEV && document.body.dataset.rendered) {
-      for (const other of rooms)
-        if (other.mirrorLayer) {
-          if (other === r) camera.layers.enable(other.mirrorLayer);
-          else camera.layers.disable(other.mirrorLayer);
-        }
-    }
+    spare.forEach((light, i) => (light.visible = i >= active));
+    if (r?.pit) camera.layers.enable(1);
+    else if (!r?.hall) camera.layers.disable(1);
+    const hall = r?.hall ? T.MathUtils.smoothstep(depth, 0, 10) : 0;
+    renderer.toneMappingExposure = 0.95 - 0.17 * hall;
+    skyLight.intensity = 0.34 - 0.12 * hall;
     r?.animate?.(now / 1000, camera);
+    if (r?.id === "eci")
+      rooms.find((room) => room.id === "study").animate?.(now / 1000);
     water.value = now * 0.00015;
     renderer.render(scene, r?.tableCamera ?? camera);
     requestAnimationFrame(draw);
@@ -116,13 +175,14 @@ async function open() {
   draw(last);
   document.querySelector("#loading").remove();
   await Promise.all(
-    rooms.slice(1).map(async (r) => {
-      await build(r, renderer, layout.opening);
-      r.lights.forEach((l) => (l.visible = r === active));
-      renderer.shadowMap.needsUpdate = true;
-    }),
+    rooms
+      .filter((r) => r !== initial)
+      .map(async (r) => {
+        await build(r, renderer, layout);
+        renderer.shadowMap.needsUpdate = true;
+      }),
   );
-  renderer.shadowMap.autoUpdate = false;
+
   if (import.meta.env.DEV && location.search.includes("captureShell")) {
     const { snapshot } = await import("./scripts/snapshot.js");
     window.captureShell = (id) => snapshot(scene, rooms, id);
@@ -131,10 +191,24 @@ async function open() {
     const edition = new URLSearchParams(location.search).get("edition");
     if (edition) {
       const { preview } = await import("./architecture/edition.js");
-      await preview(scene, rooms, renderer, edition);
+      await preview(scene, rooms, renderer, edition, layout.court);
     }
   }
   document.body.dataset.ready = "true";
+  // Upload offscreen maps incrementally while the visitor explores.
+  const maps = new Set();
+  scene.traverse((o) => {
+    if (!o.material) return;
+    for (const t of Object.values(o.material))
+      if (t?.isTexture && !t.isRenderTargetTexture && t.image) maps.add(t);
+  });
+  await renderer.compileAsync(scene, camera);
+  for (const t of maps) {
+    if (renderer.properties.get(t).__version === t.version) continue;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    renderer.initTexture(t);
+  }
+  document.body.dataset.warm = "true";
 }
 open().catch((e) => {
   document.querySelector("#loading")?.remove();
