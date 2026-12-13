@@ -1,0 +1,17 @@
+# Kahn Museum · next session
+
+Start from local checkpoint `dc614bb`. This supersedes the task list in NEXT_SESSION.md. Preserve all work. No deployment. Read project instructions and relevant README sections. Use grill-me for consequential open choices, one at a time. Keep the conversation short.
+
+**Review the right build.** Run `npm run dev` if needed. Open http://localhost:5173/?edition=20261213-014043#jobs and reload. This Vite preview uses committed .bakes pairs. Plain URLs and production builds still use older surfaces. All eight rooms/spaces finished at 04:30 Eastern with no failures. Hashes, full-resolution loading, route audit and Water Court visit passed. GDP remains the reference. Keep the uninterrupted Employment hall, quieter windows, proportional relief table and frozen economics. No changes to Working Questions.
+
+## First pass
+
+1. Make openings unmistakable from both sides. Start with Water Court. Compare glass extents in architecture/court.js with path.js, especially the off-centre bridge at x = -7. Use one set of measurements for drawing and collision. Bronze shoes and paired rows of small contrasting ceramic dots belong only on closed panes. Carry a pale paving joint and warm light through openings. At close range subtly increase the edge reflection. Test walking, strafing, click-to-walk and map routes in both directions with the HUD hidden. Repeat at gallery doors and stair guards.
+2. Inspect qa/review/*.png. In architecture/halls.js the CPI skylight bottom coincides with the 9 m ceiling and overhangs the opening. Recess it and detail its reveal. Check the white fascia flush with the deck top and the glass termination at the landing. For JOLTS, PCE and ECI check the east/west court soffits ending at x = ±20 against the vault front walls. Test the north side’s 2 cm setback. These are diagnostic leads. Check camera motion at grazing angles and update the actual preview geometry, including baked surfaces. Compare matched views before another bake.
+3. Add at least one seat per room. Reference the thin steel and leather [Simon bench](https://davidchipperfield.com/projects/simon-bench) and [MoMA’s portable seating](https://www.moma.org/visit/accessibility/). Use warm oak with recessed bronze feet in JOLTS, PCE and ECI at the quiet end of each partition. Face the GDP history from the side aisle. Place two short backed seats under the Employment balconies facing the relief. Retain CPI’s existing bench and the study’s reading chairs. Offer a backed seat and nesting stools beside reception. Put one stone seat in a sheltered court bay. Preserve sightlines, side space and chart approach routes. Test with the route audit before baking.
+
+## Design proposals for discussion
+
+- Big Questions should be the default arrival. Keep deep links. Try a short compressed vestibule opening into the existing 7 × 16 m room toward Water Court. Offset a low welcome desk with a tactile plan, three questions and at most two graphics. Employment widens at world z = 32, two metres beyond the entry’s outer wall. Test the walk before moving galleries.
+- Try a Chicago lakefront horizon framed by a stone overlook inspired by Four Freedoms Park. Show open water in one direction and a distant skyline obliquely through a framed view. Use sky, haze, reflections and separate distant layers. Compare with an East River view before choosing. No exterior navigation.
+- Defer individual redesigns of JOLTS, PCE and ECI. Do not change economic specifications. Confirm the entrance and setting before structural changes.
