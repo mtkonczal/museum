@@ -130,8 +130,7 @@ export async function exhibit(
   y = 1.75,
   tilt = 0,
 ) {
-  const dark = false,
-    h = (w * 720) / 1024;
+  const h = (w * 720) / 1024;
   let source;
   if (chart.vacant) {
     k.box(m.bronze, x, y, z, w + 0.145, h + 0.145, 0.09, yaw, tilt);
@@ -181,7 +180,7 @@ export async function exhibit(
     c.strokeRect(padX - 1, padY - 1, innerW + 2, innerH + 2);
   } else {
     const s = Math.min(1024 / source.width, 720 / source.height);
-    c.fillStyle = dark ? "#202e3a" : "white";
+    c.fillStyle = "white";
     c.fillRect(0, 0, 1024, 720);
     c.drawImage(
       source,
@@ -258,11 +257,12 @@ export async function exhibit(
     const below = ["eci", "study", "jolts", "gdp"].includes(
       chart.id.split("-")[0],
     );
+    const compact = chart.id.startsWith("pce-");
     const plaquePos = pos
       .clone()
       .addScaledVector(
         rightVec,
-        below ? 0 : (chart.id.startsWith("pce-") ? -1 : 1) * (w / 2 + 0.52),
+        below ? 0 : compact ? -w / 2 - 0.39 : w / 2 + 0.52,
       )
       .addScaledVector(n, 0.084);
     k.plane(
@@ -270,21 +270,21 @@ export async function exhibit(
       plaquePos.x,
       y - h / 2 + (below ? -0.29 : 0.24),
       plaquePos.z,
-      0.59,
-      0.32,
+      compact ? 0.46 : 0.59,
+      compact ? 0.25 : 0.32,
       yaw,
       0,
     );
   } else {
-    frame(dark ? m.walnut : m.bronze, 0, 0.145, 0.09);
-    frame(dark ? m.brass : m.oak, 0.05, 0.085, 0.025);
+    frame(m.bronze, 0, 0.145, 0.09);
+    frame(m.oak, 0.05, 0.085, 0.025);
   }
   const face = pos.clone().addScaledVector(n, hero ? 0.082 : 0.069);
   const obj = k.plane(
     basic(0xffffff, {
       map: ink(hero || chart.imageUrl ? c : source.getContext("2d"), renderer),
       toneMapped: false,
-      color: dark ? 0xffffff : 0xeee9de,
+      color: 0xeee9de,
     }),
     ...face.toArray(),
     w,

@@ -258,7 +258,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function toggleSeat() {
     if (seat) stand();
-    else if (!$("sit").hidden) sit(nearbySeat());
+    else sit(nearbySeat());
   }
   function stand() {
     seat = null;
@@ -300,6 +300,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
       !offset
     ) {
       pos.set(end[0], 1.72 + end[2], end[1]);
+      here = geo.room(pos.x, pos.z);
       camera.lookAt(target);
       route = [];
     }

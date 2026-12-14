@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")
-    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page = browser.new_page(viewport={"width": 1280, "height": 800},
+                            reduced_motion="reduce" if os.getenv("REDUCED_MOTION") else "no-preference")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -44,6 +45,7 @@ with sync_playwright() as p:
     shot('library-dusk')
     assert page.evaluate('visit("eci",2.38,6.9,0,1.38,6.9,.45)')
     settle()
+    page.wait_for_selector('#sit:visible')
     page.keyboard.press('b')
     page.wait_for_function('state().seated', timeout=15000)
     shot('chair')
