@@ -95,8 +95,8 @@ export async function riverGallery(k, r, renderer, art, opening) {
   box(m.sky, 0, H + 0.06, D / 2, r.w + 0.1, 0.06, D + 0.1);
 
   // Soft museum daylighting from overhead coffers (kept within area-light budget)
-  light(0, H - 0.8, 6.2, 11, 6.5, 3.2, 0xfff8ec);
-  light(0, H - 0.8, 13.4, 11, 6.5, 3.2, 0xfff8ec);
+  light(0, H - 0.8, 6.2, 11, 6.5, 2.2, 0xfff8ec);
+  light(0, H - 0.8, 13.4, 11, 6.5, 2.2, 0xfff8ec);
 
   // Monumental "The Labor Share" split walnut-rib / travertine wall on the left (+X)
   await laborShareWall(k, r, renderer, pbr);
@@ -116,5 +116,6 @@ export async function riverGallery(k, r, renderer, art, opening) {
   });
 
   // Sculpted warm-oak and travertine center bench facing The Labor Share wall
+  k.shade(.4,9.5,1.35,4.5);
   bench(k, 0.4, 9.5, 3.2, m.oak, Math.PI / 2, false);
 }

@@ -1,6 +1,8 @@
 # Macro Desk Museum
 
-A desktop WebGL 2 museum. GDP has 11 published Working Questions charts, an accounting tablet and a permanent real GDP installation. Employment has a walkable architectural proof with 20 Working Questions exhibits, a labor-flow relief table and an unemployment history. CPI has a monthly inflation installation. Its remaining framed exhibits, the other rooms and map update markers are illustrative. The visitor loads static assets only.
+A desktop WebGL 2 museum with 65 published Working Questions charts across seven collections. GDP and PCE share a gallery. The other galleries cover employment, turnover, compensation, consumer prices and productivity. The visitor loads static assets only.
+
+See [the 1.0 release checks and lighting scope](VERSION_1.md). Start with Guide for a seven-stop tour or choose Latest releases. Press N anywhere for dusk. In the ECI Library, click a chair or press B next to it to sit and open the compensation exhibit.
 
 ## Visit locally
 
@@ -11,11 +13,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. The default visit starts in the seven-metre entrance facing Water Court. The raised plan marks the entrance in brass. Employment is west of the court and JOLTS is south of it. Use #jobs, #gdp, #cpi, #study, #entry, #pce, #eci or #jolts to start in a particular gallery.
+Open the local URL Vite prints. The default visit starts in the seven-metre entrance facing Water Court. The raised plan marks the entrance in brass. Employment is west of the court and JOLTS is south of it. Use #jobs, #gdp, #cpi, #study, #entry, #eci or #jolts to start in a particular gallery.
 
 - Turn with Q/E or look around with arrow keys. L toggles pointer lock in supported browsers. Drag to look, click a floor surface to glide, or walk with WASD. Hold Shift for speed. Controls includes both inversion switches.
 - M opens the plan. Select a room to follow a fast route through the doors. Walk or drag to interrupt.
-- V frames a nearby exhibit. Wall graphics target 56% of screen height on desktop, with a width limit on narrow windows. The three angled tablets retain their reading distance. Left and right step through that room. Enter or a click opens the Reader. Escape returns one level.
+- V frames a nearby exhibit. Wall graphics target 56% of screen height on desktop, with a width limit on narrow windows. Angled tablets retain their reading distance. Left and right step through that room. Enter or a click opens the Reader. Escape returns one level.
 - Copy places the chart image on the clipboard in a secure browser context (HTTPS or localhost). The other buttons save a PNG or CSV.
 
 ## River Terrace
@@ -26,13 +28,13 @@ The site is a fictional widening of the southern tip of Roosevelt Island, inspir
 
 ### Skyline geometry
 
-The browser loads `public/midtown.json` and constructs the buildings locally. No NYC API call or panorama is required at runtime. The installed file contains 765 Manhattan, 77 Queens and 22 Brooklyn buildings derived from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue). The reference point is 40.74972° N, 73.96139° W. In the exterior coordinate system +X is south and +Z west. A local tangent plane, bounding boxes aligned to the Manhattan grid, integer metre rounding and a height-to-distance filter keep the file small. The source query selects roofs over 100 feet. The conversion to metres uses 0.3048. The model simplifies footprints, roof profiles, setbacks, materials and windows. Landmark crowns, the low UN complex, shorelines, road and ferry route are illustrative.
+The browser loads `public/midtown.json` and constructs the buildings locally. No NYC API call or panorama is required at runtime. The installed file uses buildings derived from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue). The reference point is 40.74972° N, 73.96139° W. In the exterior coordinate system +X is south and +Z west. A local tangent plane, bounding boxes aligned to the Manhattan grid, integer metre rounding and a height-to-distance filter keep the file small. The source query selects roofs over 100 feet. The conversion to metres uses 0.3048. The model simplifies footprints, roof profiles, setbacks, materials and windows. Landmark crowns, the low UN complex, shorelines, road and ferry route are illustrative.
 
 To refresh, run `python3 scripts/river_buildings.py` from the root. This replaces the packed JSON from the live API. To replay a saved response, append its local JSON path. The packed file records the query and SHA-256 of the raw response. A later API response may differ. The shipped file suffices to reproduce the installed view.
 
 `architecture/river.js` draws the city in batches. The exterior uses a longer camera range near the two approaches and a separate reflection camera that sees the waterfront and sky. The old lake images remain available for reference. Vite copies them into dist/ but the current walkthrough does not request them.
 
-With Vite on port 5173, run `python3 scripts/terrace.py` for both terrace seats, the corner, the ECI threshold and the map. Use `--edition plain` for the base shell or `--shots PATH` for screenshots. Run `python3 scripts/river_walk.py` for both staircases, the outer railing, map travel and the six lower benches. Run `python3 scripts/benches.py` for the other nine benches.
+With Vite on port 5173, run `python3 scripts/terrace.py` for both terrace seats, the corner, the ECI threshold and the map. Use `--edition plain` for the base shell or `--shots PATH` for screenshots. Run `python3 scripts/river_walk.py` for both staircases, the outer railing, map travel and the seven lower benches. Run `python3 scripts/benches.py` for the other nine benches.
 
 ## First visit performance
 
@@ -210,7 +212,7 @@ The focus is desktop. Touch-first navigation, mobile performance tuning and publ
 
 [Open the local walkthrough](http://localhost:5173/?edition=20261213-014043) and reload. The west hall occupies x = −64 to −38 and z = −16 to +16 beyond the descent. The prototype adapts the original entrance shell and court soffits in memory. Existing lightmaps still reflect the previous furniture, entrance and courtyard arrangement. Review [matched views](qa/walkthrough-20261213/) before making a new edition. The before/after Employment screenshots use V and the arrow keys at 1440 × 900. The first balcony exhibit is jobs-5.
 
-Run `python3 scripts/walkthrough.py 20261213-014043` with Vite running. The script checks the eight preview pairs, entrance approach, doors, stairs, center and corner sightlines, framing, map travel and crossing the bridge in both directions. It leaves saved proof shots alone.
+Run `python3 scripts/walkthrough.py 20261213-014043` with Vite running. The script checks the three active promoted shells, entrance approach, doors, stairs, center and corner sightlines, framing, map travel and crossing the bridge in both directions. It leaves saved proof shots alone.
 
 ## Overnight architectural review
 

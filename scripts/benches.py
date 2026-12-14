@@ -4,13 +4,13 @@ from playwright.sync_api import sync_playwright
 # Local approach and seat positions. The court is viewed from entrance coordinates.
 benches = [
     ("entry", 1.3, 3.6, 2.91, 3.6),
-    ("jolts", 0, 14, 0, 12.35),
+    ("jolts", 0, 6, 0, 7.4),
     ("jobs", 12.2, 26.3, 13.7, 26.3),
     ("jobs", -12.2, 26.3, -13.7, 26.3),
     ("cpi", -3, 9.8, -1, 9.8),
     ("gdp", 2.15, 18.8, 2.15, 16.8),
-    ("pce", 0, 14, 0, 12.05),
-    ("eci", 0, 14, 0, 15.9),
+    ("study", 1.9, 9.5, .4, 9.5),
+    ("eci", 2.38, 6.9, 1.385, 6.9),
     ("entry", 16, -6.4, 17.5, -6.4),
 ]
 with sync_playwright() as p:

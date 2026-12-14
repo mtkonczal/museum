@@ -94,7 +94,7 @@ kbd {
   margin-right: 6px;
 }
 .idle :is(nav, header, footer):not(:hover, :focus-within) {
-  opacity: 0.16;
+  opacity: 0.72;
 }
 dialog {
   background: #faf8f2;
@@ -323,4 +323,61 @@ output {
 }
 .inspecting #stage canvas:active {
   cursor: grabbing;
+}
+
+#guide {
+  position: fixed;
+  left: 26px;
+  bottom: 24px;
+  width: min(415px, 92vw);
+  padding: 20px 22px 16px;
+  background: #faf8f2f7;
+  border-top: 3px solid #a77c3f;
+  box-shadow: 0 5px 24px #25170626;
+}
+#guide h1 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+#guide p {
+  margin: 8px 0 14px;
+  line-height: 1.44;
+}
+#guide button {
+  padding: 10px;
+  font-size: 14px;
+}
+#guide .closeTour {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font-size: 22px;
+}
+#tour,
+#nextStop {
+  background: #174945;
+  color: white;
+}
+#tour:hover,
+#nextStop:hover {
+  background: #27655d;
+}
+#releaseList button {
+  width: 100%;
+  border-top: 1px solid #d0c5b2;
+  text-align: left;
+}
+body:has(#guide:not([hidden])) footer {
+  left: auto;
+  right: 26px;
+  transform: none;
+}
+@media (max-width: 940px) {
+  #guide {
+    bottom: 90px;
+    left: 12px;
+  }
+  #where {
+    display: none;
+  }
 }

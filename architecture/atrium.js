@@ -1,3 +1,4 @@
+import { dusk } from "./sky";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -55,6 +56,10 @@ export function litShell(mat, key, retiredWallZ = null) {
   mat.customProgramCacheKey = () => "shell-" + retiredWallZ;
   mat.lightMapIntensity = key === "oak" ? 10 : 9;
   mat.onBeforeCompile = (shader) => {
+    // Preserve the diffuse pattern of the original bake while fading its
+    // sun patches at dusk. Apply after the CPI wall correction as well.
+    shader.uniforms.museumDusk = dusk;
+    shader.fragmentShader = "uniform float museumDusk;\n" + shader.fragmentShader;
     if (retiredWallZ !== null) {
       shader.vertexShader =
         "varying vec3 wallPoint;\n" +
@@ -69,6 +74,7 @@ export function litShell(mat, key, retiredWallZ = null) {
       "vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
       `vec3 baked = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity * RECIPROCAL_PI * diffuseColor.rgb;
  ${retiredWallZ === null ? "" : `if(abs(wallPoint.z - (${retiredWallZ.toFixed(4)}))<.005 ) baked=mix(max(baked,vec3(1.12,.93,.67)*diffuseColor.rgb),baked,smoothstep(3.35,4.8,wallPoint.y));`}
+ baked = mix(baked, min(baked, diffuseColor.rgb*1.15) * vec3(.23,.19,.22) + diffuseColor.rgb*vec3(.29,.21,.16), museumDusk);
  vec3 totalDiffuse = baked * .94 + reflectedLight.indirectDiffuse * .06 + reflectedLight.directDiffuse * .055;
  totalDiffuse *= 1.0 + 0.55*dot(normal - nonPerturbedNormal, normalize(mat3(viewMatrix)*vec3(-0.49,1.,-0.32)));`,
     );
@@ -271,16 +277,18 @@ export function floorMirror(k, r, materials, layer = 2) {
         "vec4( blendOverlay( base.rgb, color ), 1.0 )",
         "vec4(base.rgb, interior*(.025+.26*pow(fresnel,2.))*(1.-rough))",
       );
+  let reflectedDusk = -1;
   const render = mirror.onBeforeRender,
     pose = new T.Matrix4(),
     projection = new T.Matrix4();
   mirror.onBeforeRender = function (renderer, scene, camera) {
     if (
-      pose.equals(camera.matrixWorld) &&
+      reflectedDusk === dusk.value && pose.equals(camera.matrixWorld) &&
       projection.equals(camera.projectionMatrix) &&
       document.body.dataset.ready
     )
       return;
+    reflectedDusk = dusk.value;
     pose.copy(camera.matrixWorld);
     projection.copy(camera.projectionMatrix);
     // The blurred, faint reflection does not need the room's area lights,

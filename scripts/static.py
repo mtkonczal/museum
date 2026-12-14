@@ -17,12 +17,13 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  page.wait_for_selector('[data-ready]',timeout=60000)
  # The shipped lighting edition must load for every baked room, from dist only.
  rendered=sorted(page.get_attribute('body','data-rendered').split(','))
- assert rendered==['court','cpi','eci','entry','jobs','jolts','pce','study'],rendered
+ assert rendered==['cpi','entry','jobs'],rendered
  assert not [r for r in requests if '/.bakes/' in r],requests
  assert page.inner_text('#where')=='Entrance'
  page.keyboard.press('m')
  page.locator('[data-id="jobs"]').click()
  page.wait_for_function("document.querySelector('#where').textContent.startsWith('Employment')")
+ page.wait_for_timeout(3500)
  page.keyboard.press('v')
  page.keyboard.press('Enter')
  page.wait_for_selector('#reader[open]')

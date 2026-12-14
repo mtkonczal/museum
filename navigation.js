@@ -1,3 +1,4 @@
+import { visitingGuide } from "./guide";
 import { onWalk, walkY } from "./architecture/walk";
 import * as T from "three";
 import { geography } from "./path";
@@ -38,7 +39,7 @@ function floorplan(layout, travel) {
       entry: "Entrance",
       pce: "Personal Income|& Outlays",
       study: "Prices &|Productivity",
-      gdp: "Gross Domestic|Product",
+      gdp: "GDP & PCE",
       eci: "Employment|Cost Index",
       cpi: "Consumer|Price Index",
     }[r.id].split("|");
@@ -111,13 +112,6 @@ function floorplan(layout, travel) {
           s +
           "</text>"),
     );
-    if (r.updated)
-      svg +=
-        '<circle class="pulse" fill="#c85418" stroke="none" cx="' +
-        (w / 2 - 1.8) +
-        '" cy="' +
-        (1.8 - h / 2) +
-        '" r=".72"/>';
     svg += "</g>";
   }
   const study = rooms.find((r) => r.id === "study");
@@ -210,7 +204,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function nearbySeat() {
     if (selected || inspection || route.length) return;
-    if (here === study && !outside()) return;
+
     const area = here ?? layout.court;
     const [x, z] = area.local ? area.local(pos.x, pos.z) : [pos.x, pos.z];
     // Measure from the closest edge, including the ends of long benches.
@@ -244,16 +238,21 @@ export function navigate(layout, camera, renderer, scene, initial) {
     const yaw = place.yaw + ((area.turn ?? 0) * pi) / 2;
     const dx = Math.sin(yaw),
       dz = Math.cos(yaw);
+    const approach = area.id === "eci" ? -1 : 1;
     stop();
     keys.clear();
     if (
       go(
-        [x + dx, z + dz, place.y],
-        new T.Vector3(x + 10 * dx, place.y + 1.38, z + 10 * dz),
+        [x + approach * dx, z + approach * dz, place.y],
+        new T.Vector3(
+          x + 10 * dx,
+          place.y + (area.id === "eci" ? -1.5 : 1.38),
+          z + 10 * dz,
+        ),
         5,
       )
     ) {
-      shift.set(dx, 0, dz);
+      shift.set(dx, 0, dz).multiplyScalar(approach);
       seat = place;
     }
   }
@@ -280,6 +279,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   window.addEventListener("hashchange", () => {
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
+    leaveGuide();
     closeTable();
     selected = null;
     stop();
@@ -294,9 +294,18 @@ export function navigate(layout, camera, renderer, scene, initial) {
     route = path;
     aim = target;
     speed = rate;
+    if (
+      target &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !offset
+    ) {
+      pos.set(end[0], 1.72 + end[2], end[1]);
+      camera.lookAt(target);
+      route = [];
+    }
     return true;
   }
-  floorplan(layout, (r, terrace, east, walk) => {
+  function travel(r, terrace, east, walk) {
     closeTable();
     selected = null;
     if (walk)
@@ -314,7 +323,19 @@ export function navigate(layout, camera, renderer, scene, initial) {
         12,
       );
     else go(...arrive(r), 18);
+  }
+  let leaveGuide = () => {};
+  floorplan(layout, (...args) => {
+    leaveGuide();
+    travel(...args);
   });
+  window.addEventListener(
+    "museum-ready",
+    () => {
+      leaveGuide = visitingGuide(rooms, travel, focus, stop, initial);
+    },
+    { once: true },
+  );
   // A separate inspection camera leaves the walking position unchanged.
   let inspection = null;
   function closeTable() {
@@ -325,6 +346,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function inspect() {
     if (!here?.hall) return;
+    leaveGuide();
     stop();
     keys.clear();
     if (document.pointerLockElement) document.exitPointerLock();
@@ -428,6 +450,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function focus(a) {
     if (!a) return;
+    leaveGuide();
     const { end, target, fov } = viewpoint(a);
     if (go(end, target, 9)) {
       selected = a;
@@ -589,9 +612,13 @@ export function navigate(layout, camera, renderer, scene, initial) {
     reading = a;
     $("picture").replaceChildren(a.source);
     $("headline").textContent = a.title;
-    $("notes").textContent = a.commentary || "";
+    $("notes").textContent = [a.interpretation, a.commentary]
+      .filter(Boolean)
+      .join(" ");
     $("collection").textContent =
-      a.room.title + (a.chartId && a.unit ? " · " + a.unit : "");
+      (a.collectionTitle || a.room.title) +
+      (a.vintage ? " · " + a.vintage : "") +
+      (a.chartId && a.unit ? " · " + a.unit : "");
     $("briefing").hidden = !a.briefing;
     $("briefing").href = a.briefing || "";
     $("picture").classList.remove("zoom");
@@ -621,6 +648,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   $("leave").onclick = stop;
   $("picture").onclick = () => $("picture").classList.toggle("zoom");
   $("read").onclick = () => reader(selected);
+  $("libraryRead").onclick = () => reader(here.charts.find((a) => a.featured));
   $("view").onclick = () => focus(nearest());
   $("mapButton").onclick = () => $("map").showModal();
   $("helpButton").onclick = () => $("help").showModal();
@@ -644,6 +672,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === "enter" && e.target.closest?.("button") && !selected) return;
+    if (["w", "a", "s", "d", "v", "t", "b", "l"].includes(k)) leaveGuide();
     if (k === "b" && !inspection && !e.repeat) {
       toggleSeat();
       return;
@@ -679,7 +709,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
       if (document.pointerLockElement) document.exitPointerLock();
       $("flows").showModal();
     }
-    if (k === "escape") stop();
+    if (k === "escape") {
+      leaveGuide();
+      stop();
+    }
     if (k === "m") {
       if (document.pointerLockElement) document.exitPointerLock();
       $("mapButton").click();
@@ -701,6 +734,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     drag = null;
   };
   canvas.onpointerdown = (e) => {
+    leaveGuide();
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY, false];
   };
@@ -910,12 +944,15 @@ export function navigate(layout, camera, renderer, scene, initial) {
     $("browse").hidden = !selected;
     $("inspect").hidden = !here?.hall || !!selected;
     $("view").hidden = !!selected || !here?.charts.length || outside();
+    $("libraryRead").hidden = !(lower && here?.id === "eci");
     $("sit").hidden = !seat && !nearbySeat();
     const action = seat
       ? route.length
         ? "Cancel"
         : "Stand up"
-      : "Sit on bench";
+      : here?.id === "eci"
+        ? "Sit at table"
+        : "Sit on bench";
     if ($("seatAction").textContent !== action)
       $("seatAction").textContent = action;
     if (selected) {

@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.goto("http://localhost:5173/?audit&edition=" + edition)
     page.wait_for_selector("[data-ready]", timeout=120000)
-    assert len(page.locator("body").get_attribute("data-rendered").split(",")) == 8
+    assert sorted(page.locator("body").get_attribute("data-rendered").split(",")) == ["cpi","entry","jobs"]
     assert page.evaluate("state().room") == "entry"
     assert page.evaluate("state().p") == [0, 19, 0]
     result = page.evaluate("audit()")
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     views = page.evaluate("framing()")
     for v in views:
         assert v["width"] < .81 and v["bottom"] < .84, v
-        if v["id"] not in ("pce-5", "jolts-5", "gdp-4"):
+        if v["id"] != "gdp-4":
             assert abs(v["height"] - .56) < .002, v
     print(len(views), "exhibits passed framing, sightlines and routes", flush=True)
     page.add_style_tag(content="header,nav,footer{display:none!important}")

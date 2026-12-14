@@ -17,14 +17,14 @@ export async function eciLibrary(k, r, renderer, art, opening) {
   const stoneMat = pbr.floor.clone();
   stoneMat.color.setHex(0xf5e9d7);
   const floorMat = pbr.floor.clone();
-  floorMat.color.setHex(0xffffff);
+  floorMat.color.setHex(0xeadac5);
   const concreteMat = pbr.cement.clone();
-  concreteMat.color.setHex(0xe8e2d8);
+  concreteMat.color.setHex(0xcab69b);
   const walnutMat = pbr.oak.clone();
-  walnutMat.color.setHex(0x5b3721);
+  walnutMat.color.setHex(0x563622);
   walnutMat.roughness = 0.62;
-  const leatherMat = standard(0x7c4a2b, { roughness: 0.55 });
-  const plasterMat = standard(0xf7f3eb, { roughness: 0.9 });
+  const leatherMat = standard(0x503127, { roughness: 0.55 });
+  const plasterMat = standard(0xeee1ce, { roughness: 0.9 });
 
   // Honed warm travertine floor slab
   box(floorMat, 0, -0.1, D / 2, r.w + 0.2, 0.2, D + 0.2);
@@ -83,12 +83,12 @@ export async function eciLibrary(k, r, renderer, art, opening) {
       nMid = 9.0,
       nLen = nz1 - nz0;
     // White plaster back plane inside niche
-    box(plasterMat, s * (W - 0.04), 2.35, nMid, 0.08, 3.0, nLen - 0.24);
+    box(plasterMat, s * (W - 0.04), 2.15, nMid, 0.08, 3.4, nLen - 0.24);
     // Travertine surround (sill bench, top lintel, side jambs)
-    box(stoneMat, s * (W - 0.22), 0.46, nMid, 0.44, 0.92, nLen);
+    box(stoneMat, s * (W - 0.22), 0.26, nMid, 0.44, 0.52, nLen);
     box(stoneMat, s * (W - 0.22), 3.76, nMid, 0.44, 0.22, nLen);
-    box(stoneMat, s * (W - 0.22), 2.35, nz0 + 0.12, 0.44, 2.86, 0.24);
-    box(stoneMat, s * (W - 0.22), 2.35, nz1 - 0.12, 0.44, 2.86, 0.24);
+    box(stoneMat, s * (W - 0.22), 2.14, nz0 + 0.12, 0.44, 3.12, 0.24);
+    box(stoneMat, s * (W - 0.22), 2.14, nz1 - 0.12, 0.44, 3.12, 0.24);
     // Subtle warm niche downlight strip
     box(m.glow, s * (W - 0.24), 3.63, nMid, 0.05, 0.03, nLen - 0.6);
     block(s * (W - 0.22), nMid, 0.44, nLen);
@@ -146,7 +146,18 @@ export async function eciLibrary(k, r, renderer, art, opening) {
     tL = 6.2,
     tH = 0.78,
     tz = 9.0;
-  box(walnutMat, 0, tH - 0.04, tz, tW, 0.08, tL);
+  const top = walnutMat.clone();
+  top.map = walnutMat.map.clone();
+  top.map.repeat.set(2, 5);
+  top.map.needsUpdate = true;
+  box(top, 0, tH - 0.037, tz, tW, 0.074, tL);
+  box(m.brass, 0, tH - 0.079, tz, tW - .025, .01, tL - .025);
+  box(walnutMat, 0, tH - .12, tz, tW - .12, .075, tL - .12);
+  for (const side of [-1,1]) {
+    shade(side*(W-.35),9,1.5,20);
+    for (const z of [2.8,15.2])
+      box(m.glow,side*(W-.4),3.73,z,.04,.024,4.16);
+  }
   // Sculpted solid slab legs recessed neatly beneath tabletop
   for (const dz of [-2.25, 2.25]) {
     box(walnutMat, 0, (tH - 0.08) / 2, tz + dz, tW - 0.44, tH - 0.08, 0.24);
@@ -160,13 +171,21 @@ export async function eciLibrary(k, r, renderer, art, opening) {
       const cx = s * (tW / 2 + 0.36);
       const cz = tz + dz;
       // Seat cushion
-      box(leatherMat, cx, 0.46, cz, 0.46, 0.06, 0.46);
+      shade(cx,cz,1.1,1.05);
+      const place = k.seat(cx,cz,.5,.5,-s*Math.PI/2);
+      box(walnutMat,cx,.419,cz,.5,.048,.51,0,0,0,place);
+      box(leatherMat, cx, 0.465, cz, 0.47, 0.055, 0.47,0,0,0,place);
       // Curved/angled leather backrest
-      box(leatherMat, cx + s * 0.21, 0.72, cz, 0.055, 0.38, 0.44);
+      for (const side of [-1,1]) {
+        k.rod(walnutMat,[cx+s*.19,.41,cz+side*.212],[cx+s*.275,.91,cz+side*.212],.023);
+        k.rod(walnutMat,[cx-.19,.19,cz+side*.19],[cx+.19,.19,cz+side*.19],.013);
+      }
+      box(walnutMat,cx+s*.255,.815,cz,.045,.21,.484,0,0,-s*.15,place);
+      box(leatherMat,cx+s*.226,.815,cz,.026,.168,.412,0,0,-s*.15,place);
       // Slender walnut legs
       for (const lx of [-0.19, 0.19]) {
         for (const lz of [-0.19, 0.19]) {
-          box(walnutMat, cx + lx, 0.23, cz + lz, 0.04, 0.46, 0.04);
+          box(walnutMat, cx + lx, 0.23, cz + lz, 0.033, 0.46, 0.033);
         }
       }
     }
@@ -178,20 +197,21 @@ export async function eciLibrary(k, r, renderer, art, opening) {
     box(m.brass, 0, tH + 0.02, lz, 0.22, 0.03, 0.22);
     box(m.brass, 0, tH + 0.24, lz, 0.032, 0.42, 0.032);
     box(m.brass, 0, tH + 0.46, lz, 0.48, 0.08, 0.24);
+    light(0,tH+.397,lz,.43,.21,25,0xffc677);
     box(m.glow, 0, tH + 0.415, lz, 0.42, 0.02, 0.18);
   }
 
   // Soft overhead skylight + warm reading-table fill
-  light(0, H - 0.85, 9.0, 9.5, 11.5, 3.0, 0xfff6e8);
-  light(0, 2.6, 9.0, 2.2, 5.4, 1.4, 0xffdca8);
+  light(0, H - 0.85, 9.0, 9.5, 11.5, 1.25, 0xffe6c6);
+  light(0, 2.6, 9.0, 2.2, 5.4, 1.15, 0xffdca8);
 
   // Hang up to 6 ECI charts (3 inside left niche, 3 inside right niche)
   const allCharts = r.mounts ?? r.charts;
-  const zSlots = [6.3, 9.0, 11.7];
+  const zSlots = [6.58, 9.0, 11.42];
   allCharts.slice(0, 6).forEach((c, i) => {
     if (!c) return;
     const isLeft = i < 3;
     const zPos = zSlots[i % 3];
-    art(i, isLeft ? W - 0.12 : -W + 0.12, zPos, isLeft ? -Math.PI / 2 : Math.PI / 2, 2.15);
+    art(i, isLeft ? W - 0.12 : -W + 0.12, zPos, isLeft ? -Math.PI / 2 : Math.PI / 2, 2.04, 1.75);
   });
 }

@@ -15,8 +15,7 @@ noise.generateMipmaps = true;
 noise.needsUpdate = true;
 export const cloudNoise = { value: noise };
 
-// 0 by day, 1 at dusk. Only the river view changes; the galleries keep their
-// daylight bake, so the main loop eases this back to 0 indoors.
+// Shared by sky, city, water, gallery shells and exhibit paper.
 export const dusk = { value: 0 };
 // Mid-December sunset over New Jersey: west-south-west, at the horizon.
 // World axes run +x south, +z west, as in the skyline data.

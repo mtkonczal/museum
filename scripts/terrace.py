@@ -111,7 +111,7 @@ with sync_playwright() as p:
         for z in (14,4):
             visit("study", 32.8, z, 34, z - 3)
             shot("side-" + str(z))
-    visit("study", 28, -4, 21, -4)
+    visit("study", 28, -14, 21, -14)
     shot("door")
     page.keyboard.down("w")
     wait('state().room==="eci"')

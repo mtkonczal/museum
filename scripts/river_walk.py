@@ -54,14 +54,14 @@ with sync_playwright() as p:
     shot('trees')
     visit(40,-2,35,-14)
     shot('east')
-    visit(39,-4,33,-4,-1.8,1.65)
+    visit(39,-15.5,33,-15.5,-1.8,1.65)
     shot('return')
     page.keyboard.down('w')
     wait('state().p[0]<45')
     page.keyboard.up('w')
     assert page.inner_text('#where')=='River Terrace'
-    visit(28,-4,22,-4,0,1.65)
-    assert page.evaluate('visit("eci",-3,16,0,-3,12,1.6)')
+    visit(28,-14,22,-14,0,1.65)
+    assert page.evaluate('visit("eci",0,16,0,0,12,1.6)')
     wait()
     assert page.evaluate('state().room=="eci"')
     page.keyboard.press('m')
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     assert page.locator('#sit').is_hidden()
     page.keyboard.press('b')
     assert page.evaluate('!state().moving && !state().seated')
-    for x,z in [(7,32.25),(17,32.25),(26,32.25),(35.25,21),(35.25,12.5),(35.25,5)]:
+    for x,z in [(7,32.25),(17,32.25),(26,32.25),(35.25,21),(35.25,12.5),(35.25,3.5),(35.25,-5.5)]:
         visit(x+(x>34)*1.2,z+(x<34)*1.2,x,z,-1.8,-1.37)
         assert page.locator('#sit').is_visible()
         page.mouse.click(640,400)

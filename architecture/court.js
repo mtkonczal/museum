@@ -1,3 +1,4 @@
+import { dusk } from "./sky";
 import { courtSeat } from "./furniture";
 import { pane, threshold } from "./glazing";
 import { Water } from "three/addons/objects/Water.js";
@@ -116,19 +117,19 @@ export function court(layout, scene, renderer) {
       x - Math.sin(a) * 0.15,
       3.48,
       z - Math.cos(a) * 0.15,
-      4.24,
-      0.32,
+      4.48,
+      0.43,
       0.12,
       a,
     );
     threshold(k, x, z, layout.opening, a);
     k.label(
-      r.title,
+      r.id === "gdp" ? "GDP & PCE" : r.title,
       x - Math.sin(a) * 0.23,
       3.48,
       z - Math.cos(a) * 0.23,
-      3.96,
-      0.26,
+      4.22,
+      0.36,
       a + pi,
       "#fff4de",
     );
@@ -166,11 +167,13 @@ export function court(layout, scene, renderer) {
     for (const x of [-15, -9, -3, 3, 9, 15]) {
       box(m.stone, x, 2.15, s * Z, 2 * half, 4.3, 0.72);
       box(m.cement, x, 4.02, s * (Z + span / 2), 0.38, 0.18, span - 0.1);
+      k.shade(x, s*Z, 2.5, 2.6);
       k.block(x, s * Z, 2 * half, 0.72);
     }
     for (const z of [-3, 3]) {
       box(m.stone, s * X, 2.15, z, 0.72, 4.3, 2 * half);
       box(m.cement, s * (X + span / 2), 4.02, z, span - 0.1, 0.18, 0.38);
+      k.shade(s*X, z, 2.6, 2.5);
       k.block(s * X, z, 0.72, 2 * half);
     }
     // End the short western pane at the bridge reveal. The western
@@ -185,12 +188,14 @@ export function court(layout, scene, renderer) {
     ]) {
       const x = (lo + hi) / 2;
       pane(k, x, s * Z, hi - lo, 4, "court");
+      k.shade(x, s*Z, 2.5, 2.6);
       k.block(x, s * Z, hi - lo, 0.082);
     }
     for (const side of [-1, 1]) {
       const length = Z - 3 - half,
         z = side * (Z - length / 2);
       pane(k, s * X, z, length, 4, "court", pi / 2);
+      k.shade(s*X, z, 2.6, 2.5);
       k.block(s * X, z, 0.082, length);
     }
     threshold(k, bridge, s * Z, right - left, s < 0 ? pi : 0, depth);
@@ -268,17 +273,18 @@ export function court(layout, scene, renderer) {
   // Reflections are static at rest. Keep ripple animation on the main frame.
   const reflect = pool.onBeforeRender;
   const previous = new T.Matrix4();
-  let last = 0;
+  let last = 0, reflectedDusk = -1;
   pool.onBeforeRender = function (renderer, scene, camera) {
     const now = performance.now();
     if (
       now - last < 45 ||
       (document.body.dataset.ready &&
-        previous.equals(camera.matrixWorld) &&
+        reflectedDusk === dusk.value && previous.equals(camera.matrixWorld) &&
         now - last < 1500)
     )
       return;
     last = now;
+    reflectedDusk = dusk.value;
     previous.copy(camera.matrixWorld);
     reflect.call(pool, renderer, scene, camera);
   };

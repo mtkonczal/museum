@@ -14,7 +14,43 @@
       <strong>Macro Desk Museum</strong>
       <span id="where"></span>
     </header>
+    <section id="guide" hidden aria-label="Visitor guide">
+      <div id="intro">
+        <small>Visitor guide</small>
+        <h1>Explore the U.S. economy</h1>
+        <p>
+          Drag to look around. Click the floor to walk, or choose a gallery on
+          the floor plan.
+        </p>
+        <button id="tour">Take the tour</button>
+        <button id="releases">Latest releases</button>
+        <button id="wander">Wander freely</button>
+      </div>
+      <div id="stopText" hidden>
+        <button id="endTour" class="closeTour" aria-label="Leave tour">
+          ×
+        </button>
+        <div aria-live="polite">
+          <small id="stopCount"></small>
+          <h1 id="question"></h1>
+          <p id="interpretation"></p>
+        </div>
+        <button id="previousStop">← Back</button>
+        <button id="nextStop">Next stop →</button>
+      </div>
+    </section>
+    <dialog id="editions">
+      <button class="close" aria-label="Close">×</button>
+      <h1>Latest releases</h1>
+      <p>
+        Choose an exhibit to visit. Collections are ordered by publication date
+        and labeled with their reference month.
+      </p>
+      <div id="releaseList"></div>
+    </dialog>
     <nav>
+      <button id="guideButton" disabled>Guide</button>
+      <button id="dusk"><kbd>N</kbd> <span>Dusk</span></button>
       <button id="mapButton" title="Floor plan (M)">
         <svg
           width="22"
@@ -30,12 +66,12 @@
       ><button id="helpButton">Controls</button>
     </nav>
     <footer>
+      <button id="libraryRead" hidden>Read about compensation</button>
       <button id="view"><kbd>V</kbd> View exhibits</button>
       <button id="sit" hidden>
         <kbd>B</kbd> <span id="seatAction">Sit on bench</span>
       </button>
       <button id="inspect" hidden><kbd>T</kbd> Labor table</button>
-      <button id="dusk" hidden><kbd>N</kbd> <span>Dusk</span></button>
       <section id="tableTools" hidden>
         <button id="resetTable">Overview</button>
         <button id="numbers"><kbd>F</kbd> Flow counts</button>
@@ -53,7 +89,7 @@
       <h1>Floor plan</h1>
       <p>Select a gallery to travel there.</p>
       <svg id="plan"></svg>
-      <p><i></i> Just updated <b>▲</b> Your position</p>
+      <p><b>▲</b> Your position</p>
     </dialog>
     <dialog id="help">
       <button class="close" aria-label="Close">×</button>
@@ -65,9 +101,10 @@
         move faster.
       </p>
       <p>
-        Enter River Terrace through Prices &amp; Productivity or ECI. Take either
-        staircase down to River Walk. Click any bench or press B when the seating prompt appears. Look around as usual. Press B, Escape, or
-        walk to stand up. Outside, press N to see the skyline at dusk.
+        Enter River Terrace through Prices &amp; Productivity or ECI. Take
+        either staircase down to River Walk. Click any bench or press B when the
+        seating prompt appears. Look around as usual. Press B, Escape, or walk
+        to stand up. Press N anywhere to switch between daylight and dusk.
       </p>
       <p>
         Press M to travel between galleries. Walking or dragging cancels a trip.

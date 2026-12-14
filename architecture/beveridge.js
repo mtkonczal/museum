@@ -90,6 +90,9 @@ export async function joltsGallery(k, r, renderer, art, vaultFn, opening) {
 // Driven by real monthly BLS JOLTS (JTS000000000000000JOR) x CPS (LNS14000000).
 export async function beveridgeWall(k, r, renderer) {
   const data = await loadBeveridge();
+  const valid = data.points.filter(p => p.u != null && p.o != null);
+  const lastDate = valid.at(-1).date;
+  const month = date => new Date(date).toLocaleDateString("en-US", {month:"short",year:"numeric",timeZone:"UTC"});
   const { box, block, add, shade } = k;
   const zc = 10.2;
   const monoW = 6.4,
@@ -150,7 +153,7 @@ export async function beveridgeWall(k, r, renderer) {
   ctx.fillStyle = "rgba(216,190,143,0.72)";
   ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(
-    "Monthly job openings rate vs. unemployment rate, Dec 2000 – Oct 2026 · BLS JOLTS & CPS (SA)",
+    `Monthly job openings rate vs. unemployment rate, ${month(valid[0].date)} – ${month(lastDate)} · BLS JOLTS & CPS (SA)`,
     padL,
     162,
   );
@@ -198,7 +201,7 @@ export async function beveridgeWall(k, r, renderer) {
   const legend = [
     ["2000–2019", "#d4943a"],
     ["2020–2024", "#e35a36"],
-    ["2025–2026", "#22cfc6"],
+    ["2025–"+lastDate.slice(0,4), "#22cfc6"],
   ];
   let lx = W - padR;
   ctx.textAlign = "right";
@@ -222,7 +225,7 @@ export async function beveridgeWall(k, r, renderer) {
     "2019-12-01": ["2019", -18, -22],
     "2020-04-01": ["Apr 2020", 12, -22],
     "2022-03-01": ["2022", 24, -14],
-    "2026-10-01": ["2026", 26, 8],
+    [lastDate]: [month(lastDate), 26, 8],
   };
   ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   for (const p of data.points) {
@@ -230,7 +233,7 @@ export async function beveridgeWall(k, r, renderer) {
     const [txt, dx, dy] = milestones[p.date];
     const px = toPxX(p.u),
       py = toPxY(p.o);
-    ctx.fillStyle = p.date === "2026-10-01" ? "#fff0c4" : "rgba(226,204,162,0.9)";
+    ctx.fillStyle = p.date === lastDate ? "#fff0c4" : "rgba(226,204,162,0.9)";
     ctx.textAlign = dx < 0 ? "right" : "left";
     ctx.fillText(txt, px + dx, py + dy);
   }
@@ -255,14 +258,18 @@ export async function beveridgeWall(k, r, renderer) {
   const toWorldX = (u) => innerW / 2 - (toPxX(u) / W) * innerW;
   const toWorldY = (o) => monoH / 2 + innerH / 2 - (toPxY(o) / H) * innerH;
 
-  const valid = data.points.filter((p) => p.u != null && p.o != null);
+  // Only connect consecutive calendar months, even when a row is absent.
+  const serial = p => Number(p.date.slice(0,4))*12 + Number(p.date.slice(5,7));
 
   // Ultra-fine hairline brass connecting path
   const linePts = valid.map(
     (p) => new T.Vector3(toWorldX(p.u), toWorldY(p.o), faceZ - 0.008),
   );
-  const pathLine = new T.Line(
-    new T.BufferGeometry().setFromPoints(linePts),
+  const segments = [];
+  for(let i=1;i<valid.length;i++)
+    if(serial(valid[i]) === serial(valid[i-1])+1) segments.push(linePts[i-1],linePts[i]);
+  const pathLine = new T.LineSegments(
+    new T.BufferGeometry().setFromPoints(segments),
     new T.LineBasicMaterial({
       color: 0xb7965c,
       transparent: true,

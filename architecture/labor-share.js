@@ -39,11 +39,11 @@ export async function laborShareWall(k, r, renderer, pbr) {
     pMax = 70;
   const yBase = plinthH,
     yTop = 3.88;
-  const toZ = (i) => zStart + ((i + 0.5) / n) * spanZ;
+  const toZ = (i) => zStart + .68 + ((i + 0.5) / n) * (spanZ-.68);
   const toY = (pct) => yBase + ((pct - pMin) / (pMax - pMin)) * (yTop - yBase);
 
   // 319 instanced vertical fluted smoked-walnut ribs rising from the bronze plinth
-  const ribPitch = spanZ / n;
+  const ribPitch = (spanZ-.68) / n;
   const ribW = ribPitch * 0.72;
   const ribDepth = 0.075;
   const walnutMat = pbr
@@ -96,11 +96,12 @@ export async function laborShareWall(k, r, renderer, pbr) {
   ctx.fillStyle = "#5c4938";
   ctx.font = '400 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(
-    `Labor share of nonfarm business income, ${data.start} – ${data.end} · BLS (${data.release})`,
+    `Nonfarm business income · Seasonally adjusted · ${data.start} – ${data.end} · BLS (${data.release})`,
     128,
     168,
   );
 
+  ctx.fillText("Quarterly labor share · Scale starts at 48%",128,214);
   // Latest value callout on the far right
   ctx.textAlign = "right";
   ctx.fillStyle = "#0f5c6e";
@@ -116,19 +117,19 @@ export async function laborShareWall(k, r, renderer, pbr) {
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(96, toCanvasY(toY(70)));
-  ctx.lineTo(96, toCanvasY(toY(50)));
+  ctx.lineTo(96, toCanvasY(toY(48)));
   ctx.stroke();
 
   ctx.fillStyle = "#3a2b1f";
   ctx.font = '500 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = "right";
-  for (const pct of [50, 60, 70]) {
+  for (const pct of [48, 55, 60, 65, 70]) {
     const cy = toCanvasY(toY(pct));
     ctx.beginPath();
     ctx.moveTo(78, cy);
     ctx.lineTo(96, cy);
     ctx.stroke();
-    ctx.fillText(pct + "%", 68, cy + 11);
+    ctx.fillText(pct + "%", 90, cy + (pct===48 ? -6 : 11), 80);
   }
 
   const labelTex = new T.CanvasTexture(ctx.canvas);
@@ -138,7 +139,7 @@ export async function laborShareWall(k, r, renderer, pbr) {
     new T.PlaneGeometry(spanZ + 0.4, wallH),
     new T.MeshBasicMaterial({ map: labelTex, transparent: true }),
   );
-  labelPlane.position.set(wallX - 0.006, wallH / 2, (zStart + zEnd) / 2);
+  labelPlane.position.set(wallX - 0.014, wallH / 2, (zStart + zEnd) / 2);
   labelPlane.rotation.y = -Math.PI / 2;
   r.group.add(labelPlane);
 
@@ -153,7 +154,7 @@ export async function laborShareWall(k, r, renderer, pbr) {
   for (let i = 0; i < n; i++) {
     const [yr, q] = pts[i];
     if (q === 1 && yr % 10 === 0) {
-      const px = ((i + 0.5) / n) * pW;
+      const px = (toZ(i)-zStart)/spanZ * pW;
       pCtx.fillText(String(yr), px, 82);
     }
   }

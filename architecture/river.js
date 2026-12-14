@@ -86,9 +86,9 @@ const facade = new T.ShaderMaterial({
    vec3 nn=normalize(n);
    vec3 col=tint;
    if(kind<-.5){
-     vec2 coord=world.xz+world.y*vec2(.77,-.96);
+     vec2 coord=world.xy+world.z*vec2(.47,-.64);
      float leaves=texture2D(cloudNoise,coord*.075).r;
-     float clump=texture2D(cloudNoise,coord*.018).r;
+     float clump=texture2D(cloudNoise,(world.zy-world.x*.32)*.018).r;
      if(leaves+.65*clump<.78)discard;
      col*=.28+1.45*leaves*clump;
    }
@@ -682,11 +682,12 @@ function esplanade(parent, rand) {
         y + 5.2 + b * 2.1,
         z + Math.cos(a) * r * 1.9,
         size,
-        size * 1.29,
+        size * (0.83 + rand() * 0.46),
         size,
         color,
         a,
         -1,
+        rand()*Math.PI,
       );
     }
   }

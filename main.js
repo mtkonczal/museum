@@ -3,7 +3,7 @@ import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
-import { surfaces } from "./materials";
+import { surfaces, mats } from "./materials";
 import { manifest } from "./charts";
 import { build } from "./architecture/rooms";
 import { chosenEdition, installShell, installed } from "./architecture/edition";
@@ -28,7 +28,13 @@ async function open() {
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+    renderer.setPixelRatio(
+      Math.min(
+        devicePixelRatio,
+        1.6,
+        Math.sqrt(2400000 / (innerWidth * innerHeight)),
+      ),
+    );
     renderer.setSize(innerWidth, innerHeight);
   }
   resize();
@@ -122,7 +128,7 @@ async function open() {
   // Three keys shader programs on light counts. Pad to the largest room
   // (the study and terrace lights), even in the courtyard.
   const spare = Array.from(
-    { length: 9 },
+    { length: 5 },
     () => new T.RectAreaLight(0xffffff, 0),
   );
   for (const light of spare) light.userData.previewOnly = true;
@@ -131,8 +137,6 @@ async function open() {
   // Development probes for geometry checks; absent from the static build.
   if (import.meta.env.DEV)
     window.__museum = { scene, camera, rooms, T, renderer };
-  // Dusk is a view of the river only: the galleries and court keep their
-  // daylight bake, so it eases back to daylight whenever the river is hidden.
   let evening = new URLSearchParams(location.search).has("dusk");
   const duskButton = document.querySelector("#dusk");
   const label = () =>
@@ -140,6 +144,11 @@ async function open() {
       ? "Daylight"
       : "Dusk");
   label();
+  dusk.value = Number(evening);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const skyPanel = mats.sky.color.clone(),
+    eveningPanel = new T.Color(0x9399bb);
+  const nightLamp = new T.Color(0xffbf86);
   duskButton.onclick = () => {
     evening = !evening;
     label();
@@ -156,8 +165,7 @@ async function open() {
     nightSky = new T.Color(0x8796c8),
     dayFog = scene.fog.color.clone(),
     duskFog = new T.Color(0x5a5b78);
-  let dimmed = -1,
-    shells = 0;
+
   let last = performance.now();
   function draw(now) {
     const r = step(Math.min(0.06, (now - last) / 1000));
@@ -171,13 +179,13 @@ async function open() {
       r?.id === "study" ||
       r?.id === "eci" ||
       (!r && camera.position.x > 2 && camera.position.z > -8);
-    const onTerrace =
-      (r?.id === "study" && (depth > 13 || camera.position.x >= r.x + 8)) ||
-      (r?.id === "eci" && depth > 10);
-    duskButton.hidden = !onTerrace;
-    const goal = evening && onTerrace ? 1 : 0;
-    dusk.value += (goal - dusk.value) * Math.min(1, (now - last) / 700);
+    const goal = Number(evening);
+    dusk.value +=
+      (goal - dusk.value) *
+      (reduced.matches ? 1 : 1 - Math.exp(-(now - last) / 520));
     if (Math.abs(goal - dusk.value) < 0.002) dusk.value = goal;
+    const d = dusk.value;
+    mats.sky.color.lerpColors(skyPanel, eveningPanel, d);
     const far = riverView ? 5200 : 160;
     if (camera.far !== far) {
       camera.far = far;
@@ -218,7 +226,11 @@ async function open() {
           room.id !== "study" ? 1 : light.userData.outdoor ? back : lamps;
         light.visible = weight > 0;
         if (light.visible) active++;
-        light.intensity = light.userData.fullIntensity * weight * share;
+        light.userData.dayColor ??= light.color.clone();
+        light.color.lerpColors(light.userData.dayColor, nightLamp, d * 0.68);
+        const factor = light.userData.outdoor ? 1 - 0.86 * d : 1 + 0.2 * d;
+        light.intensity =
+          light.userData.fullIntensity * weight * share * factor;
       }
       if (room.mirror) {
         room.mirror.material.uniforms.interior.value = weight;
@@ -232,34 +244,17 @@ async function open() {
     else if (!r?.hall) camera.layers.disable(1);
     const hall = r?.hall ? T.MathUtils.smoothstep(depth, 0, 10) : 0;
     renderer.toneMappingExposure =
-      (0.95 - 0.17 * hall) * (1 - 0.3 * dusk.value);
-    const d = dusk.value;
+      (0.95 - 0.17 * hall) * (1 - 0.21 * dusk.value);
     skyLight.intensity = (0.34 - 0.12 * hall) * (1 - 0.6 * d);
     skyLight.color.lerpColors(daySky, nightSky, d);
-    sun.intensity = 3.15 * (1 - 0.82 * d);
+    sun.intensity = 3.15 * (1 - 0.93 * d);
     sun.color.lerpColors(noon, sunset, d);
     scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
-    // The terrace and study shells carry a daylight bake: dim it with the sky.
     scene.fog.color.lerpColors(dayFog, duskFog, d);
-    // Re-dim only when the level changes, and once more when a room's
-    // baked shell has just been swapped in.
-    if (d !== dimmed || (d > 0 && installed.length !== shells)) {
-      dimmed = d;
-      shells = installed.length;
-      for (const id of ["study", "eci"])
-        rooms
-          .find((room) => room.id === id)
-          ?.group.traverse(({ material }) => {
-            if (!material?.lightMap) return;
-            material.userData.daylight ??= material.lightMapIntensity;
-            material.lightMapIntensity =
-              material.userData.daylight * (1 - 0.68 * d);
-          });
-    }
     r?.animate?.(now / 1000, camera);
     if (r?.id === "eci")
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
-    water.value = now * 0.00015;
+    water.value = reduced.matches ? 0 : now * 0.00015;
     renderer.render(scene, r?.tableCamera ?? camera);
     requestAnimationFrame(draw);
   }
@@ -280,6 +275,7 @@ async function open() {
     window.captureShell = (id) => snapshot(scene, rooms, id);
   }
   document.body.dataset.ready = "true";
+  window.dispatchEvent(new Event("museum-ready"));
   // Upload offscreen maps incrementally while the visitor explores.
   const maps = new Set();
   scene.traverse((o) => {

@@ -1,0 +1,48 @@
+{
+  "jobs": {
+    "question": "Who’s working, and who’s looking for work?",
+    "text": "Follow the lights on the table. Each month, people lose jobs, find jobs, start looking or stop looking. The unemployment rate on the far wall can hold steady through millions of these transitions.",
+    "lead": "jobs-payroll-revisions",
+    "note": "Read across a single month to see how the payroll estimate changed as more employers reported. Then compare the first estimates across months."
+  },
+  "jolts": {
+    "question": "How hard is it to fill a job?",
+    "text": "Each point pairs a month’s unemployment rate with its job openings rate. Find April 2020 at the far right. Follow the recovery back toward the left. At the same unemployment rate, were employers advertising more openings?",
+    "lead": "jolts-three-measures-2017-18",
+    "note": "Compare hiring and quitting with their own earlier rates. A worker thinking about quitting has a particular interest in how readily other employers are hiring."
+  },
+  "gdp": {
+    "question": "How fast is the economy growing?",
+    "text": "Follow the bronze line up the wall. Equal vertical distances represent equal percentage changes in real output. Compare the slope across decades. The tablet below shows how spending adds up to GDP.",
+    "lead": "gdp-growth-overview",
+    "note": "Final sales to private domestic purchasers combine consumer spending and private fixed investment. Compare their growth with GDP to see when the two tell different stories."
+  },
+  "pce": {
+    "question": "Where is consumer inflation coming from?",
+    "text": "Beyond the stairs, six charts track consumer prices and real spending. Start with the contributions, then compare recent changes in core prices over different time horizons.",
+    "lead": "pce-three-categories",
+    "note": "A category’s contribution reflects both the movement in its prices and its weight in consumer spending. Compare the pattern in housing with the other services shown here."
+  },
+  "cpi": {
+    "question": "When did the cost of living rise fastest?",
+    "text": "Trace the line above the groceries. It shows the change in consumer prices over the previous twelve months. The packages are decorative. Their size and number carry no information about spending weights.",
+    "lead": "cpi-onion-headline",
+    "note": "Compare the five panels for the same month. A surge concentrated in energy looks quite different from one that extends across goods, rent and other services."
+  },
+  "eci": {
+    "question": "What does it cost to employ someone?",
+    "text": "Suppose a restaurant lays off its lowest-paid workers. Average pay can rise without anyone getting a raise. The Employment Cost Index holds the occupational and industry mix fixed to isolate changes in labor costs.",
+    "lead": "eci-four-measures",
+    "note": "Compare wages with total compensation, which includes benefits. Civilian workers here include private industry and state and local government workers."
+  },
+  "study": {
+    "question": "How much of the income goes to workers?",
+    "text": "Each walnut rib marks a quarter. Follow the bronze edge to read labor’s share of nonfarm business income. The scale starts at 48%, so the wood and stone areas do not represent income shares.",
+    "lead": "prod-quarterly",
+    "note": "Productivity measures output per hour. Compare changes in output and hours before interpreting a jump in productivity, especially around a recession."
+  },
+  "terrace": {
+    "question": "A seat on the East River",
+    "text": "Take a seat facing Manhattan or follow the stairs to River Walk. Press N to change the light across the museum. The floor plan will take you back to any gallery."
+  }
+}

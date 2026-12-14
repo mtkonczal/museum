@@ -6,7 +6,7 @@ export const stairs = [
 ];
 export const run = 3.96;
 export const lindens = [
-  [2, 32.6],
+  [4.35, 32.6],
   [12.6, 32.6],
   [21, 32.6],
   [30, 32.6],
