@@ -6,14 +6,24 @@ Press N or use the navigation button. Open `?dusk#eci` for the Library at dusk. 
 
 The current version shares one transition across the sky, city, water, skylights, chart paper, environment, directional light, exposure and gallery fills. The Reader and downloads keep the original colors. Floor reflections and Water Court reflections refresh during transitions. The Library uses three local task lights. The five area-light slots accommodate the largest active room without increasing the shader light count at doorways.
 
-### Remaining lighting work
+### Evening lighting
 
-The current evening treatment compresses bright patches in the daytime diffuse maps. The sun direction and shadow map remain fixed. A single daytime map cannot separate direct sunlight from bounced light or reproduce shadows cast by new fixtures.
+The Entrance, GDP, CPI and Employment blend separate daylight and evening lightmaps in linear space. The first request for dusk loads four JPEGs (1.95 MB total). Daylight stays active until all four load. If loading fails, press N again to retry. The Library, JOLTS, Prices & Productivity, court and terrace use live lighting. The direct sun fades to zero. The two fixed lighting states do not simulate a moving sun.
 
-1. Pilot a second lighting pass in GDP, where daylight patterns are most visible. Keep geometry and lightmap UVs identical. Render the evening version with no overhead direct sun, cooler skylight and warm practical fixtures. Compare identical viewpoints on the ground floor, both stairs and the overlook.
-2. If the pilot materially improves the floor and wall, blend two irradiance textures in linear space in `architecture/atrium.js`. Fetch the second map on demand and retain the current approximation until it loads. Store checksums and the geometry ID with both maps. Do not duplicate the GLB or chart assets.
-3. Apply the same approach to the active entry, CPI and Employment shells. The Library, JOLTS, River Gallery and court use live geometry. Tune their local lights and window colors separately. The old stored shells for these rooms are obsolete.
-4. Check the bridge, room thresholds, book spines and exterior benches in both directions. Verify stationary reflections, moving reflections and chart contrast. Compare cold-load bytes and median, p95 and worst frame intervals on the same machine before accepting a second set of maps.
+To rebuild with Blender and the project's Open Image Denoise setup, run both commands from the project root. Keep the mesh paths in both scripts aligned with the shipped edition. Rebuild after any geometry or lightmap UV change. The release check verifies each mesh and JPEG against `public/dusk/manifest.json`.
+
+```sh
+blender -b -t 6 --python-exit-code 1 -P scripts/dusk_bake.py -- gdp jobs cpi entry
+python3 scripts/pack_dusk.py
+```
+
+## Employment entrance
+
+Use **Entrance reliefs** in Employment and **Across the hall** to switch sides. Open `?relief=payroll#jobs` or `?dusk&relief=people#jobs` for a direct view. Enter opens the original release chart and its downloads.
+
+The household wall draws the seasonally adjusted employment-population ratio for ages 25 to 54 from `jobs-4` (`epop_pct`). The scale begins at the printed lower bound. Missing months break the brass contour, including October 2025. The payroll wall draws seasonally adjusted monthly changes in thousands from `jobs-1` (`sa_1st`). Each bar uses that month's first estimate. The headline converts thousands to jobs. The original Reader chart also includes revisions.
+
+After a release update, check the wall scale, month labels and Reader against the new CSVs. The reliefs assume a single calendar year of payroll changes and a multiyear household series. Review the placement and labels before changing these two slots.
 
 ## Release checks
 

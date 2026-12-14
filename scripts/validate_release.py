@@ -91,3 +91,14 @@ for i, (year, q, value) in enumerate(share['quarterly']):
             f'Check labor share date or axis at {year} Q{q}')
 require(share['latest'] == value and share['end'] == f'{year} Q{q}', 'Labor share endpoint')
 print(f'Validated {len(charts)} PNG/CSV pairs, {len(rows)} monthly records and {i+1} quarterly records.')
+
+# A changed UV layout makes a previously valid lightmap unsafe to display.
+lighting = read_json(public / 'dusk/manifest.json')
+require(set(lighting) == {'jobs', 'gdp', 'entry', 'cpi'}, 'Incomplete dusk passes')
+for room, pair in lighting.items():
+    require(len(pair) == 2 and f'dusk/{room}.jpg' in pair and
+            any(Path(p).name == room+'.glb' for p in pair), f'Incorrect dusk pair for {room}')
+    for path, expected in pair.items():
+        require(hashlib.sha256((public / path).read_bytes()).hexdigest() == expected,
+                f'Dusk bake mismatch for {path}')
+print('Verified all four evening maps against their original geometry.')

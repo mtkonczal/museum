@@ -1,3 +1,4 @@
+import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
 import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
 import * as T from "three";
@@ -132,6 +133,19 @@ async function open() {
     () => new T.RectAreaLight(0xffffff, 0),
   );
   for (const light of spare) light.userData.previewOnly = true;
+  [
+    [0, -11.6, 26, 1.2],
+    [0, 11.6, 26, 1.2],
+    [-17.6, 0, 1.2, 16],
+    [17.6, 0, 1.2, 16],
+  ].forEach(([x, z, w, h], i) => {
+    const light = spare[i];
+    light.position.set(x, 3.85, z);
+    light.rotation.x = -Math.PI / 2;
+    light.width = w;
+    light.height = h;
+    light.color.setHex(0xffc98a);
+  });
   scene.add(...spare);
   const step = navigate(layout, camera, renderer, scene, initial);
   // Development probes for geometry checks; absent from the static build.
@@ -144,13 +158,33 @@ async function open() {
       ? "Daylight"
       : "Dusk");
   label();
+  let loaded = false;
+  async function prepareEvening() {
+    duskButton.disabled = true;
+    try {
+      await eveningMaps();
+      duskButton.removeAttribute("title");
+      loaded = true;
+      document.body.dataset.duskReady = "true";
+    } catch (error) {
+      evening = false;
+      label();
+      console.error(error);
+      duskButton.title = "Evening lighting unavailable. Click to retry.";
+    } finally {
+      duskButton.disabled = false;
+    }
+  }
+  if (evening) await prepareEvening();
   dusk.value = Number(evening);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const skyPanel = mats.sky.color.clone(),
     eveningPanel = new T.Color(0x9399bb);
   const nightLamp = new T.Color(0xffbf86);
   duskButton.onclick = () => {
+    if (duskButton.disabled) return;
     evening = !evening;
+    if (evening && !loaded) prepareEvening();
     label();
     duskButton.blur();
   };
@@ -179,7 +213,7 @@ async function open() {
       r?.id === "study" ||
       r?.id === "eci" ||
       (!r && camera.position.x > 2 && camera.position.z > -8);
-    const goal = Number(evening);
+    const goal = Number(evening && loaded);
     dusk.value +=
       (goal - dusk.value) *
       (reduced.matches ? 1 : 1 - Math.exp(-(now - last) / 520));
@@ -239,7 +273,11 @@ async function open() {
         else camera.layers.disable(room.mirrorLayer);
       }
     }
-    spare.forEach((light, i) => (light.visible = i >= active));
+    // Reuse the padded area lights to wash the four porticos at night.
+    spare.forEach((light, i) => {
+      light.visible = i >= active;
+      light.intensity = !r && i < 4 ? d * 4.8 : 0;
+    });
     if (r?.pit) camera.layers.enable(1);
     else if (!r?.hall) camera.layers.disable(1);
     const hall = r?.hall ? T.MathUtils.smoothstep(depth, 0, 10) : 0;
@@ -247,7 +285,7 @@ async function open() {
       (0.95 - 0.17 * hall) * (1 - 0.21 * dusk.value);
     skyLight.intensity = (0.34 - 0.12 * hall) * (1 - 0.6 * d);
     skyLight.color.lerpColors(daySky, nightSky, d);
-    sun.intensity = 3.15 * (1 - 0.93 * d);
+    sun.intensity = 3.15 * (1 - d);
     sun.color.lerpColors(noon, sunset, d);
     scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
     scene.fog.color.lerpColors(dayFog, duskFog, d);

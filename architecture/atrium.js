@@ -50,16 +50,36 @@ async function loadFinishes(renderer) {
   );
   return sets;
 }
-export function litShell(mat, key, retiredWallZ = null) {
+// All finishes in a room use the same UV1 atlas, including split stairs.
+const passes = Object.fromEntries(
+  ["gdp", "jobs", "cpi", "entry"].map((id) => [id, { value: null }]),
+);
+let loading;
+export function eveningMaps() {
+  return (loading ??= Promise.all(
+    Object.entries(passes).map(async ([id, uniform]) => {
+      const map = await loader.loadAsync("./dusk/" + id + ".jpg");
+      map.colorSpace = T.SRGBColorSpace;
+      map.flipY = false;
+      uniform.value = map;
+    }),
+  ).catch((error) => {
+    loading = undefined;
+    throw error;
+  }));
+}
+export function litShell(mat, key, retiredWallZ = null, room = "gdp") {
   // Old CPI bakes contain shadows from two removed prints. Restrict
   // compensation to the lower rear wall of the checkpoint edition.
-  mat.customProgramCacheKey = () => "shell-" + retiredWallZ;
+  mat.customProgramCacheKey = () => "shell-" + retiredWallZ + "-" + room;
   mat.lightMapIntensity = key === "oak" ? 10 : 9;
   mat.onBeforeCompile = (shader) => {
-    // Preserve the diffuse pattern of the original bake while fading its
-    // sun patches at dusk. Apply after the CPI wall correction as well.
+    // Both sRGB textures are decoded before blending linear irradiance.
+    shader.uniforms.eveningMap = passes[room] ?? { value: mat.lightMap };
     shader.uniforms.museumDusk = dusk;
-    shader.fragmentShader = "uniform float museumDusk;\n" + shader.fragmentShader;
+    shader.fragmentShader =
+      "uniform sampler2D eveningMap; uniform float museumDusk;\n" +
+      shader.fragmentShader;
     if (retiredWallZ !== null) {
       shader.vertexShader =
         "varying vec3 wallPoint;\n" +
@@ -74,7 +94,10 @@ export function litShell(mat, key, retiredWallZ = null) {
       "vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
       `vec3 baked = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity * RECIPROCAL_PI * diffuseColor.rgb;
  ${retiredWallZ === null ? "" : `if(abs(wallPoint.z - (${retiredWallZ.toFixed(4)}))<.005 ) baked=mix(max(baked,vec3(1.12,.93,.67)*diffuseColor.rgb),baked,smoothstep(3.35,4.8,wallPoint.y));`}
- baked = mix(baked, min(baked, diffuseColor.rgb*1.15) * vec3(.23,.19,.22) + diffuseColor.rgb*vec3(.29,.21,.16), museumDusk);
+ if(museumDusk>0.){
+   vec3 practical = texture2D(eveningMap,vLightMapUv).rgb * lightMapIntensity * RECIPROCAL_PI;
+   baked = mix(baked, (practical + vec3(.055,.06,.09))*diffuseColor.rgb, museumDusk);
+ }
  vec3 totalDiffuse = baked * .94 + reflectedLight.indirectDiffuse * .06 + reflectedLight.directDiffuse * .055;
  totalDiffuse *= 1.0 + 0.55*dot(normal - nonPerturbedNormal, normalize(mat3(viewMatrix)*vec3(-0.49,1.,-0.32)));`,
     );
@@ -283,7 +306,8 @@ export function floorMirror(k, r, materials, layer = 2) {
     projection = new T.Matrix4();
   mirror.onBeforeRender = function (renderer, scene, camera) {
     if (
-      reflectedDusk === dusk.value && pose.equals(camera.matrixWorld) &&
+      reflectedDusk === dusk.value &&
+      pose.equals(camera.matrixWorld) &&
       projection.equals(camera.projectionMatrix) &&
       document.body.dataset.ready
     )

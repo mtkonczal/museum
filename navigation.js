@@ -334,6 +334,16 @@ export function navigate(layout, camera, renderer, scene, initial) {
     "museum-ready",
     () => {
       leaveGuide = visitingGuide(rooms, travel, focus, stop, initial);
+      if (initial.id === "jobs") {
+        const side = new URLSearchParams(location.search).get("relief");
+        const id =
+          side === "people"
+            ? "jobs-prime-age"
+            : side === "payroll"
+              ? "jobs-payroll-revisions"
+              : null;
+        if (id) focus(initial.charts.find((a) => a.relief && a.chartId === id));
+      }
     },
     { once: true },
   );
@@ -361,6 +371,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     };
     document.body.classList.add("inspecting");
     $("browse").hidden = $("view").hidden = $("inspect").hidden = true;
+    $("reliefs").hidden = true;
     $("tableTools").hidden = false;
   }
   $("inspect").onclick = $("resetTable").onclick = inspect;
@@ -646,6 +657,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
     };
   $("back").onclick = () => cycle(-1);
   $("next").onclick = () => cycle(1);
+  $("reliefs").onclick = () => focus(here.charts.find((a) => a.relief));
+  $("across").onclick = () =>
+    focus(selected.room.charts.find((a) => a.relief && a !== selected));
   $("leave").onclick = stop;
   $("picture").onclick = () => $("picture").classList.toggle("zoom");
   $("read").onclick = () => reader(selected);
@@ -944,6 +958,11 @@ export function navigate(layout, camera, renderer, scene, initial) {
     document.body.classList.toggle("viewing", !!selected);
     $("browse").hidden = !selected;
     $("inspect").hidden = !here?.hall || !!selected;
+    $("reliefs").hidden =
+      !here?.hall || !!selected || !here.charts.some((a) => a.relief);
+    $("across").hidden =
+      !selected?.relief ||
+      !selected.room.charts.some((a) => a.relief && a !== selected);
     $("view").hidden = !!selected || !here?.charts.length || outside();
     $("libraryRead").hidden = !(lower && here?.id === "eci");
     $("sit").hidden = !seat && !nearbySeat();

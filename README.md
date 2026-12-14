@@ -2,7 +2,7 @@
 
 A desktop WebGL 2 museum with 65 published Working Questions charts across seven collections. GDP and PCE share a gallery. The other galleries cover employment, turnover, compensation, consumer prices and productivity. The visitor loads static assets only.
 
-See [the 1.0 release checks and lighting scope](VERSION_1.md). Start with Guide for a seven-stop tour or choose Latest releases. Press N anywhere for dusk. In the ECI Library, click a chair or press B next to it to sit and open the compensation exhibit.
+See [the 1.0 release checks and dusk lighting](VERSION_1.md). Start with Guide for a seven-stop tour or choose Latest releases. Press N anywhere for dusk. In the ECI Library, click a chair or press B next to it to sit and open the compensation exhibit.
 
 ## Visit locally
 
@@ -76,6 +76,10 @@ python3 scripts/hang.py jolts      # one room
 ```
 
 The script reads the sibling checkout without changing it, verifies the published edition and SHA256SUMS, renders with Working Questions' own renderer and writes `public/exhibits/<room>.json` with a content-addressed folder. The museum keeps only the current month, so the room's older folders are deleted. If the renderer pin fails, review the Working Questions styling change, then rerun with `--accept-renderer`. GDP and Employment keep their own importers.
+
+## Employment entrance reliefs
+
+Choose **Entrance reliefs** in Employment, then **Across the hall** to compare jobs with people. Press Enter for the original exhibit. [Open monthly payrolls locally](http://localhost:5173/?relief=payroll#jobs) or [see prime-age employment at dusk](http://localhost:5173/?dusk&relief=people#jobs). See [the data definitions and lighting rebuild](VERSION_1.md).
 
 ## Employment hall proof
 

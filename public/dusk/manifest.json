@@ -1,0 +1,18 @@
+{
+  "gdp": {
+    "gdp.glb": "316f22c3ae8bddc9f98f73220f795b5f734d1f80b8a404fd0bef4e65c623433d",
+    "dusk/gdp.jpg": "ed8e749c5d426fca64d7511c5b6542ab8d1e62d9be40b930c4882216eed8b0b5"
+  },
+  "jobs": {
+    "shell/20261213-014043/jobs.glb": "7ff7266729d25d27f28aea6c30e7b46ba2750aa1782784aa51c02e7767ea6357",
+    "dusk/jobs.jpg": "5d434f6eb7ca6f8a58030a5aa5de8435c7414d743a5fbb87e6e871e14ea0c249"
+  },
+  "cpi": {
+    "shell/20261213-014043/cpi.glb": "cf5149569b25c09b535866b8d2d7a0dca467bac6518cf0fcd768ee508f553932",
+    "dusk/cpi.jpg": "1ef651493b585d833af993226e4bc2b15b51ea5bf2850651d4cc8a36a4607be4"
+  },
+  "entry": {
+    "shell/20261213-014043/entry.glb": "6ce6dc32daed002ae419032daa0334151f560b6f34ba1fb16c843731d4019498",
+    "dusk/entry.jpg": "3235b00623ba2672f923df1d12eec91772ffb9003296e211f43965e144f73142"
+  }
+}

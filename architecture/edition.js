@@ -126,6 +126,7 @@ export async function installShell(
         material,
         key,
         id === "cpi" && edition === "20261213-014043" ? room.z - room.d : null,
+        edition === SHIPPED ? id : null,
       );
       o.material = material;
       o.receiveShadow = o.castShadow = true;

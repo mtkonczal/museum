@@ -5,7 +5,7 @@
   "scripts": {
     "test": "python3 scripts/check.py",
     "dev": "vite",
-    "prebuild": "python3 scripts/validate_release.py && node scripts/test_cpi.mjs && node scripts/test_trends.mjs",
+    "prebuild": "python3 scripts/validate_release.py && node scripts/test_cpi.mjs && node scripts/test_trends.mjs && node scripts/test_reliefs.mjs",
     "build": "vite build"
   },
   "type": "module",
