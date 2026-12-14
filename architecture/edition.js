@@ -1,3 +1,4 @@
+import { distantTexture } from "../detail";
 import { openRearWall } from "./terrace";
 import { fitEntrance } from "./furniture";
 import { soffitInset } from "./court.js";
@@ -80,7 +81,9 @@ export async function installShell(
     }
     const [model, map, pbr] = await Promise.all([
       new GLTFLoader().loadAsync(url + ".glb"),
-      new T.TextureLoader().loadAsync(url + ".jpg"),
+      edition === SHIPPED && (id === "jobs" || id === "cpi")
+        ? distantTexture(url + ".jpg", [id])
+        : new T.TextureLoader().loadAsync(url + ".jpg"),
       (pbrLoad ??= atriumMaterials(renderer)),
     ]);
     map.flipY = false;

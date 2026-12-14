@@ -1,3 +1,4 @@
+import { onApproach } from "../detail";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { calendar } from "./cpi-series.js";
@@ -104,6 +105,20 @@ function objects(group, stock, years, x, y, unit, k) {
       const h = size.y * scale,
         d = size.z * scale,
         bw = size.x * scale;
+      if (!model) {
+        k.box(
+          stock[id].color,
+          cx,
+          bottom + h / 2 + 0.003,
+          0.04 + d / 2,
+          bw,
+          h,
+          d,
+          (rand() - 0.5) * 0.25,
+        );
+        bottom += h + 0.017;
+        return;
+      }
       const pivot = new T.Group(),
         item = model.clone();
       item.position.copy(origin).multiplyScalar(-1);
@@ -161,13 +176,12 @@ function objects(group, stock, years, x, y, unit, k) {
 }
 
 export async function installCPI(room, roomKit, renderer) {
-  const [data, stock] = await Promise.all([
-    fetch("./exhibits/cpi-wall.json", { cache: "no-cache" }).then((r) => {
-      if (!r.ok) throw Error("CPI installation unavailable");
-      return r.json();
-    }),
-    collection(renderer),
-  ]);
+  const data = await fetch("./exhibits/cpi-wall.json", {
+    cache: "no-cache",
+  }).then((r) => {
+    if (!r.ok) throw Error("CPI installation unavailable");
+    return r.json();
+  });
   const { years, visible, first, floor, ceiling } = calendar(data);
   const [cx, , width] = room.history.wall;
   const group = new T.Group();
@@ -321,7 +335,45 @@ export async function installCPI(room, roomKit, renderer) {
     0.111,
     0,
   );
-  objects(group, stock, years, x, y, unit, k);
+  // From the entrance each package is only a few pixels tall. Use the
+  // catalog's bounding boxes until the detailed scans have arrived.
+  const distant = new T.Group();
+  if (import.meta.env.PROD) {
+    const boxes = kit(distant, renderer, room);
+    const sizes = [
+      [0.1001, 0.2376, 0.0716],
+      [0.1136, 0.1186, 0.1136],
+      [0.0883, 0.1475, 0.0881],
+      [0.1313, 0.0275, 0.0796],
+      [0.1317, 0.1742, 0.0667],
+      [0.3209, 0.3047, 0.2486],
+      [0.0885, 0.2286, 0.0898],
+      [0.0976, 0.0854, 0.0959],
+      [0.0334, 0.0849, 0.0267],
+      [0.0385, 0.0375, 0.0385],
+      [0.0462, 0.0202, 0.0462],
+      [0.1663, 0.2745, 0.1264],
+      [0.0704, 0.1697, 0.0704],
+    ];
+    const colors = [0xb79578, 0x8f4233, 0x4f6569, 0x45352b].map((c) =>
+      standard(c),
+    );
+    const proxy = sizes.map((dims, i) => ({
+      size: new T.Vector3(...dims),
+      color: colors[i % 4],
+    }));
+    objects(distant, proxy, years, x, y, unit, boxes);
+    boxes.finish();
+    group.add(distant);
+  }
+  const stock = async () => {
+    const display = kit(group, renderer, room);
+    objects(group, await collection(renderer), years, x, y, unit, display);
+    display.finish();
+    distant.removeFromParent();
+  };
+  if (import.meta.env.DEV) await stock();
+  else onApproach(room.id, stock);
   // Join only adjacent months. The dark core keeps the thin brass legible
   // against both bright packaging and pale stone.
   for (let i = 1; i < visible.length; i++) {

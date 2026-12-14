@@ -1,4 +1,5 @@
 import * as T from "three";
+import { onApproach } from "../detail";
 import { mats as m, standard, random } from "../materials";
 import { atriumMaterials } from "./atrium";
 import { pane } from "./glazing";
@@ -129,7 +130,8 @@ export async function eciLibrary(k, r, renderer, art, opening) {
   box(m.glass, 0, 3.78, D, 2 * portalHalf, 0.84, 0.04);
   box(m.bronze, 0, 3.36, D, 2 * glassHalf, 0.09, 0.22);
   box(m.bronze, 0, 4.22, D, 2 * glassHalf + 0.14, 0.12, 0.3);
-  box(concreteMat, 0, 5.25, D, 2 * glassHalf + 0.2, 1.98, 0.34);
+  // The header fits between the piers, covering the top of the bronze frame.
+  box(concreteMat, 0, 5.23, D, 2 * glassHalf, 1.94, 0.34);
 
   // Deep coffered board-formed concrete skylight ceiling
   const beamH = 0.72;
@@ -139,7 +141,7 @@ export async function eciLibrary(k, r, renderer, art, opening) {
   for (let z = 0.4; z <= D - 0.2; z += 3.0) {
     box(concreteMat, 0, H - beamH / 2, z, r.w, beamH, 0.36);
   }
-  box(m.sky, 0, H + 0.06, D / 2, r.w - 0.6, 0.06, D - 0.6);
+  box(m.sky, 0, H + 0.02, D / 2, r.w, 0.06, D);
 
   // Monumental central smoked-walnut reading table (1 single centerpiece!)
   const tW = 2.05,
@@ -150,6 +152,15 @@ export async function eciLibrary(k, r, renderer, art, opening) {
   top.map = walnutMat.map.clone();
   top.map.repeat.set(2, 5);
   top.map.needsUpdate = true;
+  // This is the only oak map with a separate UV repeat. Its source is
+  // shared but the GPU upload state belongs to the cloned texture.
+  if (import.meta.env.PROD) onApproach(r.id, async () => {
+    if (walnutMat.map.userData.upgrade) {
+      await walnutMat.map.userData.upgrade();
+      top.map.dispose();
+      top.map.needsUpdate = true;
+    }
+  });
   box(top, 0, tH - 0.037, tz, tW, 0.074, tL);
   box(m.brass, 0, tH - 0.079, tz, tW - .025, .01, tL - .025);
   box(walnutMat, 0, tH - .12, tz, tW - .12, .075, tL - .12);

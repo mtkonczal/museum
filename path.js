@@ -100,6 +100,8 @@ export function geography({ rooms, court: c, opening }) {
     }
     for (const [x, z, w, d, top, base] of r.flights || []) {
       if (r.pit) break;
+      // The upper GDP stair starts a full storey above the passage.
+      if (height + 2.1 < base) continue;
       if (v > z && v < z + d && Math.abs(u - x) < w / 2 + 0.18) {
         if (Math.abs(u - x) > w / 2 - 0.18) return null;
         const y = top + ((base - top) * (v - z)) / d;
@@ -150,7 +152,8 @@ export function geography({ rooms, court: c, opening }) {
         return null;
       }
       if (v > z && v < z + d && Math.abs(u - x) < w / 2 + 0.2) return null;
-      if (r.id === "gdp" && u < -4.25 && v > 4.77) return null;
+      // Leave both sides of the freestanding exhibit wall accessible.
+      if (r.id === "gdp" && u > -5.45 && u < -4.25 && v > 4.73) return null;
     }
     if (blocked(r.blocks, u, v)) return null;
     return 0;

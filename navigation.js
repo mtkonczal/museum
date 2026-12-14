@@ -1,3 +1,4 @@
+import { approach, original } from "./detail";
 import { visitingGuide } from "./guide";
 import { onWalk, walkY } from "./architecture/walk";
 import * as T from "three";
@@ -283,6 +284,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     closeTable();
     selected = null;
     stop();
+    approach(targetRoom);
     const [hp, ht] = arrive(targetRoom);
     pos.set(hp[0], 1.72 + hp[2], hp[1]);
     camera.lookAt(ht);
@@ -307,6 +309,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     return true;
   }
   function travel(r, terrace, east, walk) {
+    approach(terrace || walk ? study : r);
     closeTable();
     selected = null;
     if (walk)
@@ -463,6 +466,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   function focus(a) {
     if (!a) return;
     leaveGuide();
+    approach(a.room);
     const { end, target, fov } = viewpoint(a);
     if (go(end, target, 9)) {
       selected = a;
@@ -622,7 +626,12 @@ export function navigate(layout, camera, renderer, scene, initial) {
   function reader(a) {
     if (!a) return;
     reading = a;
-    $("picture").replaceChildren(a.source);
+    $("picture").replaceChildren();
+    original(a).then(image => {
+      if (reading === a) $("picture").replaceChildren(image);
+    }).catch(() => {
+      if (reading === a) $("status").textContent = "Chart unavailable. Reopen to retry.";
+    });
     $("headline").textContent = a.title;
     $("notes").textContent = [a.interpretation, a.commentary]
       .filter(Boolean)

@@ -189,6 +189,12 @@ export function modernHall(r, k, art, plinth, opening) {
       box(wall, 1.5, 14.2, 6 + (j * 15) / 8, 11.2, 0.95, 0.36);
     box(m.glass, 1.5, 14.73, 13.5, 11.4, 0.04, 15.3);
     light(1, 13.6, 13, 10, 14, 3.5);
+    // Line the rear of the exhibit wall so its projecting frame backs
+    // and light hoods cannot poke through into the ground-floor passage.
+    box(wall, -5.10, 1.92, (D + 5) / 2, 0.18, 3.84, D - 5);
+    box(m.bronze, -5.195, 0.08, (D + 5) / 2, 0.025, 0.16, D - 5);
+    // Cover the bottom of the upper flight where it meets the soffit.
+    box(m.walnut, -7.25, 3.78, (D + 5) / 2, 4.49, 0.16, D - 5);
     label(
       "G R O S S   D O M E S T I C   P R O D U C T",
       -4.4,

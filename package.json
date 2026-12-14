@@ -6,7 +6,8 @@
     "test": "python3 scripts/check.py",
     "dev": "vite",
     "prebuild": "python3 scripts/validate_release.py && node scripts/test_cpi.mjs && node scripts/test_trends.mjs && node scripts/test_reliefs.mjs",
-    "build": "vite build"
+    "build": "vite build",
+    "postbuild": "node scripts/prepare_delivery.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -14,7 +15,8 @@
     "vite": "^7.3.8"
   },
   "devDependencies": {
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "sharp": "0.34.5"
   },
   "private": true
 }

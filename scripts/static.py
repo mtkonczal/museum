@@ -20,6 +20,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  assert rendered==['cpi','entry','jobs'],rendered
  assert not [r for r in requests if '/.bakes/' in r],requests
  assert page.inner_text('#where')=='Entrance'
+ assert not [url for url in requests if url.endswith('.png') or '/cpi-objects/' in url]
+ assert any(url.endswith('/nearby/prints.json') for url in requests)
  page.keyboard.press('m')
  page.locator('[data-id="jobs"]').click()
  page.wait_for_function("document.querySelector('#where').textContent.startsWith('Employment')")
@@ -27,6 +29,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  page.keyboard.press('v')
  page.keyboard.press('Enter')
  page.wait_for_selector('#reader[open]')
+ page.wait_for_function("document.querySelector('#picture img')?.naturalWidth > 500")
  assert not any('/dusk/' in url for url in requests)
  page.keyboard.press('Escape')
  page.wait_for_selector('#reader',state='hidden')
@@ -42,6 +45,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  page.wait_for_function("document.querySelector('#read').textContent.startsWith('4 /')")
  page.click('#read')
  page.wait_for_selector('#reader[open]')
+ page.wait_for_function("document.querySelector('#picture img')?.naturalWidth > 500")
  page.keyboard.press('Escape')
  page.wait_for_selector('#reader',state='hidden')
  page.keyboard.press('n')

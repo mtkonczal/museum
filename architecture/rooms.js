@@ -1,3 +1,4 @@
+import { distantTexture } from "../detail";
 import { openRearWall, terrace, eciDoor } from "./terrace";
 import { seating, welcome, fitEntrance } from "./furniture";
 import { pane } from "./glazing";
@@ -76,7 +77,7 @@ export function vault(k, r, opening) {
     for (let z of [0, D]) box(m.cement, 0, 2.25, z, 0.5, 4.5, 0.45);
   }
 }
-export async function build(r, renderer, layout) {
+export async function build(r, renderer, layout, deferLegacy = false) {
   const { opening } = layout;
   const group = r.group,
     k = kit(group, renderer, r),
@@ -91,7 +92,9 @@ export async function build(r, renderer, layout) {
   if (r.id === "study" || r.id === "eci" || r.id === "jolts") {
     const faces = [];
     const art = (i, ...args) =>
-      faces.push(exhibit((r.mounts ?? r.charts)[i], i, r, k, renderer, ...args));
+      faces.push(
+        exhibit((r.mounts ?? r.charts)[i], i, r, k, renderer, ...args),
+      );
     if (r.id === "study") {
       const { riverGallery } = await import("./river-gallery.js");
       await riverGallery(k, r, renderer, art, opening);
@@ -109,12 +112,18 @@ export async function build(r, renderer, layout) {
   }
   const [model, map, pbr] = await Promise.all([
     new GLTFLoader().loadAsync("./" + r.id + ".glb"),
-    loader.loadAsync("./" + r.id + ".jpg"),
+    r.id === "gdp"
+      ? distantTexture("./gdp.jpg", ["gdp"])
+      : deferLegacy
+        ? null
+        : loader.loadAsync("./" + r.id + ".jpg"),
     r.id === "gdp" ? atriumMaterials(renderer) : null,
   ]);
-  map.flipY = false;
-  map.channel = 1;
-  map.colorSpace = T.SRGBColorSpace;
+  if (map) {
+    map.flipY = false;
+    map.channel = 1;
+    map.colorSpace = T.SRGBColorSpace;
+  }
   m.plaster ??= standard(0xf8f5f1, { side: 2 });
 
   if (r.pit) m.vault = ceiling(renderer, r.d);

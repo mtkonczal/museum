@@ -695,7 +695,8 @@ function esplanade(parent, rand) {
   // Continue the island underneath the two wings visible past the stair landings.
   // Keep this scenery outside the interior cameras and the sun shadow map.
   box(-49, -2.6, 16, 82, 5.08, 30, 0x988976);
-  box(11, -2.6, -34, 46, 5.08, 54, 0x988976);
+  // End the east foundation at world x=20, outside the sunken Water Court.
+  box(21, -2.6, -34, 26, 5.08, 54, 0x988976);
   // Stagger the joints and step the lower courses out toward the water.
   for (let j = 0; j < 7; j++) {
     const reach = 0.24 + j * 0.28;

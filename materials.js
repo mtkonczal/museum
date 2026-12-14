@@ -43,7 +43,6 @@ export async function surfaces() {
     ["stone", "marble_01", [216, 194, 165], 4, 2],
     ["cement", "wood_textured_concrete", [174, 168, 158], 3, 3],
     ["floor", "marble_01", [205, 187, 164], 4, 4],
-    ["parquet", "herringbone_parquet", [99, 64, 41], 4, 4],
     ["walnut", "natural_walnut_veneer", [97, 61, 39], 2, 2],
     ["ash", "oak_veneer_01", [212, 186, 156], 1.9, 4],
     ["oak", "oak_veneer_01", [187, 148, 104], 2, 2],
@@ -54,7 +53,11 @@ export async function surfaces() {
         c = canvas(n, n),
         b = canvas(n, n),
         r = canvas(n, n),
-        im = await new T.ImageLoader().loadAsync("./" + file + ".jpg");
+        im = await new T.ImageLoader().loadAsync(
+          import.meta.env.PROD && file !== "marble_01"
+            ? "./nearby/" + file + ".webp"
+            : "./" + file + ".jpg",
+        );
       c.drawImage(im, 0, 0, n, n);
       const pic = c.getImageData(0, 0, n, n),
         p = pic.data,
@@ -63,7 +66,7 @@ export async function surfaces() {
       let avg = 0;
       for (let i = 0; i < p.length; i += 4) avg += p[i + 1] / (n * n);
       const stone = key === "stone" || key === "floor",
-        wood = ["walnut", "parquet", "oak", "ash"].includes(key);
+        wood = ["walnut", "oak", "ash"].includes(key);
       for (let y = 0; y < n; y++) {
         const vein = stone
           ? Math.sin(y * 0.32) * 1.7 + Math.sin(y * 0.054) * 2

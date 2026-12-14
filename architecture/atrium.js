@@ -1,4 +1,5 @@
 import { dusk } from "./sky";
+import { distantTexture } from "../detail";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -22,9 +23,18 @@ async function loadFinishes(renderer) {
     ["cement", "floor", "oak"].map(async (key) => {
       const [map, normalMap, roughnessMap] = await Promise.all(
         ["color", "normal", "rough"].map(async (channel) => {
-          const tex = await loader.loadAsync(
-            "./atrium/" + key + "-" + channel + ".jpg",
-          );
+          const url = "./atrium/" + key + "-" + channel + ".jpg";
+          const tex =
+            key === "oak"
+              ? await distantTexture(url, [
+                  "gdp",
+                  "jobs",
+                  "eci",
+                  "cpi",
+                  "study",
+                  "jolts",
+                ])
+              : await loader.loadAsync(url);
           tex.wrapS = tex.wrapT = T.RepeatWrapping;
           tex.anisotropy = Math.min(
             8,
@@ -300,18 +310,21 @@ export function floorMirror(k, r, materials, layer = 2) {
         "vec4( blendOverlay( base.rgb, color ), 1.0 )",
         "vec4(base.rgb, interior*(.025+.26*pow(fresnel,2.))*(1.-rough))",
       );
-  let reflectedDusk = -1;
+  let reflectedDusk = -1,
+    reflectedDetail;
   const render = mirror.onBeforeRender,
     pose = new T.Matrix4(),
     projection = new T.Matrix4();
   mirror.onBeforeRender = function (renderer, scene, camera) {
     if (
+      reflectedDetail === r.detailed &&
       reflectedDusk === dusk.value &&
       pose.equals(camera.matrixWorld) &&
       projection.equals(camera.projectionMatrix) &&
       document.body.dataset.ready
     )
       return;
+    reflectedDetail = r.detailed;
     reflectedDusk = dusk.value;
     pose.copy(camera.matrixWorld);
     projection.copy(camera.projectionMatrix);

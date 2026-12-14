@@ -208,9 +208,16 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
     );
   const reflect = polish.onBeforeRender,
     pose = new T.Matrix4();
-  let reflectedDusk = -1;
+  let reflectedDusk = -1,
+    reflectedDetail;
   polish.onBeforeRender = function (renderer, scene, camera) {
-    if (pose.equals(camera.matrixWorld) && reflectedDusk === dusk.value) return;
+    if (
+      pose.equals(camera.matrixWorld) &&
+      reflectedDusk === dusk.value &&
+      reflectedDetail === r.detailed
+    )
+      return;
+    reflectedDetail = r.detailed;
     reflectedDusk = dusk.value;
     pose.copy(camera.matrixWorld);
     reflect.call(this, renderer, scene, camera);

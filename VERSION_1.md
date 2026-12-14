@@ -25,6 +25,14 @@ The household wall draws the seasonally adjusted employment-population ratio for
 
 After a release update, check the wall scale, month labels and Reader against the new CSVs. The reliefs assume a single calendar year of payroll changes and a multiyear household series. Review the placement and labels before changing these two slots.
 
+## Delivery and page weight
+
+Run `npm run build` to validate the frozen editions, build the app and run `scripts/prepare_delivery.mjs`. The last step writes distance previews under `dist/nearby/` and strips retired assets from the build only. Vite development mode uses the originals. Use `npx vite preview --port 5182` to exercise the production loading behavior.
+
+The daylight entrance budget is 8,000,000 transferred bytes including the document, galleries visible through the court and all requests before interaction. Run `python3 scripts/page_weight.py http://localhost:5182/` locally or `python3 scripts/page_weight.py` against Pages. Chrome reports transfer sizes including estimated headers. Compare cold loads on the same server because compression varies. Room deep links and dusk request additional assets.
+
+The map, guide, focused exhibits and doorway proximity trigger original textures and prints. Through distant doorways, small previews stand in for the original assets. The CPI packages use simplified box silhouettes at a distance. Procedural wood and cement use the green channel at its original resolution. Reader and download actions always use the published originals. Keep the archived editions pinned until a manual release update.
+
 ## Release checks
 
 Run from a clean checkout with Node, Python 3, Playwright and local Chrome.
@@ -41,6 +49,7 @@ In a second terminal run the following checks individually. Timing includes rout
 ```sh
 python3 scripts/visit_v1.py
 python3 scripts/walkthrough.py
+python3 scripts/passage.py
 python3 scripts/benches.py
 python3 scripts/terrace.py
 python3 scripts/river_walk.py

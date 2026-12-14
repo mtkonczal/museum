@@ -14,10 +14,7 @@ export async function relief(chart, room, renderer, side) {
   const people = chart.chartId === "jobs-prime-age";
   if (!people && chart.chartId !== "jobs-payroll-revisions")
     throw Error("Check entrance relief assignment");
-  const [res, source] = await Promise.all([
-    fetch(chart.csvUrl),
-    new T.ImageLoader().loadAsync(chart.imageUrl),
-  ]);
+  const res = await fetch(chart.csvUrl);
   if (!res.ok) throw Error("Missing relief data " + chart.id);
   const data = series(
     await res.text(),
@@ -339,6 +336,5 @@ export async function relief(chart, room, renderer, side) {
   obj.position.set(side * 7.8, 1.75, 3);
   room.group.add(obj);
   obj.userData.chart = chart;
-  source.alt = chart.title;
-  Object.assign(chart, { obj, source, w, yaw, tilt: 0, room, relief: true });
+  Object.assign(chart, { obj, w, yaw, tilt: 0, room, relief: true });
 }

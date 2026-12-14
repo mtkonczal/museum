@@ -1,3 +1,4 @@
+import { approach } from "./detail";
 import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
 import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
@@ -119,13 +120,29 @@ async function open() {
     edition &&
     installShell(room, index, scene, renderer, edition, layout.court);
   const raise = async (r) => {
-    await build(r, renderer, layout);
+    // Keep the entry and CPI fallback geometry until the replacement
+    // shell loads. Request the legacy lightmap only if installation fails.
+    const fallback = edition && ["entry", "cpi"].includes(r.id);
+    await build(r, renderer, layout, fallback);
     await shell(r, rooms.indexOf(r));
+    if (fallback && !installed.includes(r.id)) {
+      const map = await new T.TextureLoader().loadAsync("./" + r.id + ".jpg");
+      map.flipY = false;
+      map.channel = 1;
+      map.colorSpace = T.SRGBColorSpace;
+      r.group.traverse((o) => {
+        if (!o.userData.shellFinish) return;
+        o.material.lightMap = map;
+        o.material.needsUpdate = true;
+      });
+    }
   };
   await Promise.all([
     raise(initial),
     shell({ id: "court", group: scene }, rooms.length),
   ]);
+  // Direct gallery links open on the finished exhibition.
+  await approach(initial);
   // Three keys shader programs on light counts. Pad to the largest room
   // (the study and terrace lights), even in the courtyard.
   const spare = Array.from(
@@ -200,9 +217,20 @@ async function open() {
     dayFog = scene.fog.color.clone(),
     duskFog = new T.Color(0x5a5b78);
 
+  const nearby = new Set();
   let last = performance.now();
   function draw(now) {
     const r = step(Math.min(0.06, (now - last) / 1000));
+    if (document.body.dataset.ready) {
+      for (const room of rooms) {
+        const [u, v] = room.local(camera.position.x, camera.position.z);
+        const close = room === r || (!r && Math.hypot(u - room.door, v) < 10);
+        if (close && !nearby.has(room)) {
+          nearby.add(room);
+          approach(room);
+        } else if (!close) nearby.delete(room);
+      }
+    }
     const [across, depth] = r
       ? r.local(camera.position.x, camera.position.z)
       : [0, 0];

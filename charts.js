@@ -1,3 +1,4 @@
+import { original, printSource, onApproach } from "./detail";
 import guide from "./curation/guide.json";
 import { dusk } from "./architecture/sky";
 import { setEmployment } from "./architecture/employment-layout";
@@ -149,47 +150,51 @@ export async function exhibit(
   }
   if (chart.kind === "identity") source = identity();
   else if (chart.imageUrl) {
-    source = await new T.ImageLoader().loadAsync(chart.imageUrl);
+    source = await printSource(chart);
     source.alt = chart.title;
   } else throw Error("Unpublished exhibit " + chart.id);
   chart.source = source;
   const hero = tilt === 0 && chart.kind !== "identity" && chart.featured;
-  const scale = chart.imageUrl ? 2 : 1;
-  const c = canvas(1024 * scale, 720 * scale);
-  c.scale(scale, scale);
-  if (hero) {
-    // Wide warm rag-paper archival mat with a subtle inner bevel rule
-    c.fillStyle = "#f4efe3";
-    c.fillRect(0, 0, 1024, 720);
-    const padX = 46,
-      padY = 34;
-    const innerW = 1024 - 2 * padX,
-      innerH = 720 - 2 * padY;
-    c.fillStyle = "#ffffff";
-    c.fillRect(padX, padY, innerW, innerH);
-    const s = Math.min(innerW / source.width, innerH / source.height);
-    c.drawImage(
-      source,
-      padX + (innerW - source.width * s) / 2,
-      padY + (innerH - source.height * s) / 2,
-      source.width * s,
-      source.height * s,
-    );
-    c.strokeStyle = "#cfc5b3";
-    c.lineWidth = 2;
-    c.strokeRect(padX - 1, padY - 1, innerW + 2, innerH + 2);
-  } else {
-    const s = Math.min(1024 / source.width, 720 / source.height);
-    c.fillStyle = "white";
-    c.fillRect(0, 0, 1024, 720);
-    c.drawImage(
-      source,
-      (1024 - source.width * s) / 2,
-      (720 - source.height * s) / 2,
-      source.width * s,
-      source.height * s,
-    );
+  function drawPrint(source, scale) {
+    const c = canvas(1024 * scale, 720 * scale);
+    c.scale(scale, scale);
+    if (hero) {
+      // Wide warm rag-paper archival mat with a subtle inner bevel rule
+      c.fillStyle = "#f4efe3";
+      c.fillRect(0, 0, 1024, 720);
+      const padX = 46,
+        padY = 34;
+      const innerW = 1024 - 2 * padX,
+        innerH = 720 - 2 * padY;
+      c.fillStyle = "#ffffff";
+      c.fillRect(padX, padY, innerW, innerH);
+      const s = Math.min(innerW / source.width, innerH / source.height);
+      c.drawImage(
+        source,
+        padX + (innerW - source.width * s) / 2,
+        padY + (innerH - source.height * s) / 2,
+        source.width * s,
+        source.height * s,
+      );
+      c.strokeStyle = "#cfc5b3";
+      c.lineWidth = 2;
+      c.strokeRect(padX - 1, padY - 1, innerW + 2, innerH + 2);
+    } else {
+      const s = Math.min(1024 / source.width, 720 / source.height);
+      c.fillStyle = "white";
+      c.fillRect(0, 0, 1024, 720);
+      c.drawImage(
+        source,
+        (1024 - source.width * s) / 2,
+        (720 - source.height * s) / 2,
+        source.width * s,
+        source.height * s,
+      );
+    }
+    return c;
   }
+  const preview = chart.imageUrl && !chart.full;
+  const c = drawPrint(source, preview ? 0.25 : chart.imageUrl ? 2 : 1);
   const n = new T.Vector3(0, 0, 1).applyEuler(new T.Euler(tilt, yaw, 0, "YXZ"));
   const rightVec = new T.Vector3(1, 0, 0).applyEuler(
     new T.Euler(tilt, yaw, 0, "YXZ"),
@@ -301,6 +306,13 @@ export async function exhibit(
         "#include <map_fragment>\n diffuseColor.rgb *= mix(vec3(1.),vec3(.73,.67,.60),museumDusk);",
       );
   };
+  if (preview)
+    onApproach(r.id, async () => {
+      const source = await original(chart);
+      const old = obj.material.map;
+      obj.material.map = ink(drawPrint(source, 2), renderer);
+      old.dispose();
+    });
   obj.userData.chart = chart;
   Object.assign(chart, { obj, w, yaw, tilt, room: r });
 }

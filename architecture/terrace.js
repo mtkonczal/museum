@@ -73,7 +73,7 @@ export async function terrace(room, renderer) {
   // South leg: u = 9.8..34.1, v = 22.5..31.0
   box(m.cement, 22, 4.55, 26.75, 24.4, 0.34, 8.55);
   // East leg: u = 26..34.1, v = -18..22.5
-  box(m.cement, 30, 4.55, 2.25, 8.35, 0.34, 40.6);
+  box(m.cement, 30.075, 4.55, 2.25, 8.2, 0.34, 40.6);
 
   // Coffered concrete cross-beams + recessed warm linear light strips (makes Dusk glow!)
   for (let ux = 11.5; ux <= 32.5; ux += 3.5) {
