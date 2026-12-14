@@ -85,7 +85,6 @@ const facade = new T.ShaderMaterial({
  void main(){
    vec3 nn=normalize(n);
    vec3 col=tint;
-   float occupied=0.;
    if(kind<-.5){
      vec2 coord=world.xy+world.z*vec2(.47,-.64);
      float leaves=texture2D(cloudNoise,coord*.075).r;
@@ -110,10 +109,6 @@ const facade = new T.ShaderMaterial({
         col*=.41;
      }
      col=mix(col,pane,mask.x*mask.y);
-     // Group neighboring windows into offices. Fade to a steady average
-     // below pixel resolution so the skyline stays still during camera turns.
-     float lit=step(.81,hash(floor(p*vec2(.33,1.))+floor(roof)*.037));
-     occupied=mask.x*mask.y*mix(lit,.19,smoothstep(.36,1.15,max(fw.x,fw.y)));
    }
    // Sky openness from the packed data at 8%, 45% and 85% of roof height.
    float f=face.y/roof;
@@ -124,7 +119,6 @@ const facade = new T.ShaderMaterial({
    vec3 ambient=mix(vec3(1.),vec3(.34,.41,.64),dusk)*.45*mix(.45,1.,open);
    vec3 direct=mix(vec3(1.),vec3(1.,.5,.26),dusk)*(1.-.6*dusk)*.95*sun;
    col*=ambient+direct;
-   col+=dusk*dusk*occupied*vec3(.53,.31,.125);
    col*=.71+.29*smoothstep(0.,85.,world.y);
    float dist=length(world-cameraPosition);
    float haze=1.-exp(-max(0.,dist-130.)*.00037);
