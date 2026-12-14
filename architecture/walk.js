@@ -2,7 +2,7 @@
 export const walkY = -1.8;
 export const stairs = [
   { x: -5.9, z: 31, side: false },
-  { x: 34, z: -4, side: true },
+  { x: 34, z: -15.5, side: true },
 ];
 export const run = 3.96;
 export const lindens = [
@@ -13,12 +13,13 @@ export const lindens = [
   [35.6, 25],
   [35.6, 17],
   [35.6, 8],
-  [35.6, 2],
+  [35.6, -1],
+  [35.6, -9.5],
 ];
 export function onWalk(x, z) {
   return (
     (z > 31 && z <= 38.35 && x >= -7.5 && x <= 41.35) ||
-    (x > 34 && x <= 41.35 && z >= -6.5 && z <= 31)
+    (x > 34 && x <= 41.35 && z >= -18 && z <= 31)
   );
 }
 export function walkHeight(x, z) {

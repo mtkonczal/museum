@@ -283,7 +283,15 @@ export function floorMirror(k, r, materials, layer = 2) {
       return;
     pose.copy(camera.matrixWorld);
     projection.copy(camera.projectionMatrix);
-    render.call(this, renderer, scene, camera);
+    // The blurred, faint reflection does not need the room's area lights,
+    // which would otherwise be paid for a second time on every pixel.
+    const lit = r.lights.map((light) => light.intensity);
+    for (const light of r.lights) light.intensity = 0;
+    try {
+      render.call(this, renderer, scene, camera);
+    } finally {
+      r.lights.forEach((light, i) => (light.intensity = lit[i]));
+    }
   };
   k.addMesh(mirror);
 }

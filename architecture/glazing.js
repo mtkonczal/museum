@@ -13,6 +13,28 @@ glass.onBeforeCompile = (shader) => {
   );
 };
 
+// Water Court panes catch a faint sheen around the marking rows, so the
+// dots read as printed on a sheet of glass rather than floating.
+const courtGlass = glass.clone();
+courtGlass.onBeforeCompile = (shader) => {
+  glass.onBeforeCompile(shader);
+  shader.vertexShader =
+    "varying vec2 paneUV;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n paneUV = uv;",
+    );
+  shader.fragmentShader =
+    "varying vec2 paneUV;\n" +
+    shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `float band = exp(-pow((paneUV.y - 0.328) / 0.05, 2.0));
+     diffuseColor.a += band * (0.035 + 0.12 * grazing);
+     outgoingLight += band * 0.05;
+     #include <opaque_fragment>`,
+    );
+};
+
 const smoked = glass.clone();
 smoked.onBeforeCompile = glass.onBeforeCompile;
 smoked.color.set(0x745747);
@@ -73,7 +95,17 @@ export function guard(k, a, b, h) {
 
 export function pane(k, x, z, width, height, style = "gallery", yaw = 0) {
   const study = style === "study";
-  k.box(study ? smoked : glass, x, height / 2, z, width, height, 0.043, yaw);
+  const court = style === "court";
+  k.box(
+    study ? smoked : court ? courtGlass : glass,
+    x,
+    height / 2,
+    z,
+    width,
+    height,
+    0.043,
+    yaw,
+  );
   k.box(m.bronze, x, 0.053, z, width, 0.106, 0.082, yaw);
   if (style !== "court") {
     for (const y of [1.22, 1.42])
@@ -99,8 +131,16 @@ export function pane(k, x, z, width, height, style = "gallery", yaw = 0) {
         1.27 + row * 0.083,
         z - u * Math.sin(yaw) + d * Math.cos(yaw),
       ];
-      const t = 0.024;
-      k.rod(row ? porcelain : m.bronze, p(-t), p(t), 0.023);
+      // Same size and spacing as before, now printed on both faces of the
+      // pane instead of a solid stud through it.
+      const t = 0.0222;
+      for (const s of [-1, 1])
+        k.disc(
+          row ? porcelain : m.bronze,
+          ...p(s * t),
+          0.023,
+          yaw + (s < 0 ? Math.PI : 0),
+        );
     }
   }
 }

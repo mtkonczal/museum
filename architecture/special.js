@@ -19,15 +19,24 @@ export function special(r, k, art, plinth, opening) {
   }
   {
     glazing(-W, W, 4.6, m.walnut);
+    // Close the top of the study from outside: a roof slab over the coffers and
+    // a fascia above the glazing and walls, so the court never sees into it.
+    box(m.cement, 0, 5.03, D / 2, 2 * W + 0.3, 0.3, D + 0.3);
+    box(m.cement, 0, 4.82, -0.08, 2 * W + 0.3, 0.44, 0.16);
+    for (const s of [-1, 1])
+      box(m.cement, s * (W + 0.08), 4.82, D / 2, 0.16, 0.44, D + 0.3);
     for (let i = 0; i <= 4; i++) {
-      let x = i * 4 - W;
-      box(m.walnut, x, 4.4, D / 2, 0.33, 0.45, D);
-      box(m.walnut, x, 4.21, D / 2, 0.43, 0.08, D);
+      // Edge beams sit inside the walls instead of straddling them.
+      let x = i * 4 - W,
+        beam = Math.min(W - 0.22, Math.max(-W + 0.22, x));
+      box(m.walnut, beam, 4.4, D / 2, 0.33, 0.45, D - 0.4);
+      box(m.walnut, beam, 4.21, D / 2, 0.43, 0.08, D - 0.4);
       for (let j = 0; j <= 5; j++) {
         let z = (j * D) / 5;
         if (i === 0) {
-          box(m.walnut, 0, 4.4, z, 16, 0.41, 0.32);
-          box(m.walnut, 0, 4.21, z, 16, 0.08, 0.4);
+          const zb = Math.min(D - 0.2, Math.max(0.2, z));
+          box(m.walnut, 0, 4.4, zb, 2 * W - 0.1, 0.41, 0.32);
+          box(m.walnut, 0, 4.21, zb, 2 * W - 0.1, 0.08, 0.4);
         }
         if (i === 4 || j === 5) continue;
         box(m.sky, x + 2, 4.81, z + 1.9, 4, 0.06, 3.8);
@@ -45,10 +54,14 @@ export function special(r, k, art, plinth, opening) {
             z + 1.9,
           );
           add(new T.SphereGeometry(0.17, 16, 10), m.glow, x + 3, 3.41, z + 1.9);
-          light(x + 2, 4.1, z + 1.9, 3, 3, 2, 0xffdeb0);
         }
       }
     }
+    // One area light per row of lamps instead of one per lamp: every lit
+    // area light is shaded on every pixel, including the court seen through
+    // the glass. Intensity is scaled so the total output stays the same.
+    for (const x of [-6, 2])
+      light(x, 4.1, D / 2, 3, 18.2, (2 * 9) / 18.2, 0xffdeb0);
     const books = [
       0x643a29, 0x715641, 0x283335, 0x9c7345, 0x352b21, 0x84604c,
     ].map((c) => standard(c));

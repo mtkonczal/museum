@@ -88,6 +88,25 @@ export async function build(r, renderer, layout) {
     k.finish();
     return;
   }
+  if (r.id === "study" || r.id === "eci" || r.id === "jolts") {
+    const faces = [];
+    const art = (i, ...args) =>
+      faces.push(exhibit((r.mounts ?? r.charts)[i], i, r, k, renderer, ...args));
+    if (r.id === "study") {
+      const { riverGallery } = await import("./river-gallery.js");
+      await riverGallery(k, r, renderer, art, opening);
+      faces.push(terrace(r, renderer));
+    } else if (r.id === "eci") {
+      const { eciLibrary } = await import("./library.js");
+      await eciLibrary(k, r, renderer, art, opening);
+    } else if (r.id === "jolts") {
+      const { joltsGallery } = await import("./beveridge.js");
+      await joltsGallery(k, r, renderer, art, vault, opening);
+    }
+    await Promise.all(faces);
+    k.finish();
+    return;
+  }
   const [model, map, pbr] = await Promise.all([
     new GLTFLoader().loadAsync("./" + r.id + ".glb"),
     loader.loadAsync("./" + r.id + ".jpg"),
@@ -186,7 +205,7 @@ export async function build(r, renderer, layout) {
           );
       }
       plinth(4, r.id === "jolts" ? 3.1 : 3, 10.6, 2.05);
-      for (let i = 5; i < r.charts.length; i++)
+      for (let i = 5; i < (r.mounts ?? r.charts).length; i++)
         art(
           i,
           i <= 7 ? W - 0.14 : -W + 0.14,
@@ -196,7 +215,7 @@ export async function build(r, renderer, layout) {
         );
     } else {
       if (r.id === "eci") eciDoor(k, r);
-      r.charts.forEach((_, i) => {
+      (r.mounts ?? r.charts).forEach((_, i) => {
         let s = i % 2 ? 1 : -1;
         art(i, s * (W - 0.14), 2 + 4 * Math.floor(i / 2), (-s * pi) / 2, 2.58);
       });

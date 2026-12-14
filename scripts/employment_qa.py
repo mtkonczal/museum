@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.on('console',lambda m:error(m.text) if m.type=='error' else None)
     page.on('response',lambda r:error(r.url) if r.status>=400 else None)
     edition=sys.argv[1] if len(sys.argv)>1 else None
-    base='http://localhost:5173/?audit'+('&edition='+edition if edition else '')
+    base='http://localhost:5173/?audit&edition='+(edition or 'plain')
     page.goto(base+'#jobs')
     page.wait_for_selector('[data-ready]',timeout=120000)
     def wait():

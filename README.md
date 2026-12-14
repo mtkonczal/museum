@@ -64,6 +64,17 @@ The first command validates without writing. The second replaces only public/exh
 
 Walking uses a 64° vertical field of view throughout the museum. The sun and shadow projection stay fixed. Interior fill and reflections ease in over four metres, with ten metres for Employment exposure and sky fill. The 20261213-014043 preview softens residual baked shadows below the CPI installation. Fresh bakes exclude the monthly geometry. With Vite on port 5173, run `python3 scripts/walkthrough.py` to check the doors and exhibit views.
 
+## Hang CPI, JOLTS, PCE and ECI
+
+[curation/rooms.json](curation/rooms.json) names the current Working Questions edition and build for each room and assigns chart IDs to the manifest's mount IDs. A mount left out stays an empty frame. Walls take line, column, stacked, grouped, category bar and scatter charts, not tables. Each Reader note is the story paragraph just before the chart.
+
+```sh
+python3 scripts/hang.py            # all four rooms
+python3 scripts/hang.py jolts      # one room
+```
+
+The script reads the sibling checkout without changing it, verifies the published edition and SHA256SUMS, renders with Working Questions' own renderer and writes `public/exhibits/<room>.json` with a content-addressed folder. The museum keeps only the current month, so the room's older folders are deleted. If the renderer pin fails, review the Working Questions styling change, then rerun with `--accept-renderer`. GDP and Employment keep their own importers.
+
 ## Employment hall proof
 
 Visit `#jobs` at the top of the descent. Walk down toward the miniature districts. The left staircase leads to household data and the right to payroll data. Click the model or press T to inspect it. Drag to orbit, scroll toward a district to zoom, press F for the three stocks and six monthly flows, and use Escape to return. Press V at arrival to start with payroll revisions. Four headline exhibits line the entry passage and eight charts hang on each balcony.

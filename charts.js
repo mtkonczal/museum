@@ -21,21 +21,45 @@ export async function manifest() {
   const gdp = layout.rooms.find((r) => r.id === "gdp");
   const response = await fetch("./exhibits/gdp.json", { cache: "no-cache" });
   if (!response.ok) throw Error("GDP catalog unavailable");
-  const { mounts, edition } = await response.json();
-  gdp.mounts = gdp.charts.map(({ id }) => {
+  const catalog = await response.json();
+  hang(gdp, catalog);
+  // Condense PCE exhibits into GDP's right-wall ground-floor gallery bays.
+  const pceRes = await fetch("./exhibits/pce.json", { cache: "no-cache" });
+  if (pceRes.ok && pceRes.headers.get("content-type")?.includes("json")) {
+    const pceCat = await pceRes.json();
+    const pceItems = Object.entries(pceCat.mounts)
+      .filter(([, item]) => item && item.imageUrl)
+      .map(([id, item]) => ({ id, ...item }));
+    gdp.mounts = [...gdp.mounts, ...pceItems];
+    gdp.charts = [...gdp.charts, ...pceItems];
+  }
+  // Rooms hung by scripts/hang.py. Without a catalog they keep placeholders.
+  await Promise.all(
+    ["cpi", "jolts", "eci", "study"].map(async (id) => {
+      const res = await fetch(`./exhibits/${id}.json`, { cache: "no-cache" });
+      if (!res.ok || !res.headers.get("content-type")?.includes("json")) return;
+      const room = layout.rooms.find((r) => r.id === id);
+      hang(room, await res.json());
+    }),
+  );
+  return layout;
+}
+// Map catalog records onto the manifest's physical mounts. Mounts the catalog
+// leaves out or sets to null stay as empty frames, which View skips.
+function hang(room, { mounts, edition }) {
+  room.vintage = edition.reference_month;
+  room.mounts = (room.mounts ?? room.charts).map(({ id }) => {
     const item = mounts[id];
     if (item?.kind === "identity") return { id, ...item };
-    if (item === null) return { id, vacant: true };
-    if (!item?.imageUrl || !item.csvUrl)
-      throw Error("Incomplete GDP mount " + id);
+    if (item == null) return { id, vacant: true };
+    if (!item.imageUrl || !item.csvUrl)
+      throw Error("Incomplete mount " + id);
     return { id, ...item };
   });
-  const byId = new Map(gdp.mounts.map((a) => [a.id, a]));
-  gdp.charts = Object.keys(mounts)
+  const byId = new Map(room.mounts.map((a) => [a.id, a]));
+  room.charts = Object.keys(mounts)
     .map((id) => byId.get(id))
-    .filter((a) => !a.vacant);
-  gdp.vintage = edition.reference_month;
-  return layout;
+    .filter((a) => a && !a.vacant);
 }
 function identity() {
   const g = canvas(3072, 2160);
@@ -148,7 +172,7 @@ export async function exhibit(
   y = 1.75,
   tilt = 0,
 ) {
-  const dark = r.id === "study",
+  const dark = false,
     h = (w * 720) / 1024;
   let source;
   if (chart.vacant) {
@@ -172,31 +196,120 @@ export async function exhibit(
     source.alt = chart.title;
   } else source = placeholder(chart, i, dark);
   chart.source = source;
+  const hero =
+    tilt === 0 &&
+    chart.kind !== "identity" &&
+    (i === 0 || (r.id === "jobs" && i === 1));
   const scale = chart.imageUrl ? 2 : 1;
-  const c = canvas(1024 * scale, 720 * scale),
-    s = Math.min(1024 / source.width, 720 / source.height);
+  const c = canvas(1024 * scale, 720 * scale);
   c.scale(scale, scale);
-  c.fillStyle = dark ? "#202e3a" : "white";
-  c.fillRect(0, 0, 1024, 720);
-  c.drawImage(
-    source,
-    (1024 - source.width * s) / 2,
-    (720 - source.height * s) / 2,
-    source.width * s,
-    source.height * s,
-  );
+  if (hero) {
+    // Wide warm rag-paper archival mat with a subtle inner bevel rule
+    c.fillStyle = "#f4efe3";
+    c.fillRect(0, 0, 1024, 720);
+    const padX = 74,
+      padY = 56;
+    const innerW = 1024 - 2 * padX,
+      innerH = 720 - 2 * padY;
+    c.fillStyle = "#ffffff";
+    c.fillRect(padX, padY, innerW, innerH);
+    const s = Math.min(innerW / source.width, innerH / source.height);
+    c.drawImage(
+      source,
+      padX + (innerW - source.width * s) / 2,
+      padY + (innerH - source.height * s) / 2,
+      source.width * s,
+      source.height * s,
+    );
+    c.strokeStyle = "#cfc5b3";
+    c.lineWidth = 2;
+    c.strokeRect(padX - 1, padY - 1, innerW + 2, innerH + 2);
+  } else {
+    const s = Math.min(1024 / source.width, 720 / source.height);
+    c.fillStyle = dark ? "#202e3a" : "white";
+    c.fillRect(0, 0, 1024, 720);
+    c.drawImage(
+      source,
+      (1024 - source.width * s) / 2,
+      (720 - source.height * s) / 2,
+      source.width * s,
+      source.height * s,
+    );
+  }
   const n = new T.Vector3(0, 0, 1).applyEuler(new T.Euler(tilt, yaw, 0, "YXZ"));
+  const rightVec = new T.Vector3(1, 0, 0).applyEuler(new T.Euler(tilt, yaw, 0, "YXZ"));
   const pos = new T.Vector3(x, y, z);
   function frame(mat, depth, pad, thick) {
     const p = pos.clone().addScaledVector(n, depth);
     k.box(mat, p.x, p.y, p.z, w + pad, h + pad, thick, yaw, tilt);
   }
-  frame(dark ? m.walnut : m.bronze, 0, 0.145, 0.09);
-  frame(dark ? m.brass : m.oak, 0.05, 0.085, 0.025);
-  const face = pos.clone().addScaledVector(n, 0.069);
+  if (hero) {
+    // Deep patinated-bronze shadow-box frame + warm brass inner fillet
+    frame(m.bronze, 0.01, 0.22, 0.125);
+    frame(m.brass, 0.068, 0.06, 0.02);
+    // Slender overhead brushed-bronze museum picture lamp
+    const lampW = Math.min(w * 0.54, 1.85);
+    const topY = y + h / 2 + 0.18;
+    for (const side of [-1, 1]) {
+      const armPos = pos
+        .clone()
+        .addScaledVector(rightVec, side * lampW * 0.34)
+        .addScaledVector(n, 0.14);
+      k.box(m.bronze, armPos.x, topY, armPos.z, 0.028, 0.028, 0.24, yaw, 0);
+    }
+    const barPos = pos.clone().addScaledVector(n, 0.25);
+    k.box(m.brass, barPos.x, topY, barPos.z, lampW, 0.048, 0.065, yaw, 0);
+    k.box(m.glow, barPos.x, topY - 0.026, barPos.z, lampW - 0.08, 0.014, 0.036, yaw, 0);
+    // Crisp museum wall label plaque mounted to the lower-right of the frame
+    const pCtx = canvas(512, 280);
+    pCtx.fillStyle = "#f7f3e8";
+    pCtx.fillRect(0, 0, 512, 280);
+    pCtx.strokeStyle = "#cfc5b2";
+    pCtx.lineWidth = 4;
+    pCtx.strokeRect(2, 2, 508, 276);
+    pCtx.fillStyle = "#26211c";
+    pCtx.font = '600 28px Georgia, "Times New Roman", serif';
+    const titleWords = (chart.title || "").split(" ");
+    let line1 = "",
+      line2 = "";
+    for (const wd of titleWords) {
+      if ((line1 + " " + wd).trim().length <= 28) line1 = (line1 + " " + wd).trim();
+      else line2 = (line2 + " " + wd).trim();
+    }
+    pCtx.fillText(line1, 28, 66);
+    if (line2) pCtx.fillText(line2.slice(0, 32), 28, 102);
+    pCtx.fillStyle = "#6b5d4e";
+    pCtx.font = '400 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    if (chart.unit) pCtx.fillText(chart.unit.slice(0, 38), 28, 154);
+    pCtx.fillStyle = "#8a7a68";
+    pCtx.font = '500 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pCtx.fillText(
+      (r.title || "") + (r.vintage ? "  ·  " + r.vintage : ""),
+      28,
+      236,
+    );
+    const plaquePos = pos
+      .clone()
+      .addScaledVector(rightVec, w / 2 + 0.38)
+      .addScaledVector(n, 0.022);
+    k.plane(
+      basic(0xffffff, { map: ink(pCtx, renderer), toneMapped: false }),
+      plaquePos.x,
+      y - h / 2 + 0.24,
+      plaquePos.z,
+      0.42,
+      0.23,
+      yaw,
+      0,
+    );
+  } else {
+    frame(dark ? m.walnut : m.bronze, 0, 0.145, 0.09);
+    frame(dark ? m.brass : m.oak, 0.05, 0.085, 0.025);
+  }
+  const face = pos.clone().addScaledVector(n, hero ? 0.082 : 0.069);
   const obj = k.plane(
     basic(0xffffff, {
-      map: ink(chart.imageUrl ? c : source.getContext("2d"), renderer),
+      map: ink(hero || chart.imageUrl ? c : source.getContext("2d"), renderer),
       toneMapped: false,
       color: dark ? 0xffffff : 0xfaf7ef,
     }),

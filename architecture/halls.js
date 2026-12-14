@@ -192,8 +192,10 @@ export function modernHall(r, k, art, plinth, opening) {
     label(
       "G R O S S   D O M E S T I C   P R O D U C T",
       -4.4,
-      3.37,
-      14.9,
+      // Clear of the frames and their stone hoods when seen from below,
+      // centred over the three bays.
+      3.62,
+      13.55,
       10,
       0.51,
       pi / 2,
@@ -208,6 +210,22 @@ export function modernHall(r, k, art, plinth, opening) {
     }
     plinth(3, 0.15, 15, 2.24, pi);
     shadow(-4.9, 14, 0.18, 17);
+    // Hang the 6 condensed PCE charts along GDP's right wall (+X),
+    // including the quiet bays beneath/beside the main staircase and rear-right wall.
+    const pceSlots = [3.2, 6.8, 10.4, 15.6, 19.0, 22.4];
+    for (let j = 0; j < pceSlots.length; j++) {
+      if ((r.mounts ?? r.charts)[12 + j])
+        art(12 + j, W - 0.16, pceSlots[j], -pi / 2, j < 3 ? 2.65 : 2.75);
+    }
+    label(
+      "PERSONAL INCOME & OUTLAYS (PCE)",
+      W - 0.14,
+      3.52,
+      19.0,
+      7.4,
+      0.34,
+      -pi / 2,
+    );
   } else {
     const door = r.door;
     for (const [l, L] of [
@@ -235,7 +253,8 @@ export function modernHall(r, k, art, plinth, opening) {
         box(m.glow, 0.5 + s * 6.3, 8.93, z, 0.075, 0.06, 0.46);
     }
     light(0.5, 8.85, 11, 9, 10, 3.3, 0xfffafa);
-    label("Consumer Price Index", -W + 0.12, 3.49, 13, 6.9, 0.66, pi / 2);
+    // Above the lead frame (top at 3.28 m), below the overlook.
+    label("Consumer Price Index", -W + 0.12, 3.64, 13, 6.4, 0.56, pi / 2);
     art(0, -W + 0.16, 13, pi / 2, 4.15);
     art(1, -W + 0.16, 7.85, pi / 2, 3.4);
     for (let j = 0; j < 2; j++) art(2 + j, 2.87 + j * 4.12, 0.16, 0, 3.36);

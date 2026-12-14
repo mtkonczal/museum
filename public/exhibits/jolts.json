@@ -1,0 +1,116 @@
+{
+  "edition": {
+    "page": "jolts",
+    "collection": "jolts",
+    "state": "published",
+    "reference_month": "2026-10",
+    "first_published_at": "2026-12-01T15:21:43Z",
+    "published_at": "2026-12-01T15:21:43Z",
+    "run_id": "run-20261201T152033Z-8a59",
+    "build_id": "build-20261201T152058Z-8311",
+    "edition_id": null,
+    "story_revision": "59a9c4b0905242e0",
+    "assets": "5dd60513e9",
+    "content_hash": "b03670eb0ddf05d47aa23cda2a981c712c71d2c4591ec746a3ef5e2828eb2797",
+    "built_at": "2026-12-01T15:20:59Z",
+    "retrieved_at": "2026-12-01T15:20:33Z"
+  },
+  "renderer": {
+    "theme.css": "aaca6720994c64b64e6f3fd3f49ff99a2d9233a20c9d5284ec7b5e03f48f6277",
+    "style.css": "4f99cef1952d100d30595e1c98f7b68ff22e712436e066eabc3237bcb7d584e3",
+    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
+    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
+    "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
+    "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
+    "fonts/bodoni-moda-700.ttf": "b8d14dc4cf4c0d27a502f531403f5a5638bd5ee349ec11de4bf38a25435ecfc6",
+    "fonts/jost-400.ttf": "c3143e923ed1ca7bdf27f96c351fbafaebcbd3cf3f4c2d30d03e6c7f98e73d7a",
+    "fonts/jost-500.ttf": "d6ff7726ec21576cf2fdac55080b2d43832780fa981f03f0b66d2723a7c1ea09",
+    "fonts/jost-600.ttf": "a63c8d75600a2d42e0e152e4c4810474a90a0b93206f47530a741dbb78a9e571",
+    "fonts/libre-caslon-text-400.ttf": "689d2a36e4ad834c0638f9eb659bfd29456deb94ca23b58795d4ec83ceb7ae5c",
+    "fonts/libre-caslon-text-700.ttf": "de0c5f2a990a292e576eeb50bb770723ad884846db53843008496caf62f6f90e",
+    "fonts/newsreader.ttf": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+  },
+  "checksums": {
+    "jolts-beveridge-curve.csv": "47b3a88e666edbb9306d14e151398ebe0cfe69b2028e29b76daf01be8f0e1106",
+    "jolts-beveridge-curve.png": "7d5898298a1ea2f6ccbd208fa45bae3204ee1e8ea3c91c515440498a4601f5dd",
+    "jolts-hires-beveridge.csv": "1e275f8e9228076e857a59ad8e77f9393ec15b24eb54921046ab32ed45a803b5",
+    "jolts-hires-beveridge.png": "a9e69569e6825522da7c4ef2b2745a422d9b24877d36a9305c100dd26ea3160a",
+    "jolts-hires-by-industry.csv": "d7a5acabd81fe23994529d274e598f23dea9bcccc02eebf38345d36e73fb8b37",
+    "jolts-hires-by-industry.png": "f86434e85d305b6885319548924d0b86f7fa41e3b13c742b24b865127fcaa8ac",
+    "jolts-openings-by-industry.csv": "f86f6fe7f5ee61d77423fb7563ce65ee4f368a03d5aee8ccc8d78a78c0c0ae46",
+    "jolts-openings-by-industry.png": "bd8b4aa971f87cccef95f457c5987acd0d3ac939fe12372b7e9beae4baf989bd",
+    "jolts-openings-vs-unemployed.csv": "44d7ce008411e55b59e2da7a8f8160802999bcbf90bb32b777393792e05b2cb4",
+    "jolts-openings-vs-unemployed.png": "dd200406d6ac6228c35a692bc412bacb179eca1c93272a26bdce0db1ebd87827",
+    "jolts-three-measures-2017-18.csv": "a2ba687f5e63f51de1abf9233e97346cea3257c21d42ca0080d5e736ad42e6e7",
+    "jolts-three-measures-2017-18.png": "3ed7000888ee9b43c53e81b16652b0c7d2b27c369ae48eadbd439f4cb05cc7dc"
+  },
+  "mounts": {
+    "jolts-1": {
+      "chartId": "jolts-three-measures-2017-18",
+      "title": "Hires and quits below their 2017-2018 rates",
+      "unit": "percent",
+      "window": "max",
+      "sourceNote": "BLS, JOLTS, seasonally adjusted. Unemployment averaged 4.1% over the baseline. Latest month preliminary. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "The JOLTS survey gives us our best view into how frozen the labor market is these days. Here's the hire, quits, and job opening rates compared to the 2017-2018 average, when the unemployment rate was about the same as it is right now (4.1%).",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-three-measures-2017-18.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-three-measures-2017-18.csv"
+    },
+    "jolts-2": {
+      "chartId": "jolts-openings-vs-unemployed",
+      "title": "Job openings versus unemployed workers",
+      "unit": "millions",
+      "window": "max",
+      "sourceNote": "BLS, JOLTS and CPS, seasonally adjusted. Openings through October 2026 (preliminary); unemployed through October 2026. No October 2025 household survey. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "There are arguments that openings and unemployment in the same range of each other, v/u ratio of 1, is healthy (Michaillat and Saez, 2022). Currently it's about that range, with the levels of openings and the unemployed moving around each other.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-openings-vs-unemployed.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-openings-vs-unemployed.csv"
+    },
+    "jolts-3": {
+      "chartId": "jolts-beveridge-curve",
+      "title": "The Beveridge curve: job openings rate against the unemployment rate",
+      "unit": "percent",
+      "window": null,
+      "sourceNote": "BLS, JOLTS and CPS, seasonally adjusted. No October 2025 unemployment rate. Latest month preliminary. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "After a significant amount of concern during the reopening, the relationship between vacancies and unemployment, the so-called Beveridge Curve, has stabilized.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-beveridge-curve.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-beveridge-curve.csv"
+    },
+    "jolts-4": {
+      "chartId": "jolts-openings-by-industry",
+      "title": "Job openings rate by industry against its 2019 average",
+      "unit": "percent",
+      "window": "max",
+      "sourceNote": "BLS, JOLTS, seasonally adjusted. Latest month preliminary. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-openings-by-industry.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-openings-by-industry.csv"
+    },
+    "jolts-5": {
+      "chartId": "jolts-hires-beveridge",
+      "title": "Hires rate against the unemployment rate",
+      "unit": "percent",
+      "window": null,
+      "sourceNote": "BLS, JOLTS and CPS, seasonally adjusted. No October 2025 unemployment rate. Latest month preliminary. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "The hires rate, by contrast, is much lower than what we'd expect given the unemployment rate.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-hires-beveridge.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-hires-beveridge.csv"
+    },
+    "jolts-6": {
+      "chartId": "jolts-hires-by-industry",
+      "title": "Hires rate by industry against its 2019 average",
+      "unit": "percent",
+      "window": "max",
+      "sourceNote": "BLS, JOLTS, seasonally adjusted. Latest month preliminary. Mike Konczal. Retrieved 2026-12-01.",
+      "commentary": "",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/jolts/2026-10/",
+      "imageUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-hires-by-industry.png",
+      "csvUrl": "./exhibits/jolts-2026-10-a55e8d26f96fc1e4/jolts-hires-by-industry.csv"
+    }
+  }
+}

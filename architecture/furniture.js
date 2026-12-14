@@ -75,14 +75,23 @@ export function seating(k, r) {
         true,
         r.hall.floor,
       );
-  if (r.partition)
+  if (r.partition && r.id !== "jolts")
     bench(k, 0, r.partition[1] + r.partition[3] / 2 + 1.05, 2, m.oak);
-  if (r.id === "eci") bench(k, 0, r.d - 2.1, 2, m.oak, Math.PI);
   if (r.id === "gdp") bench(k, 2.15, 16.8, 2, hide);
 }
 
 // The relief is oriented like the visitor's view, with the court ahead.
 export function welcome(k, layout) {
+  // Close the 0.5 m slots between the lobby (outer walls at x = ±3.5) and the
+  // study and JOLTS (walls at ±4). A recessed concrete reveal, set 0.3 m back
+  // from the court frontage and up to the study roof, hides the void behind.
+  for (const s of [-1, 1])
+    k.box(m.cement, s * 3.75, 2.6, 3.83, 0.52, 5.2, 7.06);
+  // The open space behind the lobby, between JOLTS and the study, keeps its
+  // sight line from the north. Give it a floor, and face the study's west
+  // side, which has no outer skin and showed the reading room through it.
+  k.box(m.stone, 0, -0.05, 13.03, 7.96, 0.1, 11.94);
+  k.box(m.stone, 3.96, 2.6, 13.03, 0.08, 5.2, 11.94);
   // Line the short lobby independently of the old demo chart shadows.
   for (const s of [-1, 1]) {
     k.box(m.oak, s * 3.455, 2.12, 3.5, 0.08, 4.24, 7);

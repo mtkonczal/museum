@@ -1,7 +1,7 @@
 import { lindens, walkY } from "./walk";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { cloudNoise } from "./sky";
+import { cloudNoise, dusk, duskSun } from "./sky";
 
 // The reflection camera sees only the exterior and sky. Keep both off the
 // indoor cameras, including the gallery mirrors and the Water Court pool.
@@ -13,34 +13,78 @@ const palette = [
   0x628399, 0x628090, 0x83a4b7,
 ];
 
+const sunDay = new T.Vector3(0.68, 0.75, -0.42).normalize();
+// Filled once by bakeShadows: a depth map of the city seen from the day sun.
+const shadow = {
+  shadowMap: { value: null },
+  shadowMatrix: { value: new T.Matrix4() },
+  shadowBias: { value: 0 },
+};
+
 // One shader for all city blocks. Windows are measured in metres and fade
-// to a facade average when their spacing drops below a screen pixel.
+// to a facade average when their spacing drops below a screen pixel. The
+// extruded outlines carry per-wall sky openness; instanced pieces count as
+// fully open.
 const facade = new T.ShaderMaterial({
-  uniforms: { cloudNoise },
+  uniforms: {
+    cloudNoise,
+    dusk,
+    sunDay: { value: sunDay },
+    sunDusk: { value: duskSun },
+    ...shadow,
+  },
   vertexShader: `
  attribute float style;
- varying vec3 tint, n, world;
+ #ifndef USE_INSTANCING
+ attribute vec3 paint, open, info;
+ attribute vec2 wall;
+ #endif
+ varying vec3 tint, n, world, openness;
  varying vec2 face;
- varying float kind;
+ varying float kind, roof;
  void main(){
+ #ifdef USE_INSTANCING
    mat4 m=modelMatrix*instanceMatrix;
+   tint=instanceColor;
+   face=uv*vec2(abs(normal.x)>.5?length(m[2].xyz):length(m[0].xyz),length(m[1].xyz));
+   openness=vec3(1.);
+   roof=1e5;
+   kind=style;
+ #else
+   mat4 m=modelMatrix;
+   tint=paint;
+   face=wall;
+   openness=open;
+   kind=info.x;
+   roof=info.z;
+ #endif
    vec4 p=m*vec4(position,1.);
    world=p.xyz;
    n=normalize(mat3(m)*normal);
-   tint=instanceColor;
-   kind=style;
-   face=uv*vec2(abs(normal.x)>.5?length(m[2].xyz):length(m[0].xyz),length(m[1].xyz));
    gl_Position=projectionMatrix*viewMatrix*p;
  }`,
   fragmentShader: `
- uniform sampler2D cloudNoise;
- varying vec3 tint, n, world;
+ uniform sampler2D cloudNoise, shadowMap;
+ uniform mat4 shadowMatrix;
+ uniform float shadowBias, dusk;
+ uniform vec3 sunDay, sunDusk;
+ varying vec3 tint, n, world, openness;
  varying vec2 face;
- varying float kind;
+ varying float kind, roof;
  float hash(vec2 a){return fract(52.982*fract(dot(a,vec2(.06711,.005837))));}
+ float sunlit(vec3 nn){
+   if(shadowBias<=0.)return 1.;
+   vec4 s=shadowMatrix*vec4(world+nn*1.6,1.);
+   if(any(lessThan(s.xyz,vec3(0.)))||any(greaterThan(s.xyz,vec3(1.))))return 1.;
+   vec2 texel=1./vec2(textureSize(shadowMap,0));
+   float sum=0.;
+   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+     sum+=step(s.z-shadowBias,texture2D(shadowMap,s.xy+vec2(i,j)*texel).r);
+   return sum/9.;
+ }
  void main(){
+   vec3 nn=normalize(n);
    vec3 col=tint;
-   float sun=max(0.,dot(normalize(n),normalize(vec3(.68,.75,-.42))));
    if(kind<-.5){
      vec2 coord=world.xz+world.y*vec2(.77,-.96);
      float leaves=texture2D(cloudNoise,coord*.075).r;
@@ -48,7 +92,7 @@ const facade = new T.ShaderMaterial({
      if(leaves+.65*clump<.78)discard;
      col*=.28+1.45*leaves*clump;
    }
-   if(kind>.5 && abs(n.y)<.1){
+   if(kind>.5 && abs(nn.y)<.1){
      bool glass=kind>1.5;
      vec2 pitch=vec2(glass?1.55:2.75,kind>2.5?3.9:3.5);
      vec2 p=face/pitch;
@@ -66,14 +110,201 @@ const facade = new T.ShaderMaterial({
      }
      col=mix(col,pane,mask.x*mask.y);
    }
-   col*=.45+.95*sun;
+   // Sky openness from the packed data at 8%, 45% and 85% of roof height.
+   float f=face.y/roof;
+   float open=f<.45?mix(openness.x,openness.y,clamp((f-.08)/.37,0.,1.))
+                   :mix(openness.y,openness.z,clamp((f-.45)/.4,0.,1.));
+   vec3 L=normalize(mix(sunDay,sunDusk,dusk));
+   float sun=max(0.,dot(nn,L))*mix(sunlit(nn),1.,dusk);
+   vec3 ambient=mix(vec3(1.),vec3(.34,.41,.64),dusk)*.45*mix(.45,1.,open);
+   vec3 direct=mix(vec3(1.),vec3(1.,.5,.26),dusk)*(1.-.6*dusk)*.95*sun;
+   col*=ambient+direct;
    col*=.71+.29*smoothstep(0.,85.,world.y);
    float dist=length(world-cameraPosition);
    float haze=1.-exp(-max(0.,dist-130.)*.00037);
-   gl_FragColor=vec4(mix(col,vec3(.585,.727,.839),haze),1.);
+   vec2 view=normalize(world.xz-cameraPosition.xz);
+   float toward=pow(max(0.,dot(view,normalize(sunDusk.xz))),3.);
+   vec3 mist=mix(vec3(.585,.727,.839),mix(vec3(.28,.29,.42),vec3(.62,.44,.40),toward),dusk);
+   gl_FragColor=vec4(mix(col,mist,haze*(1.-.3*dusk)),1.);
    #include <colorspace_fragment>
  }`,
 });
+
+// Outline in metres, shrunk toward its area centroid for a setback tower.
+function setback(ring, scale) {
+  const pts = [];
+  for (let i = 0; i < ring.length; i += 2)
+    pts.push([ring[i] * 0.1, ring[i + 1] * 0.1]);
+  if (scale === 1) return pts;
+  let area = 0,
+    gx = 0,
+    gz = 0;
+  pts.forEach(([x0, z0], i) => {
+    const [x1, z1] = pts[(i + 1) % pts.length],
+      c = x0 * z1 - x1 * z0;
+    area += c;
+    gx += (x0 + x1) * c;
+    gz += (z0 + z1) * c;
+  });
+  gx /= 3 * area;
+  gz /= 3 * area;
+  return pts.map(([x, z]) => [gx + (x - gx) * scale, gz + (z - gz) * scale]);
+}
+
+// True when every point of the shrunk outline sits on the full one.
+function seated(ring, scale) {
+  const full = setback(ring, 1);
+  return setback(ring, scale).every(([x, z]) => {
+    let inside = false;
+    full.forEach(([x0, z0], i) => {
+      const [x1, z1] = full[(i + 1) % full.length];
+      if (z0 > z !== z1 > z && x < x0 + ((z - z0) * (x1 - x0)) / (z1 - z0))
+        inside = !inside;
+    });
+    return inside;
+  });
+}
+
+// Real NYC outlines, extruded once into a single mesh.
+function outlines(parent) {
+  const position = [],
+    normal = [],
+    paint = [],
+    wall = [],
+    open = [],
+    info = [],
+    index = [];
+  const color = new T.Color();
+  function vertex(x, y, z, nx, ny, nz, u, base, sky, extra) {
+    position.push(x, y, z);
+    normal.push(nx, ny, nz);
+    paint.push(color.r, color.g, color.b);
+    wall.push(u, y - base);
+    open.push(...sky);
+    info.push(...extra);
+  }
+  // ring: decimetre offsets from (cx, cz), counter-clockwise; sky: openness
+  // per wall in hundredths at three heights.
+  function extrude(ring, sky, cx, cz, base, bottom, top, scale, hex, extra) {
+    color.set(hex);
+    const pts = setback(ring, scale).map(([x, z]) => [cx + x, cz + z]);
+    let u = 0;
+    pts.forEach(([x0, z0], i) => {
+      const [x1, z1] = pts[(i + 1) % pts.length],
+        len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < 0.05) return;
+      const nx = (z1 - z0) / len,
+        nz = -(x1 - x0) / len,
+        o = sky.slice(3 * i, 3 * i + 3).map((v) => v / 100),
+        k = position.length / 3;
+      vertex(x0, bottom, z0, nx, 0, nz, u, base, o, extra);
+      vertex(x1, bottom, z1, nx, 0, nz, u + len, base, o, extra);
+      vertex(x1, top, z1, nx, 0, nz, u + len, base, o, extra);
+      vertex(x0, top, z0, nx, 0, nz, u, base, o, extra);
+      index.push(k, k + 3, k + 2, k, k + 2, k + 1);
+      u += len;
+    });
+    const k = position.length / 3;
+    for (const [x, z] of pts)
+      vertex(x, top, z, 0, 1, 0, 0, base, [1, 1, 1], [0, extra[1], extra[2]]);
+    const roof = T.ShapeUtils.triangulateShape(
+      pts.map(([x, z]) => new T.Vector2(x, z)),
+      [],
+    );
+    for (const [a, b, c] of roof) {
+      const [ax, az] = pts[a],
+        [bx, bz] = pts[b],
+        [cx2, cz2] = pts[c];
+      const up = (bz - az) * (cx2 - ax) - (bx - ax) * (cz2 - az) > 0;
+      index.push(k + a, up ? k + b : k + c, up ? k + c : k + b);
+    }
+  }
+  function finish() {
+    const geo = new T.BufferGeometry();
+    const f = (a, n) => new T.Float32BufferAttribute(a, n);
+    geo.setAttribute("position", f(position, 3));
+    geo.setAttribute("normal", f(normal, 3));
+    geo.setAttribute("paint", f(paint, 3));
+    geo.setAttribute("wall", f(wall, 2));
+    geo.setAttribute("open", f(open, 3));
+    geo.setAttribute("info", f(info, 3));
+    geo.setIndex(index);
+    geo.computeBoundingSphere();
+    parent.add(new T.Mesh(geo, facade));
+  }
+  return { extrude, finish };
+}
+
+// Shade the city once from the day sun: render its depth from the sun into
+// a 2048 map that the facade shader samples. Nothing in the skyline moves
+// except the ferry, which is left out.
+function bakeShadows(renderer, city, skip) {
+  const size = 2048;
+  const target = new T.WebGLRenderTarget(size, size, {
+    format: T.RedFormat,
+    depthTexture: new T.DepthTexture(size, size, T.UnsignedIntType),
+  });
+  const parent = city.parent;
+  parent.updateMatrixWorld(true);
+  const box = new T.Box3();
+  city.traverse((o) => {
+    if (o.isMesh && !skip.includes(o)) box.expandByObject(o);
+  });
+  const centre = box.getCenter(new T.Vector3()),
+    reach = box.getSize(new T.Vector3()).length() / 2;
+  const camera = new T.OrthographicCamera();
+  camera.position.copy(centre).addScaledVector(sunDay, reach * 2);
+  camera.lookAt(centre);
+  camera.updateMatrixWorld();
+  const corners = [];
+  for (let i = 0; i < 8; i++)
+    corners.push(
+      new T.Vector3(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z,
+      ).applyMatrix4(camera.matrixWorldInverse),
+    );
+  const lo = new T.Vector3(Infinity, Infinity, Infinity),
+    hi = lo.clone().negate();
+  for (const c of corners) (lo.min(c), hi.max(c));
+  Object.assign(camera, {
+    left: lo.x,
+    right: hi.x,
+    bottom: lo.y,
+    top: hi.y,
+    near: -hi.z - 10,
+    far: -lo.z + 10,
+  });
+  camera.updateProjectionMatrix();
+  camera.layers.set(exteriorLayer);
+  const stage = new T.Scene();
+  stage.matrixAutoUpdate = false;
+  stage.matrix.copy(parent.matrixWorld);
+  // With matrixAutoUpdate off, matrixWorld only follows matrix on request.
+  stage.matrixWorldNeedsUpdate = true;
+  stage.overrideMaterial = new T.MeshDepthMaterial({ side: T.BackSide });
+  const hidden = skip.filter((o) => o.visible);
+  const before = renderer.getRenderTarget();
+  try {
+    stage.add(city);
+    for (const o of hidden) o.visible = false;
+    renderer.setRenderTarget(target);
+    renderer.clear();
+    renderer.render(stage, camera);
+  } finally {
+    renderer.setRenderTarget(before);
+    for (const o of hidden) o.visible = true;
+    parent.add(city);
+    stage.overrideMaterial.dispose();
+  }
+  shadow.shadowMap.value = target.depthTexture;
+  shadow.shadowMatrix.value
+    .set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+    .multiply(camera.projectionMatrix)
+    .multiply(camera.matrixWorldInverse);
+  shadow.shadowBias.value = 2 / (camera.far - camera.near);
+}
 
 function batch(parent, geo = new T.BoxGeometry()) {
   const transforms = [],
@@ -108,9 +339,10 @@ function city(parent, buildings, rand) {
   const blocks = batch(parent),
     box = blocks.add;
   const round = batch(parent, new T.CylinderGeometry(1, 1, 1, 24));
+  const shell = outlines(parent);
   const silver = 0xdbe1dc,
     limestone = 0xe7dac2;
-  for (const [bin, x, z, w, d, h, elev] of buildings) {
+  for (const [bin, x, z, w, d, h, elev, ring, sky] of buildings) {
     const base = waterY + elev;
     const material = Math.floor(rand() * palette.length);
     function tier(
@@ -170,13 +402,42 @@ function city(parent, buildings, rand) {
         );
       if (esb) tier(h, h + 65, 3, 3, silver, 0);
     } else {
+      // The real outline, with the same podium and setback rule as before.
       const top = h > 75 && w > 20 && d > 20;
       const podium = top ? Math.min(48, h * 0.32) : h;
-      tier(-elev, podium, w, d);
+      const extra = [material < 6 ? 1 : 2, 0, h],
+        color = palette[material];
+      shell.extrude(
+        ring,
+        sky,
+        x,
+        z,
+        base,
+        waterY,
+        base + podium,
+        1,
+        color,
+        extra,
+      );
       if (top) {
-        const s = 0.66 + rand() * 0.27;
-        tier(podium, h, w * s, d * s);
-        tier(h, h + 3 + rand() * 5, w * 0.39, d * 0.38, 0x757b79, 0);
+        // Concave outlines (L, U, notched lots) keep a sheer tower: a shrunk
+        // copy would hang off the podium. rand() runs either way.
+        const s = 0.66 + rand() * 0.27,
+          lift = 3 + rand() * 5,
+          fits = seated(ring, s);
+        shell.extrude(
+          ring,
+          sky,
+          x,
+          z,
+          base,
+          base + podium,
+          base + h,
+          fits ? s : 1,
+          color,
+          extra,
+        );
+        if (fits) tier(h, h + lift, w * 0.39, d * 0.38, 0x757b79, 0);
       }
     }
   }
@@ -295,6 +556,7 @@ function city(parent, buildings, rand) {
   trees.finish();
   blocks.finish();
   round.finish();
+  shell.finish();
 }
 
 function ferry(parent) {
@@ -315,11 +577,13 @@ function ferry(parent) {
     box(0, y, 0, w, h, d, c);
   for (let i = -9; i <= 9; i += 1.5) box(i, 2.55, 0, 0.11, 1.2, 7.15, 0xffffff);
   parts.finish();
-  return (t) => {
+  const move = (t) => {
     const a = t * 0.018;
     boat.position.set(335 * Math.sin(a), waterY, 184 + 47 * Math.cos(a));
     boat.rotation.y = Math.atan2(47 * Math.sin(a), 335 * Math.cos(a));
   };
+  move.boat = boat;
+  return move;
 }
 
 function river(parent) {
@@ -335,6 +599,7 @@ function river(parent) {
   const mat = water.material;
   mat.uniforms.time = { value: 0 };
   mat.uniforms.cloudNoise = cloudNoise;
+  mat.uniforms.dusk = dusk;
   mat.vertexShader = `
    uniform mat4 textureMatrix;
    varying vec4 uvMirror;
@@ -346,7 +611,7 @@ function river(parent) {
    }`;
   mat.fragmentShader = `
    uniform sampler2D tDiffuse,cloudNoise;
-   uniform float time;
+   uniform float time, dusk;
    varying vec4 uvMirror;
    varying vec3 surface;
    void main(){
@@ -359,9 +624,9 @@ function river(parent) {
      vec2 uv=uvMirror.xy/uvMirror.w;
      uv+=vec2(.014*(a+c),.063*waves);
      vec3 reflected=texture2D(tDiffuse,clamp(uv,.002,.998)).rgb;
-     vec3 deep=mix(vec3(.012,.072,.081),vec3(.047,.193,.226),waves+.45);
+     vec3 deep=mix(vec3(.012,.072,.081),vec3(.047,.193,.226),waves+.45)*(1.-.55*dusk);
      float f=.22+.39*pow(1.-max(0.,eye.y),6.);
-     vec3 color=mix(deep,reflected,f)+.42*pow(max(waves,0.),6.);
+     vec3 color=mix(deep,reflected,f)+.42*(1.-.7*dusk)*pow(max(waves,0.),6.);
      gl_FragColor=vec4(color,1.);
      #include <colorspace_fragment>
    }`;
@@ -454,7 +719,7 @@ function esplanade(parent, rand) {
   foliage.finish();
 }
 
-export async function waterfront(room) {
+export async function waterfront(room, renderer) {
   const response = await fetch("./midtown.json");
   if (!response.ok) throw Error("Unable to load Midtown building geometry");
   const { buildings } = await response.json();
@@ -473,6 +738,9 @@ export async function waterfront(room) {
     o.layers.set(exteriorLayer);
     o.raycast = () => {};
   });
+  const boat = [];
+  move.boat.traverse((o) => o.isMesh && boat.push(o));
+  bakeShadows(renderer, distant, boat);
   const ripple = river(group);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   room.animate = (t) => {

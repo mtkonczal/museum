@@ -7,7 +7,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--edition', default='20261213-014043', help='Use plain to test the base shell')
 parser.add_argument('--shots', type=Path)
 args = parser.parse_args()
-edition = '' if args.edition == 'plain' else '&edition=' + args.edition
+edition = '&edition=' + args.edition
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='chrome')
     page = browser.new_page(viewport={'width':1280, 'height':800})

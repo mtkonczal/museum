@@ -2,6 +2,7 @@ import * as T from "three";
 import { mats as m, canvas, basic, ink, standard, random } from "../materials";
 const cube = new T.BoxGeometry(),
   stick = new T.CylinderGeometry(1, 1, 1, 10),
+  dot = new T.CircleGeometry(1, 20),
   panel = new T.PlaneGeometry();
 const scratch = new T.Object3D(),
   up = new T.Vector3(0, 1, 0);
@@ -58,6 +59,13 @@ export function kit(group, renderer, r) {
     scratch.scale.set(w, h, d);
     scratch.rotation.set(rx, ry, rz, "YXZ");
     batch(cube, mat, place);
+  }
+  // A flat disc facing yaw, for markings printed on a surface.
+  function disc(mat, x, y, z, radius, yaw = 0) {
+    scratch.position.set(x, y, z);
+    scratch.scale.set(radius, radius, 1);
+    scratch.rotation.set(0, yaw, 0, "YXZ");
+    batch(dot, mat);
   }
   function rod(mat, a, b, t = 0.03) {
     let A = v(...a),
@@ -153,6 +161,7 @@ export function kit(group, renderer, r) {
     addMesh: (o) => group.add(o),
     box,
     rod,
+    disc,
     add,
     plane,
     label,

@@ -28,7 +28,7 @@ export function geography({ rooms, court: c, opening }) {
         r.id === "study" &&
         (onWalk(u, v) ||
           (u >= -8 && u <= 34 && v >= 22.5 && v <= 31) ||
-          (u > 26 && u <= 34 && v >= -7 && v < 22.5))
+          (u > 26 && u <= 34 && v >= -18 && v < 22.5))
       )
         return true;
       return (
@@ -71,15 +71,15 @@ export function geography({ rooms, court: c, opening }) {
     if (r.id === "study" && (u >= 8 || v >= 22.5)) {
       if (onWalk(u, v))
         return blocked(r.blocks, u, v) ? null : walkHeight(u, v);
-      if (v < -6.6 || (v < 22.5 && u < 26.4 && Math.abs(v + 4) > 1))
+      if (v < -17.6 || (v < 22.5 && u < 26.4 && Math.abs(v + 14) > 1.6))
         return null;
       return blocked(r.blocks, u, v) ? null : 0;
     }
     if (
       Math.abs(u) >
         (r.hall && v >= r.hall.throat ? r.hall.width : r.w) / 2 - 0.43 ||
-      (v > extent(r) - 0.36 && !(r.id === "eci" && Math.abs(u + 3) <= 1)) ||
-      (r.id === "study" && v >= 19 && v < 22.5 && Math.abs(u) > 5) ||
+      (v > extent(r) - 0.36 && !(r.id === "eci" && Math.abs(u) <= 1.6)) ||
+      (r.id === "study" && v >= 19 && v < 22.5 && Math.abs(u) > 2.2) ||
       (v < 0.32 && Math.abs(u - r.door) > opening / 2 - 0.28)
     )
       return null;

@@ -1,0 +1,74 @@
+{
+  "renderer": "9918d94a1e81103feece54990ce674b04fb1946a4fb1ae1063e17b601bf9e5de",
+  "rooms": {
+    "cpi": {
+      "collection": "cpi",
+      "edition": "2026-11",
+      "build": "build-20261210T133723Z-90b7",
+      "mounts": {
+        "cpi-1": "cpi-onion-headline",
+        "cpi-2": "cpi-core-momentum",
+        "cpi-3": "cpi-supercore-momentum",
+        "cpi-4": "cpi-breadth-all",
+        "cpi-7": "cpi-breadth-weighted",
+        "cpi-8": "cpi-real-wages-yoy",
+        "cpi-9": "cpi-core-services-breakdown",
+        "cpi-10": "cpi-core-goods-breakdown",
+        "cpi-11": "cpi-energy-headline",
+        "cpi-12": "cpi-onion-core"
+      }
+    },
+    "jolts": {
+      "collection": "jolts",
+      "edition": "2026-10",
+      "build": "build-20261201T152058Z-8311",
+      "mounts": {
+        "jolts-1": "jolts-three-measures-2017-18",
+        "jolts-2": "jolts-openings-vs-unemployed",
+        "jolts-3": "jolts-beveridge-curve",
+        "jolts-4": "jolts-openings-by-industry",
+        "jolts-5": "jolts-hires-beveridge",
+        "jolts-6": "jolts-hires-by-industry"
+      }
+    },
+    "pce": {
+      "collection": "pce",
+      "edition": "2026-10",
+      "build": "build-20261125T191632Z-c5a8",
+      "mounts": {
+        "pce-1": "pce-three-categories",
+        "pce-2": "pce-core-monthly",
+        "pce-3": "pce-core-momentum",
+        "pce-4": "pce-nhs-momentum",
+        "pce-5": "pce-real-spending",
+        "pce-6": "pce-real-spending-categories"
+      }
+    },
+    "eci": {
+      "collection": "eci",
+      "edition": "2026-09",
+      "build": "build-20261111T191254Z-1c3a",
+      "mounts": {
+        "eci-1": "eci-four-measures",
+        "eci-2": "eci-incentive-sa",
+        "eci-3": "eci-long-history",
+        "eci-4": "eci-wages-vs-cpi-quarterly",
+        "eci-5": "eci-wages-vs-cpi-yoy",
+        "eci-6": "eci-union-yoy"
+      }
+    },
+    "study": {
+      "collection": "productivity",
+      "edition": "2026-09",
+      "build": "build-20261213T230106Z-859d",
+      "mounts": {
+        "study-1": "prod-quarterly",
+        "study-2": "prod-vs-trend",
+        "study-3": "prod-eras",
+        "study-4": "prod-vs-pay",
+        "study-5": "ulc-vs-prices",
+        "study-6": "nfc-price-decomposition"
+      }
+    }
+  }
+}

@@ -5,138 +5,171 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { mats as m, standard } from "../materials";
 import { kit } from "./tools";
 
-// Both editions have solid rear walls. Preserve their other triangles
-// and baked UVs, replacing this one face with a doorway and matching panels.
-export function openRearWall(root, room) {
-  const finish = { study: "walnut", eci: "stone" }[room.id];
-  if (!finish) return;
-  root.updateMatrixWorld(true);
-  root.traverse((o) => {
-    if (!o.isMesh || (o.userData.shellFinish ?? o.material.name) !== finish)
-      return;
-    const g = o.geometry,
-      p = g.attributes.position,
-      v = new T.Vector3(),
-      keep = [];
-    const rear = Array.from(
-      { length: p.count },
-      (_, i) =>
-        Math.abs(
-          v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).z - room.d,
-        ) < 0.002,
-    );
-    const indices = g.index?.array ?? Array.from(rear.keys());
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = indices[i],
-        b = indices[i + 1],
-        c = indices[i + 2];
-      if (!rear[a] || !rear[b] || !rear[c]) keep.push(a, b, c);
-    }
-    g.setIndex(keep);
-  });
-}
+// Legacy helper kept as a no-op for rebuilt procedural galleries.
+export function openRearWall() {}
 
+// River Terrace Loggia (Option A: Louis Kahn Four Freedoms Park meets museum
+// sculpture loggia—coffered concrete soffit with recessed warm linear dusk
+// lights, deep bronze-trimmed open window embrasures with integrated slatted
+// oak benches facing the East River & UN, and an articulated inner wall).
 export async function terrace(room, renderer) {
   const group = new T.Group();
   room.group.add(group);
   const k = kit(group, renderer, room);
   const { box, block, label } = k;
+
   function wall(x, z, w, d, h, mat) {
     box(mat, x, h / 2, z, w, h, d);
     block(x, z, w, d);
   }
-  function portal(z, x, half, height, mat) {
-    for (const [a, b] of [
-      [-8, x - half],
-      [x + half, 8],
-    ])
-      wall((a + b) / 2, z, b - a, 0.24, height, mat);
-    box(mat, x, (height + 3.12) / 2, z, 2 * half, height - 3.12, 0.24);
-    for (const s of [-1, 1])
-      box(m.bronze, x + s * half, 1.56, z, 0.055, 3.12, 0.32);
-    box(m.bronze, x, 3.12, z, 2 * half, 0.055, 0.32);
-  }
-  portal(19, -3.55, 1.15, 4.6, m.walnut);
-  label("RIVER TERRACE", -3.55, 3.56, 18.86, 2.4, 0.31, Math.PI, "#ffe4ae");
-  portal(22.5, 0.45, 1.65, 4.25, m.stone);
-  label("←   River Terrace", -3.45, 1.65, 22.36, 2.3, 0.32, Math.PI, "#483120");
-  label("←   Reading room", 0.45, 3.52, 22.64, 2.7, 0.31, 0, "#483120");
+
+  // Clean axial threshold connecting Prices & Productivity (u=0, v=19) to River Terrace (v=22.5)
   for (const s of [-1, 1]) {
-    wall(s * 5.15, 20.75, 0.3, 3.5, 3.35, m.stone);
+    wall(s * 2.55, 20.75, 0.34, 3.5, 4.4, m.stone);
+    box(m.bronze, s * 2.36, 0.08, 20.75, 0.04, 0.16, 3.5);
   }
-  box(m.cement, 0, 3.37, 20.75, 11, 0.24, 3.5);
-  // Three sides of the open room. A gap at the rear of the south wall
-  // preserves the walking loop without opening a second panorama.
+  box(m.cement, 0, 4.46, 20.75, 5.6, 0.36, 3.5);
+  box(m.glow, 0, 4.26, 20.75, 4.6, 0.03, 0.09);
+
+  // Open-air overlook walls flanking the terrace room (v = 22.5 .. 31)
   for (const x of [-7.77, 9.8]) {
     const first = x < 0 ? 22.5 : 25.7;
     const count = x < 0 ? 6 : 4,
       step = (31 - first) / count;
     for (let i = 0; i < count; i++)
-      wall(x, first + (i + 0.5) * step, 0.59, step - 0.017, 4.25, m.stone);
+      wall(x, first + (i + 0.5) * step, 0.59, step - 0.017, 4.4, m.stone);
     block(x, (31 + first) / 2, 0.59, 31 - first);
   }
-  box(m.stone, 9.8, 3.77, 24.1, 0.59, 0.96, 3.2);
-  label("ECI   →", 9.484, 1.62, 26.7, 1.4, 0.29, -Math.PI / 2, "#483120");
+  box(m.stone, 9.8, 3.85, 24.1, 0.59, 1.1, 3.2);
+  label("ECI Library   →", 9.484, 1.62, 26.7, 2.0, 0.29, -Math.PI / 2, "#483120");
   label("River Terrace", 10.115, 3.7, 24.1, 2.45, 0.32, Math.PI / 2, "#483120");
-  wall(17, 22.5, 18, 0.24, 4.25, m.stone);
-  wall(30, -7, 8, 0.3, 4.25, m.stone);
-  wall(26, 11, 0.24, 23, 4.25, m.stone);
-  wall(29.7, -4.9, 0.32, 4.2, 4.25, m.stone);
-  label(
-    "River Terrace   →",
-    29.52,
-    1.65,
-    -4,
-    2.55,
-    0.32,
-    -Math.PI / 2,
-    "#483120",
-  );
-  label("←   Employment Cost Index", 30, 2.3, -6.83, 5, 0.37, 0, "#483120");
-  label("Employment Cost Index   →", 22, 1.75, 22.64, 4.8, 0.36, 0, "#483120");
-  box(m.cement, 22, 4.28, 26.75, 24.32, 0.32, 8.5);
-  box(m.cement, 30, 4.28, 7.75, 8.32, 0.32, 29.5);
-  // Deep granite reveals, with low sills and a continuous lintel.
+
+  // Inner museum walls bounding the L-shaped covered loggia
+  // South leg inner wall (v = 22.5, u = 2.7..26) and north-west side of threshold
+  wall(-5.15, 22.5, 5.2, 0.3, 4.4, m.stone);
+  wall(14.35, 22.5, 23.3, 0.3, 4.4, m.stone);
+  // East return leg inner wall (u = 26, v = -18 .. 22.5) with centered 3.3m ECI Library portal at v = -14!
+  wall(26, 5.1, 0.3, 34.8, 4.4, m.stone); // v = -12.3 .. 22.5
+  wall(26, -16.85, 0.3, 2.3, 4.4, m.stone); // v = -18.0 .. -15.7
+  // North end closure of the return leg at v = -18
+  wall(30, -18, 8.2, 0.34, 4.4, m.stone);
+
+  // Articulated dark-bronze low-relief timeline frieze along the inner loggia walls
+  // (replaces the blank beige corridor feeling!)
+  const friezeMat = standard(0x3a2e25, { roughness: 0.45, metalness: 0.65 });
+  box(friezeMat, 17.5, 1.65, 22.68, 12.6, 0.54, 0.05);
+  box(m.bronze, 17.5, 1.94, 22.68, 12.6, 0.03, 0.07);
+  box(m.bronze, 17.5, 1.36, 22.68, 12.6, 0.03, 0.07);
+  for (const vz of [-4, 6, 15]) {
+    box(friezeMat, 26.18, 1.65, vz, 0.05, 0.54, 6.2);
+    box(m.bronze, 26.18, 1.94, vz, 0.07, 0.03, 6.2);
+    box(m.bronze, 26.18, 1.36, vz, 0.07, 0.03, 6.2);
+  }
+
+  label("ECI Library   →", 20.5, 2.45, 22.68, 3.4, 0.3, 0, "#483120");
+  label("←   ECI Library", 26.2, 3.65, -14, 2.6, 0.3, Math.PI / 2, "#483120");
+
+  // Coffered board-formed concrete ceiling slab over both legs of the loggia
+  // South leg: u = 9.8..34.1, v = 22.5..31.0
+  box(m.cement, 22, 4.55, 26.75, 24.4, 0.34, 8.55);
+  // East leg: u = 26..34.1, v = -18..22.5
+  box(m.cement, 30, 4.55, 2.25, 8.35, 0.34, 40.6);
+
+  // Coffered concrete cross-beams + recessed warm linear light strips (makes Dusk glow!)
+  for (let ux = 11.5; ux <= 32.5; ux += 3.5) {
+    box(m.cement, ux, 4.24, 26.75, 0.36, 0.32, 8.4);
+    box(m.glow, ux + 1.75, 4.37, 26.75, 0.06, 0.025, 6.8);
+  }
+  for (let vz = -16.5; vz <= 21.5; vz += 3.8) {
+    box(m.cement, 30, 4.24, vz, 8.1, 0.32, 0.36);
+    box(m.glow, 30, 4.37, vz + 1.9, 6.4, 0.025, 0.06);
+  }
+
+  // Exterior cantilevered concrete cornice & shadow-gap parapet (fixes blank exterior box from River Walk!)
+  box(m.bronze, 22, 4.4, 31.08, 24.6, 0.1, 0.14);
+  box(m.cement, 22, 4.68, 31.18, 24.9, 0.28, 0.42);
+  box(m.bronze, 34.08, 4.4, 6.5, 0.14, 0.1, 49.2);
+  box(m.cement, 34.18, 4.68, 6.5, 0.42, 0.28, 49.6);
+
+  // Deep travertine waterfront arcade with bronze window reveals & integrated oak window-sill benches!
   function arcade(side, start, end, slots) {
-    const depth = 0.72;
+    const depth = 0.78;
     function stone(a, b, y, h) {
       const mid = (a + b) / 2;
-      if (side) box(m.stone, 33.64, y, mid, depth, h, b - a);
-      else box(m.stone, mid, y, 30.64, b - a, h, depth);
+      if (side) box(m.stone, 33.62, y, mid, depth, h, b - a);
+      else box(m.stone, mid, y, 30.62, b - a, h, depth);
     }
     let edge = start;
     for (const center of slots) {
-      const a = center - 1.2,
-        b = center + 1.2;
-      stone(edge, a, 2.1, 4.2);
-      stone(a, b, 0.385, 0.77);
-      stone(a, b, 3.78, 0.84);
+      const a = center - 1.45,
+        b = center + 1.45;
+      stone(edge, a, 2.2, 4.4);
+      stone(a, b, 0.38, 0.76);
+      stone(a, b, 3.92, 0.96);
+      // Dark bronze architectural window-reveal frame inside each opening
+      if (side) {
+        box(m.bronze, 33.62, 0.78, center, depth + 0.04, 0.06, b - a + 0.04);
+        box(m.bronze, 33.62, 3.42, center, depth + 0.04, 0.06, b - a + 0.04);
+        for (const p of [a, b])
+          box(m.bronze, 33.62, 2.1, p, depth + 0.04, 2.7, 0.06);
+        // Integrated slatted oak bench tucked into the deep window embrasure!
+        const seat = k.seat(32.98, center, 0.52, 2.5);
+        const slat = k.add(
+          new T.BoxGeometry(0.48, 0.08, 2.55),
+          m.oak,
+          32.98,
+          0.46,
+          center,
+        );
+        slat.castShadow = slat.receiveShadow = true;
+        slat.userData.seat = seat;
+        box(m.bronze, 33.04, 0.22, center - 1.0, 0.32, 0.4, 0.06);
+        box(m.bronze, 33.04, 0.22, center + 1.0, 0.32, 0.4, 0.06);
+        block(32.98, center, 0.52, 2.55);
+      } else {
+        box(m.bronze, center, 0.78, 30.62, b - a + 0.04, 0.06, depth + 0.04);
+        box(m.bronze, center, 3.42, 30.62, b - a + 0.04, 0.06, depth + 0.04);
+        for (const p of [a, b])
+          box(m.bronze, p, 2.1, 30.62, 0.06, 2.7, depth + 0.04);
+        // Integrated slatted oak bench tucked into the south window embrasure
+        const seat = k.seat(center, 29.98, 2.5, 0.52);
+        const slat = k.add(
+          new T.BoxGeometry(2.55, 0.08, 0.48),
+          m.oak,
+          center,
+          0.46,
+          29.98,
+        );
+        slat.castShadow = slat.receiveShadow = true;
+        slat.userData.seat = seat;
+        box(m.bronze, center - 1.0, 0.22, 30.04, 0.06, 0.4, 0.32);
+        box(m.bronze, center + 1.0, 0.22, 30.04, 0.06, 0.4, 0.32);
+        block(center, 29.98, 2.55, 0.52);
+      }
       edge = b;
     }
-    stone(edge, end, 2.1, 4.2);
+    stone(edge, end, 2.2, 4.4);
     const mid = (start + end) / 2;
-    if (side) block(33.64, mid, depth, end - start);
-    else block(mid, 30.64, end - start, depth);
-    for (const center of slots) {
-      if (side) {
-        wall(30.75, center - 2, 0.53, 0.72, 4.16, m.stone);
-        k.shade(30.75, center - 2, 1.65, 1.85);
-      } else {
-        wall(center - 2, 27.85, 0.72, 0.53, 4.16, m.stone);
-        k.shade(center - 2, 27.85, 1.85, 1.65);
-      }
-    }
+    if (side) block(33.62, mid, depth, end - start);
+    else block(mid, 30.62, end - start, depth);
   }
-  arcade(false, 10.08, 33.28, [14.5, 22.5, 30.5]);
-  wall(33.64, -6.15, 0.72, 1.7, 4.2, m.stone);
-  box(m.stone, 33.64, 3.78, -4, 0.72, 0.84, 2.6);
-  arcade(true, -2.7, 31, [1, 9, 17, 25]);
-  box(m.glow, 22, 4.108, 24.35, 23.8, 0.022, 0.09);
-  box(m.glow, 28, 4.108, 7.75, 0.09, 0.022, 29.45);
-  box(m.glow, 0, 3.23, 20.75, 9.8, 0.03, 0.09);
-  k.light(-1.7, 3.17, 20.75, 6, 1.8, 3, 0xffdda8);
+
+  // South loggia window slots
+  arcade(false, 10.08, 33.24, [14.5, 22.5, 30.0]);
+  // East loggia: open stair portal at v = -15.5, plus aligned window at v = -14?
+  // Note: north stair descends at v = -15.5 (width 2.6m: -16.8..-14.2), so put the
+  // open-air north stair portal at -15.5 (looking straight out from ECI Library!)
+  wall(33.62, -17.4, 0.78, 1.2, 4.4, m.stone);
+  box(m.stone, 33.62, 3.92, -15.5, 0.78, 0.96, 2.6);
+  arcade(true, -14.2, 31.0, [-10.0, -2.0, 6.0, 14.0, 22.0]);
+
+  // Warm architectural outdoor lighting (active near rear & at Dusk)
+  k.light(0, 4.0, 20.75, 4.8, 2.4, 2.6, 0xffdda8);
   k.light(1, 5, 27, 17, 8, 2.8, 0xfff6ea);
-  k.light(30, 4, 10, 6, 32, 1.35, 0xffedd9);
+  k.light(30, 4.1, 6, 6, 40, 1.65, 0xffedd9);
+  for (const light of room.lights.slice(-3)) light.userData.outdoor = true;
+
+  // Pale honed travertine paving slabs with crisp bronze joints
   const paving = m.floor;
   box(m.bronze, 0, -0.082, 25, 16, 0.14, 12);
   for (let i = 0; i < 10; i++)
@@ -157,7 +190,9 @@ export async function terrace(room, renderer) {
         );
   }
   pave(21, 26.75, 26, 8.5, 16, 7);
-  pave(30, 7.75, 8, 29.5, 5, 25);
+  pave(30, 2.25, 8, 40.5, 5, 32);
+
+  // Open-air terrace parapet & two monumental granite/bronze overlook benches
   wall(2.6, 30.8, 14.4, 0.4, 0.78, m.stone);
   box(m.stone, 2.6, 0.81, 30.8, 14.4, 0.06, 0.48);
   const granite = standard(0xbbae99, { roughness: 0.75 });
@@ -183,29 +218,7 @@ export async function terrace(room, renderer) {
   }
   promenade(k);
   k.finish();
-  await waterfront(room);
+  await waterfront(room, renderer);
 }
 
-// ECI faces east. Local x = -3 lines up with the sheltered end of the return.
-export function eciDoor(k, r) {
-  for (const [x, w] of [
-    [-5.4, 2.2],
-    [2.4, 8.2],
-  ])
-    k.box(m.stone, x, 2.25, r.d, w, 4.5, 0.24);
-  k.box(m.stone, -3, 3.81, r.d, 2.6, 1.38, 0.24);
-  for (const x of [-4.3, -1.7])
-    k.box(m.bronze, x, 1.56, r.d, 0.065, 3.12, 0.32);
-  k.box(m.bronze, -3, 3.12, r.d, 2.6, 0.065, 0.32);
-  k.label("RIVER TERRACE", -3, 3.6, r.d - 0.14, 2.45, 0.31, Math.PI, "#483120");
-  k.label(
-    "Employment Cost Index",
-    -3,
-    3.6,
-    r.d + 0.14,
-    3.2,
-    0.31,
-    0,
-    "#483120",
-  );
-}
+export function eciDoor() {}

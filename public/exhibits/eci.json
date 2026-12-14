@@ -1,0 +1,116 @@
+{
+  "edition": {
+    "page": "eci",
+    "collection": "eci",
+    "state": "published",
+    "reference_month": "2026-09",
+    "first_published_at": "2026-11-11T14:52:19Z",
+    "published_at": "2026-11-11T19:13:35Z",
+    "run_id": "run-20261111T144509Z-bcd2",
+    "build_id": "build-20261111T191254Z-1c3a",
+    "edition_id": null,
+    "story_revision": "31dd44ee4997c367",
+    "assets": "b9e96a8fd1",
+    "content_hash": "d69f703070a81ad4f7ea0b5a23a8dc8bb22fcd7a7d2725b990b243dedee1ec9e",
+    "built_at": "2026-11-11T19:12:55Z",
+    "retrieved_at": "2026-11-11T14:45:09Z"
+  },
+  "renderer": {
+    "theme.css": "aaca6720994c64b64e6f3fd3f49ff99a2d9233a20c9d5284ec7b5e03f48f6277",
+    "style.css": "4f99cef1952d100d30595e1c98f7b68ff22e712436e066eabc3237bcb7d584e3",
+    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
+    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
+    "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
+    "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
+    "fonts/bodoni-moda-700.ttf": "b8d14dc4cf4c0d27a502f531403f5a5638bd5ee349ec11de4bf38a25435ecfc6",
+    "fonts/jost-400.ttf": "c3143e923ed1ca7bdf27f96c351fbafaebcbd3cf3f4c2d30d03e6c7f98e73d7a",
+    "fonts/jost-500.ttf": "d6ff7726ec21576cf2fdac55080b2d43832780fa981f03f0b66d2723a7c1ea09",
+    "fonts/jost-600.ttf": "a63c8d75600a2d42e0e152e4c4810474a90a0b93206f47530a741dbb78a9e571",
+    "fonts/libre-caslon-text-400.ttf": "689d2a36e4ad834c0638f9eb659bfd29456deb94ca23b58795d4ec83ceb7ae5c",
+    "fonts/libre-caslon-text-700.ttf": "de0c5f2a990a292e576eeb50bb770723ad884846db53843008496caf62f6f90e",
+    "fonts/newsreader.ttf": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+  },
+  "checksums": {
+    "eci-four-measures.csv": "ed578c7a04c5ad3127495f454ffe684023e43f900fc8f3e36302c5794e6d7bc1",
+    "eci-four-measures.png": "e2774f5d6456154cb754b098dfec8cacbbab8a566f0dca7e12f38e9b02165e3f",
+    "eci-incentive-sa.csv": "0c542e68c46dfbcda2e2e815072a91edbdc9c18fd2374aaea3b8a8b835728d9f",
+    "eci-incentive-sa.png": "6d066bccafa493d8cc79120ce41b29c2c991dd0d05507b0d5b7fdb6a57ebddc4",
+    "eci-long-history.csv": "daf715e61ea178281df47eed2ba97188f5028db5c430a54509e5db38dfc22d43",
+    "eci-long-history.png": "8517383189291f0684e6dfc00b7764357d98bc9928f83a25f5c0355aba69693a",
+    "eci-union-yoy.csv": "bdde3ff1ff9cf2e4edc2b56b84fe736856bf6188de42f1b6af4b86e511b0d076",
+    "eci-union-yoy.png": "0731bfc3f16023272c616eefac6fd09cb114dd93e85a4a1f81e411804b6b0474",
+    "eci-wages-vs-cpi-quarterly.csv": "e389991b966e9de065ff50e0c26072aa63a47ad9c7d6bcb23720535bbbd678fe",
+    "eci-wages-vs-cpi-quarterly.png": "28a9ed47b680666f34c52ed9b8973b656668a60562077c23411520fcaf90435e",
+    "eci-wages-vs-cpi-yoy.csv": "3fa714a905ef9e866ecfcb463fd67d61d9e249bb4b4dbfa5da0c633990dbb10c",
+    "eci-wages-vs-cpi-yoy.png": "e2b7d1ec8ea0d34d42150a08baea67ae82b6d87c4d16af58dd22dc08003323fc"
+  },
+  "mounts": {
+    "eci-1": {
+      "chartId": "eci-four-measures",
+      "title": "ECI wage and compensation growth: private industry and all civilian workers",
+      "unit": "percent, annualized",
+      "window": "max",
+      "sourceNote": "BLS, ECI, seasonally adjusted. Quarterly through 2026 Q3. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "Wage and compensation growth for private industry and all civilian workers, three-month change at an annual rate.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-four-measures.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-four-measures.csv"
+    },
+    "eci-2": {
+      "chartId": "eci-incentive-sa",
+      "title": "ECI private wages excluding incentive paid occupations, seasonally adjusted",
+      "unit": "percent, annualized",
+      "window": "max",
+      "sourceNote": "BLS, ECI; seasonally adjusted by the author (X-13). Quarterly through 2026 Q3. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "Private industry wages excluding incentive paid occupations, seasonally adjusted.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-incentive-sa.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-incentive-sa.csv"
+    },
+    "eci-3": {
+      "chartId": "eci-long-history",
+      "title": "ECI private wage growth over the long run, SIC and NAICS series",
+      "unit": "percent, annualized",
+      "window": "max",
+      "sourceNote": "BLS, ECI. NAICS seasonally adjusted. Quarterly through 2026 Q3. SIC through 2005 Q3; NAICS from 2001 Q1. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "Private industry wage growth over the long run, with the SIC and NAICS series.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-long-history.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-long-history.csv"
+    },
+    "eci-4": {
+      "chartId": "eci-wages-vs-cpi-quarterly",
+      "title": "ECI private wages and headline CPI, quarterly change",
+      "unit": "percent, annualized",
+      "window": "max",
+      "sourceNote": "BLS, ECI and CPI-U, seasonally adjusted. Quarterly through 2026 Q3. Headline CPI-U. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "ECI private wages and headline CPI-U, quarterly change at an annual rate.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-wages-vs-cpi-quarterly.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-wages-vs-cpi-quarterly.csv"
+    },
+    "eci-5": {
+      "chartId": "eci-wages-vs-cpi-yoy",
+      "title": "ECI private wages and headline CPI, year over year",
+      "unit": "percent",
+      "window": "max",
+      "sourceNote": "BLS, ECI and CPI-U, seasonally adjusted. Quarterly through 2026 Q3. Headline CPI-U. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "The same two measures, compared with a year earlier.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-wages-vs-cpi-yoy.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-wages-vs-cpi-yoy.csv"
+    },
+    "eci-6": {
+      "chartId": "eci-union-yoy",
+      "title": "ECI wage growth for union and nonunion workers",
+      "unit": "percent",
+      "window": "max",
+      "sourceNote": "BLS, ECI, not seasonally adjusted. Quarterly through 2026 Q3. Mike Konczal. Retrieved 2026-11-11.",
+      "commentary": "Twelve-month wage growth for union and nonunion workers in private industry.",
+      "briefing": "https://mtkonczal.github.io/working_questions/releases/eci/2026-09/",
+      "imageUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-union-yoy.png",
+      "csvUrl": "./exhibits/eci-2026-09-e95c1c3556b61ba2/eci-union-yoy.csv"
+    }
+  }
+}

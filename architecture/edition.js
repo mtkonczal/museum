@@ -26,35 +26,62 @@ const finishes = {
   parquet: ["oak", 0xb97d52],
 };
 
-// Development review only. The original shell stays visible until a verified
-// pair is available. The courtyard is a scene root containing all the rooms.
-export async function preview(scene, rooms, renderer, edition, layoutCourt) {
-  if (!/^\d{8}-\d{6}$/.test(edition)) throw Error("Invalid render edition");
-  const pbr = await atriumMaterials(renderer);
-  const installed = [];
-  for (const [index, room] of [
-    ...rooms,
-    { id: "court", group: scene },
-  ].entries()) {
-    const { id, group } = room;
-    if (
-      id === "gdp" ||
-      (id === "jobs" &&
-        new URLSearchParams(location.search).get("windows") === "full")
-    )
-      continue;
-    const url = "/.bakes/" + edition + "/" + id;
-    const check = await fetch(url + ".ready", {
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    });
-    if (!check.ok || check.headers.get("content-type")?.includes("text/html"))
-      continue;
-    const record = await check.json();
-    if (!record[".glb"] || !record[".jpg"]) continue;
-    const [model, map] = await Promise.all([
+// The edition the public build ships. Its lightmaps live in public/shell/.
+export const SHIPPED = "20261213-014043";
+
+// ?edition=plain shows the legacy shell. In development another timestamp
+// previews an unpromoted bake from .bakes/.
+export function chosenEdition() {
+  const q = new URLSearchParams(location.search).get("edition");
+  // Bake capture reads the legacy shell.
+  if (q === "plain" || location.search.includes("captureShell")) return null;
+  if (q && /^\d{8}-\d{6}$/.test(q) && (q === SHIPPED || import.meta.env.DEV))
+    return q;
+  return SHIPPED;
+}
+
+let pbrLoad;
+export const installed = [];
+
+// Replace one room's legacy surfaces with the baked edition as soon as the room
+// is built. If anything fails the legacy shell stays. The courtyard is the
+// scene root, with index rooms.length.
+export async function installShell(
+  room,
+  index,
+  scene,
+  renderer,
+  edition,
+  layoutCourt,
+) {
+  const { id, group } = room;
+  if (
+    id === "gdp" ||
+    id === "court" ||
+    id === "eci" ||
+    id === "study" ||
+    id === "jolts" ||
+    (id === "jobs" &&
+      new URLSearchParams(location.search).get("windows") === "full")
+  )
+    return;
+  try {
+    const url =
+      (edition === SHIPPED ? "./shell/" : "/.bakes/") + edition + "/" + id;
+    if (edition !== SHIPPED) {
+      const check = await fetch(url + ".ready", {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!check.ok || check.headers.get("content-type")?.includes("text/html"))
+        return;
+      const record = await check.json();
+      if (!record[".glb"] || !record[".jpg"]) return;
+    }
+    const [model, map, pbr] = await Promise.all([
       new GLTFLoader().loadAsync(url + ".glb"),
       new T.TextureLoader().loadAsync(url + ".jpg"),
+      (pbrLoad ??= atriumMaterials(renderer)),
     ]);
     map.flipY = false;
     map.channel = 1;
@@ -113,7 +140,17 @@ export async function preview(scene, rooms, renderer, edition, layoutCourt) {
         old.push(o);
     });
     if (!old.length) throw Error("No architectural surfaces in " + id);
-    for (const o of old) o.removeFromParent();
+    const legacy = new Set();
+    for (const o of old) {
+      o.removeFromParent();
+      // Legacy GLB meshes own their geometry and lightmap. Procedural court
+      // and Employment boxes may share geometry, so leave those alone.
+      if (o.userData.shellFinish) {
+        o.geometry.dispose();
+        if (o.material.lightMap) legacy.add(o.material.lightMap);
+      }
+    }
+    for (const t of legacy) t.dispose();
     group.add(model.scene);
     if (id !== "court" && id !== "jobs") {
       room.mirrorLayer = index + 3;
@@ -125,7 +162,8 @@ export async function preview(scene, rooms, renderer, edition, layoutCourt) {
       );
     }
     installed.push(id);
+    renderer.shadowMap.needsUpdate = true;
+  } catch (e) {
+    console.warn("Keeping the legacy shell for " + id, e);
   }
-  renderer.shadowMap.needsUpdate = true;
-  document.body.dataset.rendered = installed.join(",");
 }

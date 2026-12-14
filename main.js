@@ -1,11 +1,12 @@
 import { exteriorLayer } from "./architecture/river";
-import { cloudNoise, skyGLSL } from "./architecture/sky";
+import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { surfaces } from "./materials";
 import { manifest } from "./charts";
 import { build } from "./architecture/rooms";
+import { chosenEdition, installShell, installed } from "./architecture/edition";
 import { court } from "./architecture/court";
 import { navigate } from "./navigation";
 async function open() {
@@ -45,7 +46,7 @@ async function open() {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { cloudNoise },
+      uniforms: { cloudNoise, dusk },
       vertexShader: `varying vec3 direction;
     void main(){
       direction=position;
@@ -104,9 +105,22 @@ async function open() {
   const initial =
     rooms.find((r) => r.id === location.hash.slice(1)) ??
     rooms.find((r) => r.id === "entry");
-  await build(initial, renderer, layout);
+  // Each room takes its baked lighting as soon as it is built, so visitors
+  // never see the legacy surfaces switch over.
+  const edition = chosenEdition();
+  const shell = (room, index) =>
+    edition &&
+    installShell(room, index, scene, renderer, edition, layout.court);
+  const raise = async (r) => {
+    await build(r, renderer, layout);
+    await shell(r, rooms.indexOf(r));
+  };
+  await Promise.all([
+    raise(initial),
+    shell({ id: "court", group: scene }, rooms.length),
+  ]);
   // Three keys shader programs on light counts. Pad to the largest room
-  // (six reading lamps and three terrace lights), even in the courtyard.
+  // (the study and terrace lights), even in the courtyard.
   const spare = Array.from(
     { length: 9 },
     () => new T.RectAreaLight(0xffffff, 0),
@@ -114,19 +128,62 @@ async function open() {
   for (const light of spare) light.userData.previewOnly = true;
   scene.add(...spare);
   const step = navigate(layout, camera, renderer, scene, initial);
+  // Development probes for geometry checks; absent from the static build.
+  if (import.meta.env.DEV)
+    window.__museum = { scene, camera, rooms, T, renderer };
+  // Dusk is a view of the river only: the galleries and court keep their
+  // daylight bake, so it eases back to daylight whenever the river is hidden.
+  let evening = new URLSearchParams(location.search).has("dusk");
+  const duskButton = document.querySelector("#dusk");
+  const label = () =>
+    (duskButton.querySelector("span").textContent = evening
+      ? "Daylight"
+      : "Dusk");
+  label();
+  duskButton.onclick = () => {
+    evening = !evening;
+    label();
+    duskButton.blur();
+  };
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (e.key.toLowerCase() === "n" && !duskButton.hidden) duskButton.onclick();
+  });
+  const noon = sun.color.clone(),
+    sunset = new T.Color(0xff9a5c),
+    daySky = skyLight.color.clone(),
+    nightSky = new T.Color(0x8796c8),
+    dayFog = scene.fog.color.clone(),
+    duskFog = new T.Color(0x5a5b78);
+  let dimmed = -1,
+    shells = 0;
   let last = performance.now();
   function draw(now) {
     const r = step(Math.min(0.06, (now - last) / 1000));
-    const depth = r ? r.local(camera.position.x, camera.position.z)[1] : 0;
-    const river =
+    const [across, depth] = r
+      ? r.local(camera.position.x, camera.position.z)
+      : [0, 0];
+    // Show the East River & Midtown skyline immediately upon entering Prices &
+    // Productivity or ECI Library (and from the adjacent Water Court colonnade)
+    // so the rear glass portals never pop in mid-room.
+    const riverView =
+      r?.id === "study" ||
+      r?.id === "eci" ||
+      (!r && camera.position.x > 2 && camera.position.z > -8);
+    const onTerrace =
       (r?.id === "study" && (depth > 13 || camera.position.x >= r.x + 8)) ||
       (r?.id === "eci" && depth > 10);
-    const far = river ? 5200 : 160;
+    duskButton.hidden = !onTerrace;
+    const goal = evening && onTerrace ? 1 : 0;
+    dusk.value += (goal - dusk.value) * Math.min(1, (now - last) / 700);
+    if (Math.abs(goal - dusk.value) < 0.002) dusk.value = goal;
+    const far = riverView ? 5200 : 160;
     if (camera.far !== far) {
       camera.far = far;
       camera.updateProjectionMatrix();
       for (const layer of [exteriorLayer, exteriorLayer + 1]) {
-        if (river) camera.layers.enable(layer);
+        if (riverView) camera.layers.enable(layer);
         else camera.layers.disable(layer);
       }
     }
@@ -144,13 +201,24 @@ async function open() {
     // room-specific fill and floor sheen over the first few metres.
     const interior = T.MathUtils.smoothstep(depth, 0, 4);
     let active = 0;
+    // Each lit area light costs every pixel on screen. The study's lamps and
+    // the terrace lights overlap only near its rear wall, so fade the terrace
+    // set in over the back of the room (or the ECI passage) and the lamps
+    // out once on the terrace.
+    const back = Math.max(
+      T.MathUtils.smoothstep(depth, 12, 17),
+      T.MathUtils.smoothstep(across, 7, 9),
+    );
+    const lamps = 1 - T.MathUtils.smoothstep(depth, 20, 24);
     for (const room of rooms) {
       const weight = room === r ? interior : 0;
       for (const light of room.lights) {
         light.userData.fullIntensity ??= light.intensity;
+        const share =
+          room.id !== "study" ? 1 : light.userData.outdoor ? back : lamps;
         light.visible = weight > 0;
         if (light.visible) active++;
-        light.intensity = light.userData.fullIntensity * weight;
+        light.intensity = light.userData.fullIntensity * weight * share;
       }
       if (room.mirror) {
         room.mirror.material.uniforms.interior.value = weight;
@@ -163,8 +231,31 @@ async function open() {
     if (r?.pit) camera.layers.enable(1);
     else if (!r?.hall) camera.layers.disable(1);
     const hall = r?.hall ? T.MathUtils.smoothstep(depth, 0, 10) : 0;
-    renderer.toneMappingExposure = 0.95 - 0.17 * hall;
-    skyLight.intensity = 0.34 - 0.12 * hall;
+    renderer.toneMappingExposure =
+      (0.95 - 0.17 * hall) * (1 - 0.3 * dusk.value);
+    const d = dusk.value;
+    skyLight.intensity = (0.34 - 0.12 * hall) * (1 - 0.6 * d);
+    skyLight.color.lerpColors(daySky, nightSky, d);
+    sun.intensity = 3.15 * (1 - 0.82 * d);
+    sun.color.lerpColors(noon, sunset, d);
+    scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
+    // The terrace and study shells carry a daylight bake: dim it with the sky.
+    scene.fog.color.lerpColors(dayFog, duskFog, d);
+    // Re-dim only when the level changes, and once more when a room's
+    // baked shell has just been swapped in.
+    if (d !== dimmed || (d > 0 && installed.length !== shells)) {
+      dimmed = d;
+      shells = installed.length;
+      for (const id of ["study", "eci"])
+        rooms
+          .find((room) => room.id === id)
+          ?.group.traverse(({ material }) => {
+            if (!material?.lightMap) return;
+            material.userData.daylight ??= material.lightMapIntensity;
+            material.lightMapIntensity =
+              material.userData.daylight * (1 - 0.68 * d);
+          });
+    }
     r?.animate?.(now / 1000, camera);
     if (r?.id === "eci")
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
@@ -178,21 +269,15 @@ async function open() {
     rooms
       .filter((r) => r !== initial)
       .map(async (r) => {
-        await build(r, renderer, layout);
+        await raise(r);
         renderer.shadowMap.needsUpdate = true;
       }),
   );
+  document.body.dataset.rendered = installed.join(",");
 
   if (import.meta.env.DEV && location.search.includes("captureShell")) {
     const { snapshot } = await import("./scripts/snapshot.js");
     window.captureShell = (id) => snapshot(scene, rooms, id);
-  }
-  if (import.meta.env.DEV) {
-    const edition = new URLSearchParams(location.search).get("edition");
-    if (edition) {
-      const { preview } = await import("./architecture/edition.js");
-      await preview(scene, rooms, renderer, edition, layout.court);
-    }
   }
   document.body.dataset.ready = "true";
   // Upload offscreen maps incrementally while the visitor explores.

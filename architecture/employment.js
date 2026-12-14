@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { mats as m, standard, basic } from "../materials";
+import { mats as m, standard, basic, canvas, ink } from "../materials";
 import { labor } from "./labor";
 import { installUnemployment } from "./history";
 const pi = Math.PI;
@@ -437,6 +437,122 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   label("E M P L O Y M E N T    S I T U A T I O N", 0, 5.75, 0.19, 11, 0.86);
   light(0, 13.5, z, 13, 21, 1.25);
   k.shadow(0, D, 2 * W, 0.4, f);
+  // Museum wayfinding & explanatory reading tablet at the arrival landing (z = 9.2):
+  // explains Population Survey (CPS, left) vs. Establishment Survey (CES, right),
+  // matching GDP's slanted accounting-identity tablet.
+  const tabW = 2.65,
+    tabH = 1.24,
+    tabZ = 9.2,
+    tilt = -1.02;
+  const ped = new T.BoxGeometry(tabW - 0.24, 1.0, 1.04);
+  const pts = ped.attributes.position;
+  for (let j = 0; j < pts.count; j++) {
+    pts.setY(
+      j,
+      pts.getY(j) > 0 ? 1.08 - pts.getZ(j) / Math.tan(1.02) : 0,
+    );
+  }
+  ped.computeVertexNormals();
+  const pedMat = m.stone.clone();
+  const pedMesh = add(ped, pedMat, 0, 0, tabZ);
+  pedMesh.rotation.y = pi;
+  pedMesh.castShadow = pedMesh.receiveShadow = true;
+  box(m.bronze, 0, 0.08, tabZ, tabW - 0.18, 0.16, 1.08, pi);
+  k.block(0, tabZ, tabW + 0.25, 1.38);
+  k.shadow(0, tabZ, tabW - 0.2, 1.05);
+
+  const tc = canvas(2048, 960);
+  tc.fillStyle = "#123c3e";
+  tc.fillRect(0, 0, 2048, 960);
+  tc.strokeStyle = "rgba(232,208,154,0.45)";
+  tc.lineWidth = 4;
+  tc.strokeRect(28, 28, 1992, 904);
+
+  tc.fillStyle = "#d9c28f";
+  tc.font = '500 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  tc.textAlign = "center";
+  tc.fillText("THE EMPLOYMENT SITUATION  ·  TWO MONTHLY SURVEYS", 1024, 108);
+
+  tc.fillStyle = "#fff8e8";
+  tc.font = '600 56px Georgia, "Times New Roman", serif';
+  tc.fillText("One Release, Two Perspectives on Jobs", 1024, 178);
+
+  // Subtle vertical divider between Left (CPS) and Right (CES)
+  tc.strokeStyle = "rgba(232,208,154,0.35)";
+  tc.lineWidth = 3;
+  tc.beginPath();
+  tc.moveTo(1024, 240);
+  tc.lineTo(1024, 765);
+  tc.stroke();
+
+  // Left column: Population / Household Survey (CPS) -> Left Balcony
+  tc.textAlign = "left";
+  tc.fillStyle = "#f2cf83";
+  tc.font = '600 44px Georgia, "Times New Roman", serif';
+  tc.fillText("←  POPULATION SURVEY (CPS)", 108, 308);
+  tc.fillStyle = "rgba(255,248,232,0.78)";
+  tc.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  tc.fillText("Current Population Survey · ~60,000 households", 108, 362);
+  tc.fillStyle = "#fff8e8";
+  tc.font = '400 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  [
+    "Counts people — who is employed,",
+    "unemployed, or outside the labor force.",
+    "Source of the unemployment rate,",
+    "prime-age employment, and participation.",
+  ].forEach((ln, idx) => tc.fillText(ln, 108, 442 + idx * 54));
+
+  // Right column: Establishment / Payroll Survey (CES) -> Right Balcony
+  tc.textAlign = "right";
+  tc.fillStyle = "#f2cf83";
+  tc.font = '600 44px Georgia, "Times New Roman", serif';
+  tc.fillText("ESTABLISHMENT SURVEY (CES)  →", 1940, 308);
+  tc.fillStyle = "rgba(255,248,232,0.78)";
+  tc.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  tc.fillText("~121,000 businesses & government agencies", 1940, 362);
+  tc.fillStyle = "#fff8e8";
+  tc.font = '400 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  [
+    "Counts jobs on nonfarm payrolls",
+    "across industries and employers.",
+    "Source of monthly payroll growth,",
+    "weekly hours, and average hourly earnings.",
+  ].forEach((ln, idx) => tc.fillText(ln, 1940, 442 + idx * 54));
+
+  // Footer note
+  tc.strokeStyle = "rgba(232,208,154,0.28)";
+  tc.beginPath();
+  tc.moveTo(108, 805);
+  tc.lineTo(1940, 805);
+  tc.stroke();
+  tc.textAlign = "center";
+  tc.fillStyle = "rgba(255,248,232,0.82)";
+  tc.font = '400 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  tc.fillText(
+    "Left stairs ascend to Household (CPS) exhibits  ·  Right stairs ascend to Payroll (CES) exhibits",
+    1024,
+    868,
+  );
+
+  // Bronze & oak tablet frame + angled reading face
+  const nVec = new T.Vector3(0, 0, 1).applyEuler(new T.Euler(tilt, pi, 0, "YXZ"));
+  const tPos = new T.Vector3(0, 1.15, tabZ);
+  const f1 = tPos.clone().addScaledVector(nVec, 0);
+  box(m.bronze, f1.x, f1.y, f1.z, tabW + 0.14, tabH + 0.14, 0.085, pi, tilt);
+  const f2 = tPos.clone().addScaledVector(nVec, 0.048);
+  box(m.brass, f2.x, f2.y, f2.z, tabW + 0.06, tabH + 0.06, 0.02, pi, tilt);
+  const fFace = tPos.clone().addScaledVector(nVec, 0.066);
+  k.plane(
+    basic(0xffffff, { map: ink(tc, renderer), toneMapped: false }),
+    fFace.x,
+    fFace.y,
+    fFace.z,
+    tabW,
+    tabH,
+    pi,
+    tilt,
+  );
+
   labor(r, k, renderer);
   await Promise.all([...art, installUnemployment(r, k)]);
 }

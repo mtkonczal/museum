@@ -102,11 +102,11 @@ function floorplan(layout, travel) {
       (s, i) =>
         (svg +=
           '<text x="' +
-          (r.hall ? r.d / 2 - r.hall.throat / 2 : 0) +
+          (r.hall ? r.d / 2 - r.hall.throat / 2 + 2.6 : 0) +
           '" y="' +
           (i * 1.9 -
             0.4 +
-            (r.partition ? (r.turn ? -2.9 : 4.3) : r.id === "gdp" ? -5.1 : 0)) +
+            (r.partition ? (r.turn ? -2.9 : 4.8) : r.id === "gdp" ? -5.1 : 0)) +
           '">' +
           s +
           "</text>"),
@@ -128,21 +128,21 @@ function floorplan(layout, travel) {
     " " +
     tz +
     ')">' +
-    rect(0, 1.75, 10, 3.5, "inherit") +
+    rect(0, 1.75, 5.2, 3.5, "inherit") +
     rect(1, 7.75, 18, 8.5, "inherit") +
     rect(22, 7.75, 24, 8.5, "inherit") +
     rect(10, 5.1, 0.5, 3.2, "#e6deca") +
-    rect(-3.55, 0, 2.3, 0.5, "#e6deca") +
-    rect(0.45, 3.5, 3.3, 0.5, "#e6deca") +
+    rect(0, 0, 3.4, 0.5, "#e6deca") +
+    rect(0, 3.5, 3.4, 0.5, "#e6deca") +
     '<text y="8.5">River Terrace</text></g>' +
     '<g tabindex="0" role="button" aria-label="River Terrace near ECI" data-id="return">' +
-    rect(tx + 30, tz - 11.25, 8, 29.5, "inherit") +
-    rect(tx + 26, tz - 23, 0.5, 2.6, "#e6deca") +
+    rect(tx + 30, tz - 16.75, 8, 40.5, "inherit") +
+    rect(tx + 26, tz - 33, 0.5, 3.3, "#e6deca") +
     "</g>";
   svg += `<g tabindex="0" role="button" data-id="walk" transform="translate(${tx} ${tz})">
-    ${rect(17, 16, 50, 8, "inherit")}${rect(38, -7, 8, 38, "inherit")}
+    ${rect(17, 16, 50, 8, "inherit")}${rect(38, -12.5, 8, 49, "inherit")}
     <text x="15" y="16.6">River Walk</text>
-    <path stroke="#998b78" stroke-width=".32" d="M-7 13h2.2 M-7 14h2.2 M-7 15h2.2 M35 -24v2 M36 -24v2 M37 -24v2"/>
+    <path stroke="#998b78" stroke-width=".32" d="M-7 13h2.2 M-7 14h2.2 M-7 15h2.2 M35 -35.5v2 M36 -35.5v2 M37 -35.5v2"/>
   </g>`;
   const corners = rooms.flatMap((r) =>
     [-1, 1].flatMap((s) => [
@@ -277,6 +277,16 @@ export function navigate(layout, camera, renderer, scene, initial) {
   const [p, t] = arrive(initial);
   pos.set(p[0], 1.72 + p[2], p[1]);
   camera.lookAt(t);
+  window.addEventListener("hashchange", () => {
+    const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
+    if (!targetRoom) return;
+    closeTable();
+    selected = null;
+    stop();
+    const [hp, ht] = arrive(targetRoom);
+    pos.set(hp[0], 1.72 + hp[2], hp[1]);
+    camera.lookAt(ht);
+  });
   function go(end, target, rate) {
     const path = geo.route(current(), end);
     if (!path) return false;
@@ -581,7 +591,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     $("headline").textContent = a.title;
     $("notes").textContent = a.commentary || "";
     $("collection").textContent =
-      a.room.title + (a.chartId ? " · " + a.unit : "");
+      a.room.title + (a.chartId && a.unit ? " · " + a.unit : "");
     $("briefing").hidden = !a.briefing;
     $("briefing").href = a.briefing || "";
     $("picture").classList.remove("zoom");

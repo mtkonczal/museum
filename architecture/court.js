@@ -21,35 +21,90 @@ export function court(layout, scene, renderer) {
   courtSeat(k);
   // The cloister shelters the portals and opens at the corners.
   for (const r of layout.rooms) {
-    // The oak-lined upper galleries have a deep, weather-facing stone skin.
+    // Express each upper gallery's interior architecture on its courtyard facade.
     if (r.decks) {
       const height = r.id === "gdp" ? 14 : 9,
         floor = r.decks[0][0];
       const bays = r.id === "gdp" ? 5 : 4;
-      box(
-        m.cement,
-        r.x,
-        (height + floor) / 2,
-        r.z + 0.13,
-        r.w,
-        height - floor,
-        0.21,
-      );
-      for (let j = 0; j <= bays; j++) {
-        const u = r.x + ((j - bays / 2) * (r.w - 0.54)) / bays;
-        box(
-          m.stone,
-          u,
-          (height + floor) / 2,
-          r.z + 0.51,
-          0.54,
-          height - floor,
-          0.9,
-        );
+      const spanH = height - floor;
+      const midY = (height + floor) / 2;
+      // Offset exterior upper facade outward so it never z-fights with interior walls.
+      box(m.cement, r.x, midY, r.z + 0.28, r.w, spanH, 0.16);
+      if (r.id === "gdp") {
+        // GDP: Calm monolithic board-formed concrete & travertine attic crowned by
+        // a stepped-back bronze-and-glass skylight lantern echoing the interior coffered roof.
+        const atticTop = 12.4;
+        const atticH = atticTop - floor;
+        const atticMid = (atticTop + floor) / 2;
+
+        // Clean monolithic concrete face framed by monumental travertine corner piers
+        box(m.cement, r.x, atticMid, r.z + 0.42, r.w - 1.4, atticH, 0.28);
+        for (const s of [-1, 1]) {
+          box(m.stone, r.x + s * (r.w / 2 - 0.55), atticMid, r.z + 0.56, 1.1, atticH, 0.72);
+          box(m.bronze, r.x + s * (r.w / 2 - 1.12), atticMid, r.z + 0.54, 0.06, atticH, 0.2);
+        }
+        // Subtle vertical architectural shadow reveals (not a busy waffle grid)
+        for (const dx of [-4.4, 0, 4.4]) {
+          box(m.bronze, r.x + dx, atticMid, r.z + 0.57, 0.055, atticH - 0.5, 0.05);
+        }
+        // Restrained recessed horizontal clerestory slot at mid-height (level 2/3 transition)
+        box(m.oak, r.x, floor + 4.35, r.z + 0.48, r.w - 2.3, 0.16, 0.34);
+        box(m.glass, r.x, floor + 3.85, r.z + 0.58, r.w - 2.3, 0.92, 0.04);
+        box(m.bronze, r.x, floor + 3.38, r.z + 0.62, r.w - 2.2, 0.08, 0.18);
+        box(m.bronze, r.x, floor + 4.32, r.z + 0.62, r.w - 2.2, 0.08, 0.18);
+        for (let lx = -r.w / 2 + 1.8; lx <= r.w / 2 - 1.8; lx += 1.54) {
+          box(m.bronze, r.x + lx, floor + 3.85, r.z + 0.64, 0.05, 0.94, 0.14);
+        }
+
+        // Crisp cantilevered honed travertine cornice with recessed bronze shadow-gap reveal
+        box(m.bronze, r.x, atticTop - 0.12, r.z + 0.62, r.w + 0.08, 0.16, 0.92);
+        box(m.stone, r.x, atticTop + 0.16, r.z + 0.72, r.w + 0.36, 0.42, 1.16);
+
+        // Stepped-back bronze-and-glass skylight lantern / monitor crown (y = 12.6 .. 15.5)
+        const lanW = r.w - 3.2;
+        const lanH = 2.75;
+        const lanBase = atticTop + 0.36;
+        const lanMid = lanBase + lanH / 2;
+        const lanZ = r.z - 0.75; // stepped back cleanly so the bronze-mullioned glazing reads from the pool
+        // Warm luminous skylight backing + crisp glass face
+        box(m.sky, r.x, lanMid, lanZ - 0.12, lanW - 0.24, lanH - 0.16, 0.08);
+        box(m.glass, r.x, lanMid, lanZ + 0.06, lanW - 0.16, lanH - 0.12, 0.04);
+        // Dark-bronze lantern frame & slender rhythmic vertical mullions
+        box(m.bronze, r.x, lanBase + 0.06, lanZ + 0.1, lanW + 0.12, 0.12, 0.24);
+        box(m.bronze, r.x, lanBase + lanH - 0.06, lanZ + 0.1, lanW + 0.12, 0.12, 0.24);
+        for (const s of [-1, 1]) {
+          box(m.bronze, r.x + s * (lanW / 2), lanMid, lanZ + 0.06, 0.14, lanH, 0.28);
+          // Side return walls of the lantern so it reads as a true 3D volume from oblique angles
+          box(m.cement, r.x + s * (lanW / 2), lanMid, lanZ - 4.2, 0.24, lanH, 8.4);
+        }
+        const mullions = 10;
+        for (let j = 1; j < mullions; j++) {
+          const mx = r.x - lanW / 2 + (j * lanW) / mullions;
+          box(m.bronze, mx, lanMid, lanZ + 0.12, 0.055, lanH - 0.1, 0.18);
+        }
+        // Cantilevered concrete & bronze lantern roof cap casting a crisp shadow
+        box(m.bronze, r.x, lanBase + lanH + 0.05, lanZ + 0.02, lanW + 0.36, 0.1, 0.42);
+        box(m.cement, r.x, lanBase + lanH + 0.24, lanZ - 4.0, lanW + 0.72, 0.32, 9.2);
+      } else {
+        // CPI: bright translucent clerestory ribbon behind vertical bronze louvers
+        // framed by travertine piers and a cantilevered concrete roof fascia.
+        box(m.sky, r.x, floor + 2.35, r.z + 0.38, r.w - 1.1, 2.7, 0.06);
+        box(m.glass, r.x, floor + 2.35, r.z + 0.46, r.w - 1.1, 2.7, 0.04);
+        box(m.bronze, r.x, floor + 1.0, r.z + 0.5, r.w - 0.8, 0.09, 0.16);
+        box(m.bronze, r.x, floor + 3.7, r.z + 0.5, r.w - 0.8, 0.09, 0.16);
+        // Slender vertical bronze brise-soleil louvers across clerestory
+        for (let lx = -r.w / 2 + 0.9; lx <= r.w / 2 - 0.9; lx += 0.72) {
+          box(m.bronze, r.x + lx, floor + 2.35, r.z + 0.64, 0.045, 2.68, 0.22);
+        }
+        // Travertine structural piers
+        for (let j = 0; j <= bays; j++) {
+          const u = r.x + ((j - bays / 2) * (r.w - 0.54)) / bays;
+          box(m.stone, u, midY, r.z + 0.6, r.w ? 0.54 : 0.54, spanH, 0.92);
+        }
+        // Clean shadow-gap fascia & cantilevered cornice
+        box(m.bronze, r.x, height - 0.2, r.z + 0.64, r.w + 0.04, 0.14, 0.98);
+        box(m.cement, r.x, height + 0.08, r.z + 0.72, r.w + 0.26, 0.38, 1.2);
       }
-      for (let y = floor; y < height; y += 4.2)
-        box(m.stone, r.x, y + 0.22, r.z + 0.5, r.w, 0.39, 0.92);
-      box(m.stone, r.x, height, r.z + 0.5, r.w, 0.35, 1.03);
     }
     const a = (r.turn * pi) / 2,
       dx = Math.cos(a),
@@ -79,28 +134,43 @@ export function court(layout, scene, renderer) {
     );
   }
   for (const [x, z, w, d] of [
-    [-20, -11, 0.18, 6],
-    [-20, 11, 0.18, 6],
-    [20, 0, 0.18, 1],
-    [0, -14, 1, 0.18],
-    [-3.75, 14, 0.5, 0.18],
-    [3.75, 14, 0.5, 0.18],
+    [-20, -11, 0.24, 6.4],
+    [-20, 11, 0.24, 6.4],
+    [20, -11, 0.24, 6.4],
+    [20, 11, 0.24, 6.4],
+    [-19.75, -14, 0.72, 0.42],
+    [19.75, -14, 0.72, 0.42],
+    [-19.75, 14, 0.72, 0.42],
+    [19.75, 14, 0.72, 0.42],
+    [0, -14, 1.1, 0.24],
+    [-3.75, 14, 0.6, 0.24],
+    [3.75, 14, 0.6, 0.24],
   ]) {
     box(m.stone, x, 2.25, z, w, 4.5, d);
   }
+  // Unify CPI and GDP above the colonnade (y = 4.5..9.0) with a continuous
+  // travertine structural pier aligned flush with the ground-floor pier at (0, -14)
+  // and CPI/GDP's facade piers (z = -13.42), tying CPI's cornice into GDP's mass.
+  box(m.stone, 0, 6.75, -13.42, 1.38, 4.5, 0.76);
+  box(m.bronze, 0, 8.8, -13.36, 1.42, 0.14, 0.98);
+  box(m.cement, 0, 9.08, -13.28, 1.46, 0.38, 1.2);
   box(m.stone, 0, -depth - 0.12, 0, 2 * X, 0.24, 2 * Z);
   for (let s of [-1, 1]) {
-    // Deep stone soffits over the promenade with open corner loggias.
+    // Deep coffered concrete entablature over the promenade with bronze fascia reveals.
     const span = c.walk - soffitInset;
-    box(m.cement, 0, 4.38, s * (Z + span / 2), 2 * X, 0.58, span);
-    box(m.cement, s * (X + span / 2), 4.38, 0, span, 0.58, 2 * Z);
+    box(m.cement, 0, 4.46, s * (Z + span / 2), 2 * X, 0.74, span);
+    box(m.cement, s * (X + span / 2), 4.46, 0, span, 0.74, 2 * Z);
+    box(m.bronze, 0, 4.1, s * (Z + 0.04), 2 * X, 0.07, 0.08);
+    box(m.bronze, s * (X + 0.04), 4.1, 0, 0.08, 0.07, 2 * Z);
     const half = 0.305;
     for (const x of [-15, -9, -3, 3, 9, 15]) {
       box(m.stone, x, 2.15, s * Z, 2 * half, 4.3, 0.72);
+      box(m.cement, x, 4.02, s * (Z + span / 2), 0.38, 0.18, span - 0.1);
       k.block(x, s * Z, 2 * half, 0.72);
     }
     for (const z of [-3, 3]) {
       box(m.stone, s * X, 2.15, z, 0.72, 4.3, 2 * half);
+      box(m.cement, s * (X + span / 2), 4.02, z, span - 0.1, 0.18, 0.38);
       k.block(s * X, z, 0.72, 2 * half);
     }
     // End the short western pane at the bridge reveal. The western
