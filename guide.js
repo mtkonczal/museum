@@ -3,7 +3,7 @@ import guide from "./curation/guide.json";
 const $ = (id) => document.getElementById(id);
 const stops = ["jobs", "jolts", "gdp", "cpi", "eci", "study", "terrace"];
 
-export function visitingGuide(rooms, travel, focus, stop, initial) {
+export function visitingGuide(rooms, travel, focus, stop) {
   const card = $("guide");
   let index = -1;
   const close = () => {
@@ -19,8 +19,6 @@ export function visitingGuide(rooms, travel, focus, stop, initial) {
       $("dusk").click();
     index = i;
     card.hidden = false;
-    $("intro").hidden = true;
-    $("stopText").hidden = false;
     $("stopCount").textContent = [
       i + 1,
       "of",
@@ -34,23 +32,20 @@ export function visitingGuide(rooms, travel, focus, stop, initial) {
     $("nextStop").textContent =
       i === stops.length - 1 ? "Finish" : "Next stop →";
   }
-  function intro() {
+  $("tour").onclick = () => {
+    $("map").close();
     stop();
-    index = -1;
-    card.hidden = false;
-    $("intro").hidden = false;
-    $("stopText").hidden = true;
-  }
-  $("guideButton").onclick = intro;
-  $("tour").onclick = () => show(0);
+    show(0);
+  };
   $("previousStop").onclick = () => show(index - 1);
   $("nextStop").onclick = () => show(index + 1);
-  $("wander").onclick = close;
   $("endTour").onclick = () => {
     stop();
     close();
   };
   $("releases").onclick = () => {
+    $("map").close();
+    stop();
     close();
     $("editions").showModal();
   };
@@ -67,12 +62,6 @@ export function visitingGuide(rooms, travel, focus, stop, initial) {
     };
     $("releaseList").append(button);
   }
-  if (
-    initial.id === "entry" &&
-    !location.hash &&
-    $("where").textContent === initial.title
-  )
-    intro();
-  for (const id of ["tour", "releases", "guideButton"]) $(id).disabled = false;
+  $("tour").disabled = $("releases").disabled = false;
   return close;
 }

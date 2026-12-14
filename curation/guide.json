@@ -1,7 +1,7 @@
 {
   "jobs": {
     "question": "Who’s working, and who’s looking for work?",
-    "text": "Follow the lights on the table. Each month, people lose jobs, find jobs, start looking or stop looking. The unemployment rate on the far wall can hold steady through millions of these transitions.",
+    "text": "At the foot of the stairs, compare the two surveys. The household survey on the left counts people. The payroll survey on the right counts jobs. Someone with two payroll jobs can count once on the left and twice on the right.",
     "lead": "jobs-payroll-revisions",
     "note": "Read across a single month to see how the payroll estimate changed as more employers reported. Then compare the first estimates across months."
   },

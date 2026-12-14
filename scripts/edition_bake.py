@@ -106,13 +106,6 @@ if name == 'jobs':
     for x in (-13.7,13.7):
         source('AREA',(x,-31,.98),(0,0,-1),130,3,24)
     source('AREA',(0,-9,7),(0,0,-1),400,9,16)
-    # Use a plain tabletop for contact shadow so monthly stocks stay editable.
-    op.mesh.primitive_cube_add(location=(0,-31,-1.35))
-    table = b.context.object
-    table.dimensions = (5.6,3.65,.22)
-    table.select_set(False)
-    b.context.view_layer.objects.active = obj
-    obj.select_set(True)
 elif name == 'cpi':
     for x in (-7,7):
         source('AREA',(x,-10,3.7),(0,0,-1),230,3,18)

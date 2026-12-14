@@ -86,7 +86,8 @@ export function promenade(k) {
         );
     }
   }
-  label("River Walk   →", -7.46, 1.5, 29.1, 2, 0.31, Math.PI / 2);
+  box(m.bronze, -7.46, 1.5, 29.1, 0.06, 0.46, 2.35);
+  label("←   River Walk", -7.42, 1.5, 29.1, 2, 0.31, Math.PI / 2, "#fff3d7");
   label("River Walk", 33.26, 3.73, -15.5, 2.25, 0.33, -Math.PI / 2);
   label("ECI Library", 34.02, 3.73, -15.5, 2.1, 0.33, Math.PI / 2);
   for (const [x, z] of lindens) {

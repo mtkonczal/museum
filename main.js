@@ -11,7 +11,17 @@ import { build } from "./architecture/rooms";
 import { chosenEdition, installShell, installed } from "./architecture/edition";
 import { court } from "./architecture/court";
 import { navigate } from "./navigation";
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+// Progress weights are milestones, not predicted download times.
+function progress(value, phase) {
+  document.querySelector("#loading progress").value = value;
+  document.querySelector("#percent").textContent = value + "%";
+  document.querySelector("#phase").textContent = phase;
+}
 async function open() {
+  document.getElementById("stage").inert = true;
+  await frame();
+  progress(4, "Preparing light");
   // Avoid evaluating the area-light integral for unused slots.
   T.ShaderChunk.lights_fragment_begin =
     T.ShaderChunk.lights_fragment_begin.replace(
@@ -98,6 +108,7 @@ async function open() {
   sun.position.set(26, 52, -80).add(sun.target.position);
   const skyLight = new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34);
   scene.add(sun, sun.target, skyLight);
+  progress(12, "Loading materials");
   const [layout] = await Promise.all([manifest(), surfaces()]);
   const rooms = layout.rooms;
   for (const r of rooms) {
@@ -109,6 +120,7 @@ async function open() {
     r.blocks = [];
     r.lights = [];
   }
+  progress(25, "Building Water Court");
   const water = court(layout, scene, renderer);
   const initial =
     rooms.find((r) => r.id === location.hash.slice(1)) ??
@@ -143,6 +155,21 @@ async function open() {
   ]);
   // Direct gallery links open on the finished exhibition.
   await approach(initial);
+  progress(40, "Preparing galleries");
+  let complete = 0;
+  const rest = rooms.filter((r) => r !== initial);
+  await Promise.all(
+    rest.map(async (r) => {
+      await raise(r);
+      progress(
+        40 + Math.round((36 * ++complete) / rest.length),
+        "Preparing galleries",
+      );
+    }),
+  );
+  renderer.shadowMap.needsUpdate = true;
+  document.body.dataset.rendered = installed.join(",");
+  progress(78, "Preparing lighting");
   // Three keys shader programs on light counts. Pad to the largest room
   // (the study and terrace lights), even in the courtyard.
   const spare = Array.from(
@@ -217,6 +244,7 @@ async function open() {
     dayFog = scene.fog.color.clone(),
     duskFog = new T.Color(0x5a5b78);
 
+  const look = new T.Vector3();
   const nearby = new Set();
   let last = performance.now();
   function draw(now) {
@@ -238,9 +266,13 @@ async function open() {
     // Productivity or ECI Library (and from the adjacent Water Court colonnade)
     // so the rear glass portals never pop in mid-room.
     const riverView =
+      (r?.id === "entry" &&
+        (depth > 6 || camera.getWorldDirection(look).z > -0.9)) ||
       r?.id === "study" ||
       r?.id === "eci" ||
-      (!r && camera.position.x > 2 && camera.position.z > -8);
+      (!r &&
+        ((camera.position.x > 2 && camera.position.z > -8) ||
+          (camera.position.z > 6 && camera.getWorldDirection(look).z > 0)));
     const goal = Number(evening && loaded);
     dusk.value +=
       (goal - dusk.value) *
@@ -318,31 +350,21 @@ async function open() {
     scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
     scene.fog.color.lerpColors(dayFog, duskFog, d);
     r?.animate?.(now / 1000, camera);
-    if (r?.id === "eci")
+    if (r?.id === "eci" || (riverView && r?.id === "entry"))
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
     water.value = reduced.matches ? 0 : now * 0.00015;
-    renderer.render(scene, r?.tableCamera ?? camera);
-    requestAnimationFrame(draw);
+    renderer.render(scene, camera);
+    if (document.body.dataset.ready) requestAnimationFrame(draw);
   }
+  progress(82, "Rendering the entrance");
   draw(last);
-  document.querySelector("#loading").remove();
-  await Promise.all(
-    rooms
-      .filter((r) => r !== initial)
-      .map(async (r) => {
-        await raise(r);
-        renderer.shadowMap.needsUpdate = true;
-      }),
-  );
-  document.body.dataset.rendered = installed.join(",");
-
+  await frame();
   if (import.meta.env.DEV && location.search.includes("captureShell")) {
     const { snapshot } = await import("./scripts/snapshot.js");
     window.captureShell = (id) => snapshot(scene, rooms, id);
   }
-  document.body.dataset.ready = "true";
-  window.dispatchEvent(new Event("museum-ready"));
-  // Upload offscreen maps incrementally while the visitor explores.
+  // Warm the already downloaded textures before revealing the scene.
+  progress(87, "Finishing surfaces");
   const maps = new Set();
   scene.traverse((o) => {
     if (!o.material) return;
@@ -350,12 +372,28 @@ async function open() {
       if (t?.isTexture && !t.isRenderTargetTexture && t.image) maps.add(t);
   });
   await renderer.compileAsync(scene, camera);
+  let count = 0,
+    start = performance.now();
   for (const t of maps) {
+    count++;
     if (renderer.properties.get(t).__version === t.version) continue;
-    await new Promise((resolve) => requestAnimationFrame(resolve));
     renderer.initTexture(t);
+    if (performance.now() - start > 10) {
+      progress(90 + Math.floor((9 * count) / maps.size), "Finishing surfaces");
+      await frame();
+      start = performance.now();
+    }
   }
   document.body.dataset.warm = "true";
+  progress(100, "Welcome");
+  await frame();
+  await frame();
+  document.querySelector("#loading").remove();
+  document.getElementById("stage").inert = false;
+  document.body.dataset.ready = "true";
+  last = performance.now();
+  requestAnimationFrame(draw);
+  window.dispatchEvent(new Event("museum-ready"));
 }
 open().catch((e) => {
   document.querySelector("#loading")?.remove();

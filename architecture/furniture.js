@@ -80,7 +80,58 @@ export function seating(k, r) {
   if (r.id === "gdp") bench(k, 2.15, 16.8, 2, hide);
 }
 
-// The relief is oriented like the visitor's view, with the court ahead.
+// Entry-local coordinates. The open pair of doors looks south down the
+// garden axis. The west opening in River Terrace is at world z 38..41.
+function garden({ box, label, rod }) {
+  const leaves = standard(0x526538, { roughness: 1 });
+  box(m.stone, 0, 3.97, 7, 7, 1.06, 0.28);
+  box(m.bronze, 0, 3.4, 7, 7, 0.1, 0.32);
+  box(m.bronze, 0, 3.05, 7, 3.4, 0.54, 0.19);
+  label("Garden Path", 0, 3.06, 6.89, 2.55, 0.32, Math.PI, "#fff3d7");
+  label("Macro Desk Museum", 0, 3.06, 7.11, 3.05, 0.32, 0, "#fff3d7");
+  box(m.cement, 0, 3.55, 8.35, 7.6, 0.23, 2.7);
+  box(m.glow, 0, 3.425, 9.5, 6, 0.025, 0.08);
+  box(m.stone, 0, -0.27, 19, 8, 0.43, 24);
+  for (let i = 0; i < 16; i++)
+    for (let j = 0; j < 4; j++)
+      box(m.floor, -3 + j * 2, -0.04, 7.75 + i * 1.5, 1.993, 0.08, 1.493);
+  for (const s of [-1, 1]) {
+    box(m.glass, s * 2.55, 1.7, 7, 1.7, 3.4, 0.05);
+    for (const x of [1.69, 3.39]) box(m.bronze, s * x, 1.7, 7, 0.11, 3.4, 0.18);
+    box(m.bronze, s * 2.55, 0.12, 7, 1.7, 0.24, 0.15);
+    box(m.glass, s * 1.69, 1.4, 7.84, 0.055, 2.8, 1.68);
+    box(m.bronze, s * 1.69, 1.4, 8.66, 0.1, 2.8, 0.09);
+    for (const y of [0.07, 2.75])
+      box(m.bronze, s * 1.69, y, 7.84, 0.11, 0.12, 1.68);
+    rod(m.brass, [s * 1.59, 0.75, 8.45], [s * 1.59, 1.6, 8.45], 0.03);
+    for (let i = 0; i < 3; i++) {
+      const x = s * 2.82,
+        z = 10 + 4 * i;
+      box(m.stone, x, 0.31, z, 1.75, 0.62, 3.85);
+      box(leaves, x, 0.69, z, 1.6, 0.2, 3.7);
+    }
+  }
+  box(m.stone, -3.96, 2.6, 13.5, 0.08, 5.2, 13);
+  // West spur, with a view past the temporary barrier to the next section.
+  for (const side of [-1, 1]) {
+    box(m.stone, -3.85, 0.61, 25.5 + side * 3.75, 0.3, 1.22, 3.5);
+    const edge = 25.5 + side * 2.15;
+    box(m.stone, -17, 0.46, edge, 26, 0.92, 0.3);
+    box(m.bronze, -17, 0.94, edge, 26, 0.04, 0.32);
+    for (let i = 0; i < 13; i++)
+      box(m.floor, -5 - i * 2, -0.04, 25.5 + side, 1.993, 0.08, 1.993);
+    box(m.bronze, -15.45, 0.59, 25.5 + side * 1.68, 0.13, 1.18, 0.13);
+  }
+  box(m.stone, -17, -0.27, 25.5, 26, 0.43, 4.6);
+  for (const y of [0.36, 1.04]) box(m.bronze, -15.45, y, 25.5, 0.1, 0.09, 4);
+  box(m.bronze, -15.36, 0.88, 25.5, 0.1, 0.56, 2.5);
+  label("Next version", -15.29, 0.88, 25.5, 2.12, 0.34, Math.PI / 2, "#fff3d7");
+  box(m.stone, 0, 0.61, 30.8, 8, 1.22, 0.4);
+  box(m.bronze, 0, 1.24, 30.8, 8, 0.055, 0.46);
+  box(m.stone, 3.85, 0.61, 20.75, 0.3, 1.22, 3.5);
+  label("←   River Terrace", 0, 0.89, 30.58, 2.9, 0.32, Math.PI);
+}
+
 export function welcome(k, layout) {
   // Close the 0.5 m slots between the lobby (outer walls at x = ±3.5) and the
   // study and JOLTS (walls at ±4). A recessed concrete reveal, set 0.3 m back
@@ -90,7 +141,7 @@ export function welcome(k, layout) {
   // The open space behind the lobby, between JOLTS and the study, keeps its
   // sight line from the north. Give it a floor, and face the study's west
   // side, which has no outer skin and showed the reading room through it.
-  k.box(m.stone, 0, -0.05, 13.03, 7.96, 0.1, 11.94);
+  garden(k);
   k.box(m.stone, 3.96, 2.6, 13.03, 0.08, 5.2, 11.94);
   // Line the short lobby independently of the old demo chart shadows.
   for (const s of [-1, 1]) {
@@ -119,6 +170,8 @@ export function welcome(k, layout) {
   }
   const c = layout.court;
   slab(stone, 0, 0, 2 * (c.x + c.walk), 2 * (c.z + c.walk), 0.012);
+  slab(stone, 0, 33, 8, 24, 0.012);
+  slab(stone, -10, 39.5, 12, 4, 0.012);
   slab(m.iron, 0, 0, 2 * c.pool[0], 2 * c.pool[1], 0.019);
   for (const r of layout.rooms) {
     const draw = (front, end, width) => {
@@ -154,24 +207,27 @@ export function welcome(k, layout) {
     "#35291f",
   );
   bench(k, 2.91, 3.6, 1.68, hide, -Math.PI / 2, true);
-  for (let i = 0; i < 3; i++) {
-    const h = 0.44 + i * 0.13;
-    k.box(m.oak, 2.87, h, 1.78, 0.44, 0.05, 0.44);
-    for (const s of [-1, 1])
-      for (const t of [-1, 1])
-        k.rod(
-          m.iron,
-          [2.87 + s * (0.2 + i * 0.043), h - 0.42, 1.78 + t * 0.19],
-          [2.87 + s * 0.15, h, 1.78 + t * 0.15],
-          0.016,
-        );
-  }
-  k.block(2.87, 1.78, 0.59, 0.47);
 }
 
 // Both original entry shells span 16 m. A future short bake already fits.
 export function fitEntrance(model, room) {
   if (room.id !== "entry") return;
   const size = new T.Box3().setFromObject(model).getSize(new T.Vector3());
+  // Both shells have a single flat rear wall. Keep the side walls and
+  // their baked UVs intact when replacing it with the glazed entrance.
+  model.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const g = mesh.geometry,
+      p = g.attributes.position;
+    const indices =
+      g.index?.array ?? Array.from({ length: p.count }, (_, i) => i);
+    const keep = [];
+    for (let i = 0; i < indices.length; i += 3) {
+      const tri = indices.slice(i, i + 3);
+      if (!tri.every((j) => Math.abs(p.getZ(j) - size.z) < 0.001))
+        keep.push(...tri);
+    }
+    if (keep.length !== indices.length) g.setIndex(keep);
+  });
   model.scale.z *= room.d / size.z;
 }

@@ -85,12 +85,11 @@ const facade = new T.ShaderMaterial({
  void main(){
    vec3 nn=normalize(n);
    vec3 col=tint;
+   // Leaf normals supply the flecks of light. Keep the shady side green.
    if(kind<-.5){
-     vec2 coord=world.xy+world.z*vec2(.47,-.64);
-     float leaves=texture2D(cloudNoise,coord*.075).r;
-     float clump=texture2D(cloudNoise,(world.zy-world.x*.32)*.018).r;
-     if(leaves+.65*clump<.78)discard;
-     col*=.28+1.45*leaves*clump;
+     // Light filters through both sides of a leaf.
+     nn.y=abs(nn.y);
+     col*=.78+.34*nn.y;
    }
    if(kind>.5 && abs(nn.y)<.1){
      bool glass=kind>1.5;
@@ -646,49 +645,115 @@ function river(parent) {
   return (t) => (mat.uniforms.time.value = t);
 }
 
-// The tree trunks sit inside the solid planters on the walk.
+// A single two-sided spray is shared by every nearby tree. Its leaves fit
+// inside a unit ball, so the crown can be bounded before placing instances.
+function leafSpray() {
+  const positions = [],
+    indices = [];
+  for (let i = 0; i < 44; i++) {
+    const az = i * 2.4,
+      h = (i + 0.5) / 22 - 1;
+    const radial = Math.sqrt(1 - h * h);
+    const direction = new T.Vector3(
+      radial * Math.cos(az),
+      h,
+      radial * Math.sin(az),
+    );
+    const center = direction
+      .clone()
+      .multiplyScalar(0.43 + 0.29 * Math.sin(az * 3.7) ** 2);
+    const tip = new T.Vector3(
+      Math.cos(az),
+      0.57 * Math.sin(i * 1.9),
+      Math.sin(az),
+    )
+      .normalize()
+      .multiplyScalar(0.23);
+    const width = new T.Vector3(
+      -Math.sin(az),
+      0.95 * Math.cos(i * 1.7),
+      Math.cos(az),
+    )
+      .normalize()
+      .multiplyScalar(0.136);
+    for (const offset of [
+      tip,
+      width,
+      tip.clone().negate(),
+      width.clone().negate(),
+    ])
+      positions.push(...center.clone().add(offset).toArray());
+    const j = i * 4;
+    indices.push(j, j + 1, j + 2, j, j + 2, j + 3);
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  // Reverse winding after computing normals to avoid cancelling them.
+  geo.setIndex(indices.concat(indices.slice().reverse()));
+  geo.setAttribute(
+    "uv",
+    new T.BufferAttribute(new Float32Array((positions.length / 3) * 2), 2),
+  );
+  return geo;
+}
+
 function esplanade(parent, rand) {
   const parts = batch(parent),
     box = parts.add;
-  const foliage = batch(parent, new T.IcosahedronGeometry(1, 1));
-  function linden(x, z) {
-    const y = walkY;
-    box(x, y + 1.8, z, 0.21, 3.6, 0.21, 0x68513c);
-    for (let i = 0; i < 5; i++) {
-      const a = i * 2.4;
-      box(
-        x + 0.48 * Math.sin(a),
-        y + 3.2,
-        z - 0.48 * Math.cos(a),
-        0.11,
-        2,
-        0.11,
-        0x534532,
-        Math.PI / 2 - a,
+  const wood = batch(parent, new T.CylinderGeometry(0.48, 1, 1, 7));
+  const foliage = batch(parent, leafSpray());
+  // Dimensions are in study-local metres. The narrow garden sits between
+  // JOLTS and the study. Limit the entire crown, not just the trunk.
+  function linden(x, z, y = walkY) {
+    const garden = y === 0;
+    const radius = garden ? 1.04 : 1.49;
+    const height = 4.65 + rand() * 0.65,
+      twist = rand() * Math.PI * 2;
+    wood.add(x, y + height * 0.5, z, 0.145, height, 0.145, 0x69503b, twist);
+    for (let j = 0; j < 9; j++) {
+      const angle = twist + j * 2.4;
+      const reach = radius * (0.32 + 0.34 * Math.sin(((j + 1) * Math.PI) / 10));
+      const dx = reach * Math.cos(angle),
+        dz = -reach * Math.sin(angle);
+      const fork = height - 2.78 + j * 0.24;
+      const rise = 1.32 + j * 0.068 + rand() * 0.36;
+      wood.add(
+        x + dx * 0.5,
+        y + fork + rise * 0.5,
+        z + dz * 0.5,
+        0.067,
+        Math.hypot(reach, rise),
+        0.067,
+        0x5d4633,
+        angle,
         0,
-        -0.58,
+        -Math.atan2(reach, rise),
       );
-    }
-    for (let i = 0; i < (x < -8 || z < -7 ? 45 : 96); i++) {
-      const a = i * 2.4,
-        b = rand() * 2 - 1,
-        r = Math.sqrt(1 - b * b) * rand() ** 0.35;
-      const size = 0.26 + 0.38 * rand();
-      const color = [0x40512a, 0x64772f, 0x82953e, 0x9ba643][
-        Math.floor((b + 1) * 1.45 + rand())
-      ];
-      foliage.add(
-        x + Math.sin(a) * r * 1.9,
-        y + 5.2 + b * 2.1,
-        z + Math.cos(a) * r * 1.9,
-        size,
-        size * (0.83 + rand() * 0.46),
-        size,
-        color,
-        a,
-        -1,
-        rand() * Math.PI,
-      );
+      for (let i = 0; i < 5; i++) {
+        const a = angle + i * 2.4;
+        const size = radius * (0.36 + rand() * 0.1);
+        const u = dx * 0.68 + 0.24 * radius * Math.cos(a);
+        const v = dz * 0.68 + 0.24 * radius * Math.sin(a);
+        const color = [0x405c37, 0x597539, 0x759342, 0x9ab356][
+          Math.floor((i + j * 0.55 + rand() * 2) / 2.8)
+        ];
+        foliage.add(
+          x + T.MathUtils.clamp(u, size - radius, radius - size),
+          y + fork + rise + (i - 2) * 0.34,
+          z +
+            T.MathUtils.clamp(v, size - radius, radius - size) *
+              (garden ? 1.8 : 1),
+          size,
+          0.69 + rand() * 0.17,
+          size,
+          color,
+          a,
+          -1,
+          0,
+        );
+      }
     }
   }
   for (const [x, z] of lindens) linden(x, z);
@@ -708,7 +773,9 @@ function esplanade(parent, rand) {
       if (i < 18) box(34 + reach / 2, h, -7 - u, reach, 0.67, 2.96, color);
     }
   }
-  for (let i = 0; i < 10; i++) {
+  // The first two bays overlap the Garden Path and the ECI stair landing.
+  // Start the background planting beyond both visitor routes.
+  for (let i = 2; i < 10; i++) {
     const u = 4 + i * 5.1;
     box(-8 - u, 0.32, 30, 5.1, 0.8, 2, 0xafa086);
     box(33, 0.32, -7 - u, 2, 0.8, 5.1, 0xafa086);
@@ -717,7 +784,11 @@ function esplanade(parent, rand) {
       linden(33, -7 - u);
     }
   }
+  // Match the two rows of entry planters in study-local coordinates.
+  for (const side of [-1, 1])
+    for (const z of [10, 14, 18]) linden(-12 + side * 2.82, z, 0);
   parts.finish();
+  wood.finish();
   foliage.finish();
 }
 

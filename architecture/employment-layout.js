@@ -10,8 +10,6 @@ export const hall = {
   stairFoot: 5.25,
   stairWidth: 5.6,
   center: 31,
-  tableWidth: 5.6,
-  tableDepth: 3.65,
   spring: 12,
   crown: 19,
   descent: 12,
@@ -24,7 +22,6 @@ export function setEmployment(room, catalog) {
   room.flights = [[0, h.descent, room.w, h.throat - h.descent, 0, h.floor, 14]];
   delete room.pit;
   room.history = { series: "UNRATE", wall: [0, 6.5, 20.6, 9.3] };
-  room.lab = catalog.lab;
   room.vintage = catalog.edition.reference_month;
   room.mounts = Array.from({ length: 20 }, (_, i) => {
     const id = "jobs-" + (i + 1),
@@ -47,7 +44,6 @@ export function employmentGround(r, u, v, height) {
   if (v < h.throat + 0.56 && x > r.w / 2 - 0.57) return null;
   if (v < h.throat)
     return h.floor * Math.max(0, (v - h.descent) / (h.throat - h.descent));
-  if (x < h.tableWidth / 2 + 0.25 && dz < h.tableDepth / 2 + 0.25) return null;
   if (x >= h.stairFoot && x <= h.edge && dz < h.stairWidth / 2 + 0.24) {
     if (dz > h.stairWidth / 2 - 0.25) return null;
     return (

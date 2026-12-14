@@ -4,7 +4,7 @@ import { pane, threshold } from "./glazing";
 import { Water } from "three/addons/objects/Water.js";
 import * as T from "three";
 import { kit } from "./tools";
-import { mats as m, standard, random, canvas } from "../materials";
+import { mats as m, standard, random, canvas, basic } from "../materials";
 const pi = Math.PI;
 export const soffitInset = 0.02;
 export function court(layout, scene, renderer) {
@@ -156,6 +156,21 @@ export function court(layout, scene, renderer) {
   box(m.bronze, 0, 8.8, -13.36, 1.42, 0.14, 0.98);
   box(m.cement, 0, 9.08, -13.28, 1.46, 0.38, 1.2);
   box(m.stone, 0, -depth - 0.12, 0, 2 * X, 0.24, 2 * Z);
+  // Carry each side tread around the corner to the matching end riser.
+  // Keep the infill separate so it also survives swapping in the baked shell.
+  const infill = m.stone.clone();
+  // Direct sun flattens the north risers. Grade the stone toward its joint
+  // with the tread below, leaving the actual shadows and texture visible.
+  const joint = canvas(2,64);
+  const fade = joint.createLinearGradient(0,0,0,64);
+  fade.addColorStop(0,"rgba(52,35,18,.14)");
+  fade.addColorStop(.75,"rgba(52,35,18,.21)");
+  fade.addColorStop(1,"rgba(52,35,18,.4)");
+  joint.fillStyle=fade;
+  joint.fillRect(0,0,2,64);
+  const shade = basic(0xffffff,{map:new T.CanvasTexture(joint.canvas),transparent:true,depthWrite:false,toneMapped:false});
+  for(let i=0;i<4;i++)
+    k.plane(shade,0,-(i+.5)*depth/4,-Z+i*.5+.003,2*X-i,depth/4);
   for (let s of [-1, 1]) {
     // Deep coffered concrete entablature over the promenade with bronze fascia reveals.
     const span = c.walk - soffitInset;
@@ -212,7 +227,11 @@ export function court(layout, scene, renderer) {
     );
     box(m.floor, s * (X + c.walk / 2), -0.13, 0, c.walk, 0.26, 2 * Z);
     for (let j = 0; j < 4; j++) {
-      let t = ((j + 1) * depth) / 4;
+      const t = ((j + 1) * depth) / 4;
+      const length = (3 - j) * 0.5;
+      if (length) for (const end of [-1, 1])
+        box(infill, s * (X - 0.25 - 0.5 * j), -t - 0.31,
+          end * (Z - 2 + length / 2), 0.5, 0.62, length);
       box(m.stone, 0, -t - 0.31, s * (Z - 0.25 - 0.5 * j), 2 * X, 0.62, 0.5);
       box(
         m.stone,

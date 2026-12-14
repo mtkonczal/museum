@@ -30,7 +30,7 @@ with sync_playwright() as p:
     if edition:
         ids=page.locator('body').get_attribute('data-rendered')
         print(ids,flush=True)
-        assert len(ids.split(','))==8
+        assert set(ids.split(',')) == {"jobs","entry","cpi"}
         assert not errors
 
     def visit(name,*args):
@@ -39,26 +39,10 @@ with sync_playwright() as p:
         assert abs(page.evaluate('state().p[2]')-args[2])<.03
     visit('hall',0,19,-2.1,0,32,4.85)
     visit('walking',0,26.8,-2.1,0,31,-1.1)
-    before=page.evaluate('state().p')
-    page.mouse.click(720,450)
-    page.wait_for_selector('#tableTools:not([hidden])',timeout=10000)
-    shot('table')
-    page.mouse.move(720,255)
-    page.mouse.wheel(0,-510)
-    page.mouse.down()
-    page.mouse.move(795,285)
-    page.mouse.up()
-    shot('detail')
-    page.locator('#resetTable').click()
-    page.keyboard.press('f')
-    page.wait_for_selector('#flows[open]',timeout=5000)
-    assert page.locator('#flows td').count()==12
-    shot('flows')
-    page.keyboard.press('Escape')
-    page.wait_for_selector('#flows[open]',state='detached')
-    page.keyboard.press('Escape')
-    page.wait_for_selector('#tableTools[hidden]',state='attached')
-    assert page.evaluate('state().p')==before
+    assert page.locator('#tableTools, #inspect, #flows').count()==0
+    visit('tablet',0,29.25,-2.1,0,31,-.98)
+    visit('left-sign',11.8,31,1.5,16,31,4.76)
+    visit('right-sign',-11.8,31,1.5,-16,31,4.76)
     visit('household',12.5,30,1.5,-8,33,3.8)
     visit('payroll',-12.5,32,1.5,10,29,4.2)
     visit('wall',-4.7,32,-2.1,0,44,5.8)

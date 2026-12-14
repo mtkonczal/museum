@@ -25,6 +25,12 @@ with sync_playwright() as p:
     assert not audit['errors'], audit
     assert all(v['width'] < .81 and v['bottom'] < .84 for v in page.evaluate('framing()'))
     shot('welcome')
+    assert page.is_hidden('#guide')
+    page.keyboard.press('m')
+    page.wait_for_selector('#plan #you')
+    page.keyboard.press('m')
+    assert page.is_hidden('#map')
+    page.click('#mapButton')
     page.click('#tour')
     for i, room in enumerate(['jobs','jolts','gdp','cpi','eci','study','terrace']):
         if i:
@@ -55,7 +61,7 @@ with sync_playwright() as p:
     page.keyboard.press('b')
     page.wait_for_function('state().eye>1.71')
     page.keyboard.press('n')
-    page.click('#guideButton')
+    page.keyboard.press('m')
     page.click('#releases')
     assert page.locator('#releaseList button').count() == 7
     page.get_by_text('Personal Consumption Expenditures',exact=False).first.click()

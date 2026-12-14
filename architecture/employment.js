@@ -3,7 +3,6 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { mats as m, standard, basic, canvas, ink } from "../materials";
 import { relief } from "./employment-relief";
 import { dusk } from "./sky";
-import { labor } from "./labor";
 import { installUnemployment } from "./history";
 const pi = Math.PI;
 
@@ -405,14 +404,17 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
         box(m.brass, s * (W - 0.39), 8.27, Z + side * 0.16, 0.028, 5.91, 0.04);
     }
     stairs(k, h, s);
+    // Bridge the projecting pier and its capital above the stair axis.
+    box(m.bronze, s * (W - 0.63), 4.76, z, 0.13, 0.66, 5.5);
     label(
       s > 0 ? "HOUSEHOLD SURVEY" : "PAYROLL SURVEY",
-      s * (W - 0.35),
-      4.72,
+      s * (W - 0.71),
+      4.76,
       z,
-      5.6,
-      0.52,
+      4.92,
+      0.41,
       yaw,
+      "#fff3d7",
     );
     for (const Z of [F + 0.24, D - 0.24])
       for (const X of [10.95, 15.4]) {
@@ -454,12 +456,10 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   label("E M P L O Y M E N T    S I T U A T I O N", 0, 5.75, 0.19, 11, 0.86);
   light(0, 13.5, z, 13, 21, 1.25);
   k.shadow(0, D, 2 * W, 0.4, f);
-  // Museum wayfinding & explanatory reading tablet at the arrival landing (z = 9.2):
-  // explains Population Survey (CPS, left) vs. Establishment Survey (CES, right),
-  // matching GDP's slanted accounting-identity tablet.
+  // A single reading station on the nave floor faces the arrival stair.
   const tabW = 2.65,
     tabH = 1.24,
-    tabZ = 9.2,
+    tabZ = h.center,
     tilt = -1.02;
   const ped = new T.BoxGeometry(tabW - 0.24, 1.0, 1.04);
   const pts = ped.attributes.position;
@@ -468,12 +468,12 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   }
   ped.computeVertexNormals();
   const pedMat = m.stone.clone();
-  const pedMesh = add(ped, pedMat, 0, 0, tabZ);
+  const pedMesh = add(ped, pedMat, 0, f, tabZ);
   pedMesh.rotation.y = pi;
   pedMesh.castShadow = pedMesh.receiveShadow = true;
-  box(m.bronze, 0, 0.08, tabZ, tabW - 0.18, 0.16, 1.08, pi);
+  box(m.bronze, 0, f + 0.08, tabZ, tabW - 0.18, 0.16, 1.08, pi);
   k.block(0, tabZ, tabW + 0.25, 1.38);
-  k.shadow(0, tabZ, tabW - 0.2, 1.05);
+  k.shadow(0, tabZ, tabW - 0.2, 1.05, f);
 
   const tc = canvas(2048, 960);
   tc.fillStyle = "#123c3e";
@@ -504,7 +504,7 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   tc.textAlign = "left";
   tc.fillStyle = "#f2cf83";
   tc.font = '600 44px Georgia, "Times New Roman", serif';
-  tc.fillText("←  POPULATION SURVEY (CPS)", 108, 308);
+  tc.fillText("←  HOUSEHOLD SURVEY (CPS)", 108, 308);
   tc.fillStyle = "rgba(255,248,232,0.78)";
   tc.font =
     '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -523,7 +523,7 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   tc.textAlign = "right";
   tc.fillStyle = "#f2cf83";
   tc.font = '600 44px Georgia, "Times New Roman", serif';
-  tc.fillText("ESTABLISHMENT SURVEY (CES)  →", 1940, 308);
+  tc.fillText("PAYROLL SURVEY (CES)  →", 1940, 308);
   tc.fillStyle = "rgba(255,248,232,0.78)";
   tc.font =
     '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -558,7 +558,7 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   const nVec = new T.Vector3(0, 0, 1).applyEuler(
     new T.Euler(tilt, pi, 0, "YXZ"),
   );
-  const tPos = new T.Vector3(0, 1.15, tabZ);
+  const tPos = new T.Vector3(0, f + 1.15, tabZ);
   const f1 = tPos.clone().addScaledVector(nVec, 0);
   box(m.bronze, f1.x, f1.y, f1.z, tabW + 0.14, tabH + 0.14, 0.085, pi, tilt);
   const f2 = tPos.clone().addScaledVector(nVec, 0.048);
@@ -575,6 +575,5 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
     tilt,
   );
 
-  labor(r, k, renderer);
   await Promise.all([...art, installUnemployment(r, k)]);
 }

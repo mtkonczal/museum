@@ -33,15 +33,23 @@ export async function terrace(room, renderer) {
 
   // Open-air overlook walls flanking the terrace room (v = 22.5 .. 31)
   for (const x of [-7.77, 9.8]) {
-    const first = x < 0 ? 22.5 : 25.7;
-    const count = x < 0 ? 6 : 4,
+    if(x<0){
+      wall(x,23.25,.59,1.5,4.4,m.stone);
+      wall(x,29,.59,4,4.4,m.stone);
+      box(m.stone,x,3.85,25.5,.59,1.1,3);
+      label("Garden Path", -7.46,3.78,25.5,2.4,.31, Math.PI/2);
+      continue;
+    }
+    const first = 25.7;
+    const count = 4,
       step = (31 - first) / count;
     for (let i = 0; i < count; i++)
       wall(x, first + (i + 0.5) * step, 0.59, step - 0.017, 4.4, m.stone);
     block(x, (31 + first) / 2, 0.59, 31 - first);
   }
   box(m.stone, 9.8, 3.85, 24.1, 0.59, 1.1, 3.2);
-  label("ECI Library   →", 9.484, 1.62, 26.7, 2.0, 0.29, -Math.PI / 2, "#483120");
+  box(m.bronze, 9.48, 1.62, 26.96, 0.06, 0.46, 2.35);
+  label("←   ECI Library", 9.44, 1.62, 26.96, 2, 0.29, -Math.PI / 2, "#fff3d7");
   label("River Terrace", 10.115, 3.7, 24.1, 2.45, 0.32, Math.PI / 2, "#483120");
 
   // Inner museum walls bounding the L-shaped covered loggia
@@ -67,7 +75,7 @@ export async function terrace(room, renderer) {
   }
 
   label("ECI Library   →", 20.5, 2.45, 22.68, 3.4, 0.3, 0, "#483120");
-  label("←   ECI Library", 26.2, 3.65, -14, 2.6, 0.3, Math.PI / 2, "#483120");
+  label("ECI Library", 26.2, 3.65, -14, 2.6, 0.3, Math.PI / 2, "#483120");
 
   // Coffered board-formed concrete ceiling slab over both legs of the loggia
   // South leg: u = 9.8..34.1, v = 22.5..31.0

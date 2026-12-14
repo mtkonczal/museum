@@ -36,11 +36,8 @@ export async function installGDP(room, k) {
     top = height - 1.74;
   const x = (i) => left + ((right - left) * i) / last;
   // The archived levels are already trillions. Only the spatial mapping is logarithmic.
-  const trends = [
-    fitTrend(values, start, 2002, 2007),
-    fitTrend(values, start, 2014, 2019),
-  ];
-  const ceiling = Math.max(31, ...values, ...trends.map((f) => f.level(last)));
+  const fit = fitTrend(values, start, 2002, 2007);
+  const ceiling = Math.max(31, ...values, fit.level(last));
   const y = (v) =>
     bottom + ((top - bottom) * Math.log(v / 7)) / Math.log(ceiling / 7);
   text("Real GDP", 0, height - 0.66, 0.58);
@@ -91,35 +88,25 @@ export async function installGDP(room, k) {
     roughness: 0.38,
     emissive: 0x694219,
   });
-  for (const [j, fit] of trends.entries()) {
-    const count = Math.ceil((x(last) - x(fit.from)) / 0.144);
-    const studs = new T.InstancedMesh(
-      new T.SphereGeometry(0.038, 12, 8),
-      brass,
-      count + 1,
+  const count = Math.ceil((x(last) - x(fit.from)) / 0.144);
+  const studs = new T.InstancedMesh(
+    new T.SphereGeometry(0.038, 12, 8),
+    brass,
+    count + 1,
+  );
+  for (let i = 0; i <= count; i++) {
+    const t = fit.from + ((last - fit.from) * i) / count;
+    const X = wall.position.x - x(t),
+      Y = wall.position.y + y(fit.level(t));
+    k.rod(bronze, [X, Y, room.d - 0.005], [X, Y, room.d - 0.14], 0.016);
+    studs.setMatrixAt(
+      i,
+      new T.Matrix4().makeTranslation(x(t), y(fit.level(t)), 0.142),
     );
-    for (let i = 0; i <= count; i++) {
-      const t = fit.from + ((last - fit.from) * i) / count;
-      const X = wall.position.x - x(t),
-        Y = wall.position.y + y(fit.level(t));
-      k.rod(bronze, [X, Y, room.d - 0.005], [X, Y, room.d - 0.14], 0.016);
-      studs.setMatrixAt(
-        i,
-        new T.Matrix4().makeTranslation(x(t), y(fit.level(t)), 0.142),
-      );
-    }
-    wall.add(studs);
-    const label = fit.first + "-" + fit.last + " trend";
-    if (j === 0)
-      text(
-        label,
-        x(fit.through) - 0.2,
-        y(fit.level(fit.from)) + 1.55,
-        0.204,
-        0.5,
-      );
-    else text(label, x(fit.through), y(fit.level(fit.from)) - 0.91, 0.204, 0.5);
   }
+  wall.add(studs);
+  const label = fit.first + "-" + fit.last + " trend";
+  text(label, x(fit.through) - 0.2, y(fit.level(fit.from)) + 1.55, 0.204, 0.5);
   finish();
   const line = bronze.clone();
   line.color.setHex(0xa66128);

@@ -48,12 +48,12 @@ footer {
 }
 header,
 nav {
-  top: 22px;
+  bottom: 18px;
 }
 header {
-  left: 26px;
-  padding: 11px 17px;
-  gap: 18px;
+  left: 18px;
+  padding: 10px 14px;
+  gap: 12px;
   pointer-events: none;
 }
 small {
@@ -65,24 +65,31 @@ small {
   margin-bottom: 4px;
 }
 strong {
-  font: 21px Georgia;
+  font: 17px Georgia;
 }
 #where {
   border-left: 1px solid #bbaa92;
-  padding: 6px 0 6px 17px;
-  font: 17px Georgia;
+  padding: 2px 0 2px 12px;
+  font: 15px Georgia;
 }
 nav {
-  right: 26px;
+  right: 18px;
 }
 nav button {
   display: flex;
-  gap: 10px;
+  gap: 7px;
+  padding: 11px 12px;
   align-items: center;
-  font-size: 14px;
+  font-size: 13px;
+}
+nav kbd {
+  margin: 0;
+}
+nav button + button {
+  padding-left: 6px;
 }
 footer {
-  bottom: 25px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -124,43 +131,171 @@ p {
 label {
   margin-right: 24px;
 }
+#loading [role="status"] {
+  width: min(380px, 82vw);
+  font: 22px Georgia;
+}
+#loading small {
+  margin-bottom: 18px;
+}
+#percent {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#loading progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 14px;
+  accent-color: #234b43;
+}
 #map {
-  margin: 0 0 0 auto;
-  max-height: 100vh;
-  height: 100vh;
-  width: min(790px, 96vw);
+  width: min(1060px, 151vh);
+  padding: 0;
+  background: #f8f3e6;
+  color: #233e37;
+  box-shadow: 0 22px 65px #140f0999;
+}
+#map::backdrop {
+  background: #17100977;
+}
+#map .close {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map[open] {
+    animation: unfold 0.32s ease-out;
+    transform-origin: 50% 100%;
+  }
+  @keyframes unfold {
+    from {
+      transform: perspective(1100px) translateY(35vh) rotateX(30deg);
+      opacity: 0;
+    }
+  }
+}
+.folio {
+  display: grid;
+  grid-template-columns: minmax(290px, 32%) 1fr;
+}
+.folio section {
+  padding: 30px 22px;
+  background: linear-gradient(90deg, transparent 93%, #654c2921);
+}
+.folio h1 {
+  font-size: 38px;
+  margin: 5px 0;
+}
+.folio p,
+figcaption {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+#directory button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid #c9c0ac;
+  font: 15px Georgia;
+  padding: 6px 0;
+  gap: 9px;
+}
+#directory span {
+  border-radius: 50%;
+  background: #234b43;
+  color: white;
+  text-align: center;
+  font: 12px/21px Georgia;
+  min-width: 21px;
+}
+.extras {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.extras button {
+  font-size: 12px;
+  padding: 9px 7px;
+}
+.folio figure {
+  margin: 0;
+  display: grid;
+  align-content: center;
+  padding: 32px 18px 10px;
+  background: linear-gradient(90deg, #72553115, #fff9 2%, transparent 8%);
 }
 #plan {
   width: 100%;
-  max-height: 69vh;
-}
-#plan g[tabindex] {
-  cursor: pointer;
-  fill: #ebe4d5;
-  stroke: #605849;
-  stroke-width: 0.18;
-}
-#plan g[tabindex]:hover,
-#plan g[tabindex]:focus {
-  fill: #d8c19e;
+  max-height: 74vh;
 }
 #plan text {
-  fill: #302a23;
-  stroke: none;
-  font: 1.42px Georgia;
-  pointer-events: none;
   text-anchor: middle;
+  font-family: Georgia, serif;
 }
-#map i {
-  display: inline-block;
-  background: #b9551b;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+#map,
+#map *,
+#mapButton {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-#map b {
-  margin-left: 20px;
-  color: #075864;
+#map button:focus-visible,
+#mapButton:focus-visible {
+  outline: 2px solid #765b34;
+  outline-offset: 2px;
+}
+#plan [data-id] {
+  cursor: pointer;
+  outline: none;
+}
+#plan [data-id]:focus-visible > g:last-child circle {
+  stroke: #98482c;
+  stroke-width: 0.55;
+}
+@media (max-width: 900px) {
+  #plan .caption {
+    display: none;
+  }
+}
+#plan [data-id]:is(.lit, :hover, :focus-visible) {
+  fill: #e7cfa4;
+  stroke: #7b5735;
+}
+#directory .lit {
+  background: #ead8b5;
+}
+figcaption {
+  text-align: center;
+  margin-top: 8px;
+}
+figcaption b {
+  color: #ba3921;
+}
+@media (max-width: 760px) {
+  .folio {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .folio figure {
+    padding: 34px 6px 0;
+    background: none;
+  }
+  .folio section {
+    padding: 12px 14px;
+    background: none;
+  }
+  .folio h1 {
+    font-size: 26px;
+  }
+  #directory {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  #directory button {
+    font-size: 13px;
+    min-height: 40px;
+  }
 }
 .pulse {
   animation: pulse 1.6s infinite;
@@ -210,21 +345,34 @@ output {
 @media (max-width: 760px) {
   header,
   nav {
-    top: 8px;
+    bottom: 8px;
   }
   header {
     left: 8px;
-    padding: 10px;
+    display: block;
+    padding: 6px 9px;
+    max-width: calc(100vw - 187px);
+  }
+  header strong {
+    font-size: 12px;
+  }
+  #where {
+    display: block;
+    font-size: 13px;
+    padding: 0;
+    border: 0;
   }
   nav {
     right: 8px;
   }
-  #where,
-  header small {
-    display: none;
+  nav button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 12px 6px;
   }
-  strong {
-    font-size: 16px;
+  nav kbd {
+    font-size: 11px;
+    padding: 2px 3px;
   }
   button {
     padding: 10px 8px;
@@ -247,12 +395,6 @@ output {
 .viewing header,
 .viewing nav {
   visibility: hidden;
-}
-#plan text {
-  font-size: 1.68px;
-}
-#plan g[data-id="entry"] text {
-  font-size: 1.46px;
 }
 #briefing {
   color: #0f5c66;
@@ -282,53 +424,10 @@ output {
   }
 }
 
-#flows {
-  width: 860px;
-  line-height: 1.5;
-}
-#flows a {
-  color: #0f5c66;
-}
-#flows table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-#flows td,
-#flows th {
-  text-align: right;
-  padding: 10px 7px;
-}
-#flows th:first-child {
-  text-align: left;
-}
-#flows thead {
-  border-block: 1px solid #8f8271;
-}
-#flows tbody {
-  border-bottom: 1px solid #8f8271;
-}
-#flows small {
-  letter-spacing: normal;
-  text-transform: none;
-  font-size: 14px;
-}
-.flowTable {
-  overflow: auto;
-}
-
-.inspecting #stage canvas {
-  cursor: grab;
-}
-.inspecting #stage canvas:active {
-  cursor: grabbing;
-}
-
 #guide {
   position: fixed;
   left: 26px;
-  bottom: 24px;
+  bottom: 77px;
   width: min(415px, 92vw);
   padding: 20px 22px 16px;
   background: #faf8f2f7;
@@ -367,17 +466,23 @@ output {
   border-top: 1px solid #d0c5b2;
   text-align: left;
 }
-body:has(#guide:not([hidden])) footer {
-  left: auto;
-  right: 26px;
-  transform: none;
-}
-@media (max-width: 940px) {
-  #guide {
-    bottom: 90px;
-    left: 12px;
+@media (max-width: 1280px) {
+  body:not(.viewing) footer {
+    bottom: 78px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+    max-width: 96vw;
   }
-  #where {
+  #guide {
+    bottom: 140px;
+    left: 12px;
+    max-height: calc(100dvh - 155px);
+    overflow: auto;
+  }
+}
+@media (max-width: 380px) {
+  header strong {
     display: none;
   }
 }

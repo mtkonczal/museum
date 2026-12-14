@@ -1,3 +1,4 @@
+import { floorplan } from "./floorplan";
 import { approach, original } from "./detail";
 import { visitingGuide } from "./guide";
 import { onWalk, walkY } from "./architecture/walk";
@@ -6,174 +7,7 @@ import { geography } from "./path";
 import { exportChart } from "./charts";
 const $ = (id) => document.getElementById(id),
   pi = Math.PI;
-function floorplan(layout, travel) {
-  const { rooms, court: c } = layout;
-  let svg = rect(0, 0, 2 * (c.x + c.walk), 2 * (c.z + c.walk), "#e6deca");
-  function rect(x, z, w, d, fill) {
-    return (
-      '<rect x="' +
-      (x - w / 2) +
-      '" y="' +
-      (z - d / 2) +
-      '" width="' +
-      w +
-      '" height="' +
-      d +
-      '" fill="' +
-      fill +
-      '"/>'
-    );
-  }
-  svg +=
-    rect(0, 0, c.x * 2, c.z * 2, "#d6c8b1") +
-    rect(0, 0, 2 * c.pool[0], 2 * c.pool[1], "#8eb9bb");
-  for (const [x, z] of c.stones) svg += rect(x, z, 1.65, 0.85, "#eee6d4");
-  svg +=
-    '<g tabindex="0" data-id="court"><rect x="-15" y="-9" width="30" height="18" fill="transparent"/><text y="0.5">Water Court</text></g>';
-  for (const r of rooms) {
-    const [x, z] = r.world(0, r.d / 2),
-      w = r.turn % 2 ? r.d : r.w,
-      h = r.turn % 2 ? r.w : r.d;
-    let words = {
-      jobs: "Employment|Situation",
-      jolts: "JOLTS",
-      entry: "Entrance",
-      pce: "Personal Income|& Outlays",
-      study: "Prices &|Productivity",
-      gdp: "GDP & PCE",
-      eci: "Employment|Cost Index",
-      cpi: "Consumer|Price Index",
-    }[r.id].split("|");
-    svg +=
-      '<g tabindex="0" role="button" data-id="' +
-      r.id +
-      '" transform="translate(' +
-      x +
-      " " +
-      z +
-      ')">' +
-      rect(0, 0, w, h, "inherit");
-    if (r.hall) {
-      const H = r.hall,
-        dz = H.center - r.d / 2;
-      svg += `<g transform="rotate(${-90 * r.turn})">`;
-      svg += rect(0, dz, H.width, H.depth - H.throat, "inherit");
-      for (const s of [-1, 1])
-        for (let j = 0; j < 12; j++)
-          svg += rect(
-            s * (H.stairFoot + ((H.edge - H.stairFoot) * j) / 12),
-            dz,
-            0.12,
-            H.stairWidth,
-            "#b9ab94",
-          );
-      svg += rect(0, dz, H.tableWidth, H.tableDepth, "#957852") + "</g>";
-    }
-    const [u, v] = r.world(r.door, 0);
-    svg += rect(
-      u - x,
-      v - z,
-      r.turn % 2 ? 0.5 : layout.opening,
-      r.turn % 2 ? layout.opening : 0.5,
-      "#e6deca",
-    );
-    if (r.partition) {
-      const [a, b, d, e] = r.partition,
-        [X, Z] = r.world(a, b);
-      svg += rect(
-        X - x,
-        Z - z,
-        r.turn % 2 ? e : d,
-        r.turn % 2 ? d : e,
-        "#a29784",
-      );
-    }
-    for (const [a, b, d, e] of r.flights || []) {
-      for (let j = 0; j < 10; j++) {
-        const [X, Z] = r.world(a, b + (j * e) / 10);
-        svg += rect(
-          X - x,
-          Z - z,
-          r.turn % 2 ? 0.11 : d,
-          r.turn % 2 ? d : 0.11,
-          "#b9ab94",
-        );
-      }
-    }
-    words.forEach(
-      (s, i) =>
-        (svg +=
-          '<text x="' +
-          (r.hall ? r.d / 2 - r.hall.throat / 2 + 2.6 : 0) +
-          '" y="' +
-          (i * 1.9 -
-            0.4 +
-            (r.partition ? (r.turn ? -2.9 : 4.8) : r.id === "gdp" ? -5.1 : 0)) +
-          '">' +
-          s +
-          "</text>"),
-    );
-    svg += "</g>";
-  }
-  const study = rooms.find((r) => r.id === "study");
-  const [tx, tz] = study.world(0, study.d);
-  svg +=
-    '<g tabindex="0" role="button" data-id="terrace" transform="translate(' +
-    tx +
-    " " +
-    tz +
-    ')">' +
-    rect(0, 1.75, 5.2, 3.5, "inherit") +
-    rect(1, 7.75, 18, 8.5, "inherit") +
-    rect(22, 7.75, 24, 8.5, "inherit") +
-    rect(10, 5.1, 0.5, 3.2, "#e6deca") +
-    rect(0, 0, 3.4, 0.5, "#e6deca") +
-    rect(0, 3.5, 3.4, 0.5, "#e6deca") +
-    '<text y="8.5">River Terrace</text></g>' +
-    '<g tabindex="0" role="button" aria-label="River Terrace near ECI" data-id="return">' +
-    rect(tx + 30, tz - 16.75, 8, 40.5, "inherit") +
-    rect(tx + 26, tz - 33, 0.5, 3.3, "#e6deca") +
-    "</g>";
-  svg += `<g tabindex="0" role="button" data-id="walk" transform="translate(${tx} ${tz})">
-    ${rect(17, 16, 50, 8, "inherit")}${rect(38, -12.5, 8, 49, "inherit")}
-    <text x="15" y="16.6">River Walk</text>
-    <path stroke="#998b78" stroke-width=".32" d="M-7 13h2.2 M-7 14h2.2 M-7 15h2.2 M35 -35.5v2 M36 -35.5v2 M37 -35.5v2"/>
-  </g>`;
-  const corners = rooms.flatMap((r) =>
-    [-1, 1].flatMap((s) => [
-      r.world((s * r.w) / 2, 0),
-      r.world((s * (r.hall?.width ?? r.w)) / 2, r.d),
-    ]),
-  );
-  corners.push([tx + 42, tz + 20]);
-  const ranges = [0, 1].map((i) => {
-    const coords = corners.map((p) => p[i]);
-    return [Math.min(...coords) - 2, Math.max(...coords) + 2];
-  });
-  const [[left, right], [top, bottom]] = ranges;
-  $("plan").setAttribute(
-    "viewBox",
-    [left, top, right - left, bottom - top].join(" "),
-  );
-  $("plan").innerHTML =
-    svg +
-    '<path id="you" fill="#075864" stroke="white" stroke-width=".18" pointer-events="none" d="M0 -1.5L1 1L0 .6L-1 1Z"/>';
-  for (let el of $("plan").querySelectorAll("g[data-id]")) {
-    el.onclick = () => {
-      if (!document.body.dataset.ready) return;
-      $("map").close();
-      travel(
-        rooms.find((r) => r.id === el.dataset.id),
-        el.dataset.id === "terrace" || el.dataset.id === "return",
-        el.dataset.id === "return",
-        el.dataset.id === "walk",
-      );
-    };
-    el.onkeydown = (e) => {
-      if (e.key === "Enter") el.onclick();
-    };
-  }
-}
+
 export function navigate(layout, camera, renderer, scene, initial) {
   const { rooms } = layout,
     canvas = renderer.domElement,
@@ -204,7 +38,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     );
   }
   function nearbySeat() {
-    if (selected || inspection || route.length) return;
+    if (selected || route.length) return;
 
     const area = here ?? layout.court;
     const [x, z] = area.local ? area.local(pos.x, pos.z) : [pos.x, pos.z];
@@ -225,7 +59,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     return nearest;
   }
   function sit(place) {
-    if (!place || inspection) return;
+    if (!place) return;
     // Finish the rise before planning a second seat from the standing point.
     if (offset) {
       pos.addScaledVector(shift, offset);
@@ -281,7 +115,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
     leaveGuide();
-    closeTable();
+    drag = null;
     selected = null;
     stop();
     approach(targetRoom);
@@ -308,11 +142,12 @@ export function navigate(layout, camera, renderer, scene, initial) {
     }
     return true;
   }
-  function travel(r, terrace, east, walk) {
+  function travel(r, terrace, east, walk, garden) {
     approach(terrace || walk ? study : r);
-    closeTable();
+    drag = null;
     selected = null;
-    if (walk)
+    if (garden) go([0, 27, 0], new T.Vector3(0, 1.5, 44), 12);
+    else if (walk)
       go(
         [...study.world(38, 36), walkY],
         new T.Vector3(study.x + 49, 0.45, study.z + 40),
@@ -329,14 +164,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
     else go(...arrive(r), 18);
   }
   let leaveGuide = () => {};
-  floorplan(layout, (...args) => {
-    leaveGuide();
-    travel(...args);
-  });
   window.addEventListener(
     "museum-ready",
     () => {
-      leaveGuide = visitingGuide(rooms, travel, focus, stop, initial);
+      leaveGuide = visitingGuide(rooms, travel, focus, stop);
       if (initial.id === "jobs") {
         const side = new URLSearchParams(location.search).get("relief");
         const id =
@@ -349,78 +180,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
       }
     },
     { once: true },
-  );
-  // A separate inspection camera leaves the walking position unchanged.
-  let inspection = null;
-  function closeTable() {
-    inspection = null;
-    drag = null;
-    document.body.classList.remove("inspecting");
-    $("tableTools").hidden = true;
-  }
-  function inspect() {
-    if (!here?.hall) return;
-    leaveGuide();
-    stop();
-    keys.clear();
-    if (document.pointerLockElement) document.exitPointerLock();
-    inspection = {
-      offsetX: 0,
-      offsetZ: 0,
-      azimuth: 0,
-      pitch: 0.86,
-      distance: 5.95,
-      room: here,
-    };
-    document.body.classList.add("inspecting");
-    $("browse").hidden = $("view").hidden = $("inspect").hidden = true;
-    $("reliefs").hidden = true;
-    $("tableTools").hidden = false;
-  }
-  $("inspect").onclick = $("resetTable").onclick = inspect;
-  $("numbers").onclick = () => $("flows").showModal();
-  $("leaveTable").onclick = closeTable;
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      if (!inspection) return;
-      e.preventDefault();
-      const { room, distance } = inspection;
-      if (!room.tableCamera) return;
-      inspection.distance = T.MathUtils.clamp(
-        inspection.distance * Math.exp(e.deltaY * 0.001),
-        1.65,
-        8,
-      );
-      // Keep the point beneath the cursor stationary on the relief plane.
-      const ray = new T.Raycaster();
-      ray.setFromCamera(
-        {
-          x: (2 * e.clientX) / innerWidth - 1,
-          y: 1 - (2 * e.clientY) / innerHeight,
-        },
-        room.tableCamera,
-      );
-      const hit = ray.ray.intersectPlane(
-        new T.Plane(new T.Vector3(0, 1, 0), -room.hall.floor - 1),
-        new T.Vector3(),
-      );
-      if (!hit) return;
-      const [u, v] = room.local(hit.x, hit.z);
-      const shift = 1 - inspection.distance / distance;
-      inspection.offsetX = T.MathUtils.clamp(
-        inspection.offsetX + shift * (u - inspection.offsetX),
-        -room.hall.tableWidth / 2,
-        room.hall.tableWidth / 2,
-      );
-      inspection.offsetZ = T.MathUtils.clamp(
-        inspection.offsetZ +
-          shift * (v - room.hall.center - inspection.offsetZ),
-        -room.hall.tableDepth / 2,
-        room.hall.tableDepth / 2,
-      );
-    },
-    { passive: false },
   );
   function nearest() {
     // The first View at a curated arrival follows editorial order. Once the
@@ -547,8 +306,34 @@ export function navigate(layout, camera, renderer, scene, initial) {
             errors.push("balcony stair " + s);
         }
         if (geo.ground(...r.world(0, h.center), h.floor) !== null)
-          errors.push("relief collision");
+          errors.push("Survey tablet collision");
+        if (
+          geo.ground(...r.world(0, 9.2)) !== 0 ||
+          geo.ground(...r.world(2.3, h.center), h.floor) !== h.floor
+        )
+          errors.push("Former display obstruction");
       }
+      if (geo.ground(2.87, 15.78) !== 0)
+        errors.push("Entrance aisle obstruction");
+      const spur = [-14.8, 39.5, 0],
+        junction = [0, 39.5, 0];
+      if (
+        !geo.line(junction, spur) ||
+        !geo.line(spur, junction) ||
+        geo.ground(-15.5, 39.5) !== null ||
+        geo.ground(-8, 37.6) !== null
+      )
+        errors.push("Garden Path spur");
+      const path = [
+        [0, 19, 0],
+        [0, 39, 0],
+        [7, 39, 0],
+      ];
+      for (let i = 1; i < path.length; i++)
+        if (!geo.line(path[i - 1], path[i]) || !geo.line(path[i], path[i - 1]))
+          errors.push("Garden Path obstruction");
+      if (geo.ground(0, 45) !== null || geo.ground(2, 21) !== null)
+        errors.push("Garden boundary");
       if (!geo.line([c.bridge, 8, -c.depth / 2], [c.bridge, -8, -c.depth / 2]))
         errors.push("bridge obstruction");
       for (const r of rooms) {
@@ -627,11 +412,14 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!a) return;
     reading = a;
     $("picture").replaceChildren();
-    original(a).then(image => {
-      if (reading === a) $("picture").replaceChildren(image);
-    }).catch(() => {
-      if (reading === a) $("status").textContent = "Chart unavailable. Reopen to retry.";
-    });
+    original(a)
+      .then((image) => {
+        if (reading === a) $("picture").replaceChildren(image);
+      })
+      .catch(() => {
+        if (reading === a)
+          $("status").textContent = "Chart unavailable. Reopen to retry.";
+      });
     $("headline").textContent = a.title;
     $("notes").textContent = [a.interpretation, a.commentary]
       .filter(Boolean)
@@ -674,8 +462,19 @@ export function navigate(layout, camera, renderer, scene, initial) {
   $("read").onclick = () => reader(selected);
   $("libraryRead").onclick = () => reader(here.charts.find((a) => a.featured));
   $("view").onclick = () => focus(nearest());
-  $("mapButton").onclick = () => $("map").showModal();
-  $("helpButton").onclick = () => $("help").showModal();
+  $("mapButton").onclick = () => {
+    if (!$("you"))
+      floorplan(layout, (...args) => {
+        leaveGuide();
+        travel(...args);
+      });
+    $("mapLocation").textContent = $("where").textContent;
+    $("map").showModal();
+  };
+  $("helpButton").onclick = () => {
+    $("map").close();
+    $("help").showModal();
+  };
   document
     .querySelectorAll(".close")
     .forEach((b) => (b.onclick = () => b.parentElement.close()));
@@ -683,7 +482,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     clearTimeout(timer);
     document.body.classList.remove("idle");
     timer = setTimeout(() => {
-      if (!selected && !inspection) document.body.classList.add("idle");
+      if (!selected) document.body.classList.add("idle");
     }, 6500);
   }
   wake();
@@ -691,30 +490,19 @@ export function navigate(layout, camera, renderer, scene, initial) {
   window.onkeydown = (e) => {
     wake();
     const k = e.key.toLowerCase();
+    if (!document.body.dataset.ready || (k === "m" && e.repeat)) return;
     if (document.querySelector("dialog[open]")) {
       if (k === "m") $("map").close();
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (k === "enter" && e.target.closest?.("button") && !selected) return;
-    if (["w", "a", "s", "d", "v", "t", "b", "l"].includes(k)) leaveGuide();
-    if (k === "b" && !inspection && !e.repeat) {
+    if (["w", "a", "s", "d", "v", "b", "l"].includes(k)) leaveGuide();
+    if (k === "b" && !e.repeat) {
       toggleSeat();
       return;
     }
     if (seat && ["w", "a", "s", "d", "escape"].includes(k)) stand();
-    if (k === "t" && !e.repeat && here?.hall) {
-      inspection ? closeTable() : inspect();
-      return;
-    }
-    if (inspection) {
-      if (k === "escape") closeTable();
-      if (k === "f") $("flows").showModal();
-      if (k === "m") $("mapButton").click();
-      if (k === "arrowleft" || k === "arrowright")
-        inspection.azimuth += k === "arrowleft" ? -0.1 : 0.1;
-      return;
-    }
     if (
       ["w", "a", "s", "d", "q", "e", "shift"].includes(k) ||
       (!selected && k.startsWith("arrow"))
@@ -728,10 +516,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
       if (document.pointerLockElement) document.exitPointerLock();
       else if (canvas.requestPointerLock)
         canvas.requestPointerLock()?.catch(() => {});
-    }
-    if (k === "f" && here?.hall) {
-      if (document.pointerLockElement) document.exitPointerLock();
-      $("flows").showModal();
     }
     if (k === "escape") {
       leaveGuide();
@@ -781,16 +565,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!drag) return;
     if (!drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4)
       return;
-    if (inspection) {
-      inspection.azimuth += (e.clientX - drag[0]) * 0.006;
-      inspection.pitch = T.MathUtils.clamp(
-        inspection.pitch + (e.clientY - drag[1]) * 0.005,
-        0.22,
-        1.54,
-      );
-      drag = [e.clientX, e.clientY, true];
-      return;
-    }
     stop();
     camera.rotation.y +=
       (e.clientX - drag[0]) * 0.004 * ($("ix").checked ? 1 : -1);
@@ -814,10 +588,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
       return;
     }
     drag = null;
-    if (inspection) {
-      drag = null;
-      return;
-    }
     const ray = new T.Raycaster();
     ray.setFromCamera(
       {
@@ -828,11 +598,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
     );
     const hit = ray
       .intersectObjects(scene.children, true)
-      .find((h) => h.object.userData.labor || !h.object.material.transparent);
+      .find((h) => !h.object.material.transparent);
     const place =
       hit?.object.userData.seat ?? hit?.object.userData.seats?.[hit.instanceId];
     if (place) return sit(place);
-    if (hit?.object.userData.labor) return inspect();
     if (!hit) return;
     if (hit.object.userData.chart) return reader(hit.object.userData.chart);
     const { x, y, z } = hit.point,
@@ -850,30 +619,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
   let turn = 0,
     tilt = 0;
   return (dt) => {
-    if (inspection) {
-      const { room, azimuth, pitch, distance } = inspection;
-      const c = (room.tableCamera ??= new T.PerspectiveCamera(
-        43,
-        1,
-        0.03,
-        150,
-      ));
-      c.aspect = camera.aspect;
-      c.updateProjectionMatrix();
-      const x = inspection.offsetX,
-        z = room.hall.center + inspection.offsetZ;
-      const y = room.hall.floor + 1;
-      const d = distance * Math.max(1, 1.56 / c.aspect);
-      c.position.set(
-        x + d * Math.sin(azimuth) * Math.cos(pitch),
-        y + d * Math.sin(pitch),
-        z - d * Math.cos(azimuth) * Math.cos(pitch),
-      );
-      room.group.localToWorld(c.position);
-      c.lookAt(room.group.localToWorld(new T.Vector3(x, y, z)));
-      return room;
-    }
-    if (here?.tableCamera) here.tableCamera = null;
     // Navigate from the clear floor in front of the bench. Apply the
     // seated eye offset only for rendering so paths never start in stone.
     pos.y += offset * 0.5;
@@ -954,19 +699,21 @@ export function navigate(layout, camera, renderer, scene, initial) {
     offset = T.MathUtils.clamp(offset + (lower ? 1 : -1) * dt * 1.7, 0, 1);
     pos.y -= offset * 0.5;
     pos.addScaledVector(shift, -offset);
-    const title = outside()
-      ? onWalk(...study.local(pos.x, pos.z))
-        ? "River Walk"
-        : "River Terrace"
-      : here
-        ? here.title +
-          floorName +
-          (here.vintage || here.id === "entry" ? "" : " · Demo")
-        : "Water Court";
+    const title =
+      here?.id === "entry" && pos.z > here.z + here.d
+        ? "Garden Path"
+        : outside()
+          ? onWalk(...study.local(pos.x, pos.z))
+            ? "River Walk"
+            : "River Terrace"
+          : here
+            ? here.title +
+              floorName +
+              (here.vintage || here.id === "entry" ? "" : " · Demo")
+            : "Water Court";
     if ($("where").textContent !== title) $("where").textContent = title;
     document.body.classList.toggle("viewing", !!selected);
     $("browse").hidden = !selected;
-    $("inspect").hidden = !here?.hall || !!selected;
     $("reliefs").hidden =
       !here?.hall || !!selected || !here.charts.some((a) => a.relief);
     $("across").hidden =

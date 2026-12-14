@@ -9,24 +9,26 @@
   </head>
   <body style="margin: 0">
     <main id="stage"></main>
-    <div id="loading">Opening the museum…</div>
+    <div id="loading">
+      <div role="status">
+        <small>Macro Desk Museum</small>
+        <div>
+          <span id="phase">Opening the museum</span>
+          <span id="percent">0%</span>
+        </div>
+        <progress
+          aria-label="Opening the museum"
+          max="100"
+          value="0"
+        ></progress>
+      </div>
+    </div>
     <header>
       <strong>Macro Desk Museum</strong>
       <span id="where"></span>
     </header>
     <section id="guide" hidden aria-label="Visitor guide">
-      <div id="intro">
-        <small>Visitor guide</small>
-        <h1>Explore the U.S. economy</h1>
-        <p>
-          Drag to look around. Click the floor to walk, or choose a gallery on
-          the floor plan.
-        </p>
-        <button id="tour">Take the tour</button>
-        <button id="releases">Latest releases</button>
-        <button id="wander">Wander freely</button>
-      </div>
-      <div id="stopText" hidden>
+      <div id="stopText">
         <button id="endTour" class="closeTour" aria-label="Leave tour">
           ×
         </button>
@@ -49,21 +51,12 @@
       <div id="releaseList"></div>
     </dialog>
     <nav>
-      <button id="guideButton" disabled>Guide</button>
-      <button id="dusk"><kbd>N</kbd> <span>Dusk</span></button>
-      <button id="mapButton" title="Floor plan (M)">
-        <svg
-          width="22"
-          height="19"
-          viewBox="0 0 24 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.45"
-        >
-          <path d="M1 4L8 1L16 4L23 1V16L16 19L8 16L1 19Z M8 1V16 M16 4V19" />
-        </svg>
-        Floor plan</button
-      ><button id="helpButton">Controls</button>
+      <button id="dusk" aria-keyshortcuts="N">
+        <kbd>N</kbd> <span>Dusk</span>
+      </button>
+      <button id="mapButton" aria-keyshortcuts="M" aria-haspopup="dialog">
+        <kbd>M</kbd> Floor map
+      </button>
     </nav>
     <footer>
       <button id="libraryRead" hidden>Read about compensation</button>
@@ -72,25 +65,39 @@
       <button id="sit" hidden>
         <kbd>B</kbd> <span id="seatAction">Sit on bench</span>
       </button>
-      <button id="inspect" hidden><kbd>T</kbd> Labor table</button>
-      <section id="tableTools" hidden>
-        <button id="resetTable">Overview</button>
-        <button id="numbers"><kbd>F</kbd> Flow counts</button>
-        <button id="leaveTable">Return to hall</button>
-      </section>
       <section hidden id="browse">
         <button id="back" aria-label="Previous chart">←</button
         ><button id="read"></button
         ><button id="next" aria-label="Next chart">→</button
-        ><button id="across" hidden>Across the hall</button><button id="leave">Wander</button>
+        ><button id="across" hidden>Across the hall</button
+        ><button id="leave">Wander</button>
       </section>
     </footer>
-    <dialog id="map">
-      <button class="close" aria-label="Close">×</button>
-      <h1>Floor plan</h1>
-      <p>Select a gallery to travel there.</p>
-      <svg id="plan"></svg>
-      <p><b>▲</b> Your position</p>
+    <dialog id="map" aria-labelledby="mapTitle">
+      <button class="close" aria-label="Close map">×</button>
+      <div class="folio">
+        <section>
+          <small>Macro Desk Museum</small>
+          <h1 id="mapTitle">Floor map</h1>
+          <p>Choose a destination to visit.</p>
+          <div id="directory"></div>
+          <div class="extras">
+            <button id="tour" disabled>Take the tour</button>
+            <button id="releases" disabled>Latest releases</button>
+            <button id="helpButton">Controls</button>
+          </div>
+        </section>
+        <figure>
+          <svg
+            id="plan"
+            viewBox="-70 -45 133 105"
+            aria-label="Museum floor map"
+          ></svg>
+          <figcaption>
+            <b>▲</b> You are here · <span id="mapLocation"></span>
+          </figcaption>
+        </figure>
+      </div>
     </dialog>
     <dialog id="help">
       <button class="close" aria-label="Close">×</button>
@@ -102,65 +109,22 @@
         move faster.
       </p>
       <p>
-        Enter River Terrace through Prices &amp; Productivity or ECI. Take
-        either staircase down to River Walk. Click any bench or press B when the
-        seating prompt appears. Look around as usual. Press B, Escape, or walk
-        to stand up. Press N anywhere to switch between daylight and dusk.
+        Walk out the front doors and follow Garden Path to the left for River
+        Terrace. You can also enter through Prices &amp; Productivity or ECI.
+        Take either staircase down to River Walk. Click any bench or press B
+        when the seating prompt appears. Look around as usual. Press B, Escape,
+        or walk to stand up. Press N anywhere to switch between daylight and
+        dusk.
       </p>
       <p>
         Press M to travel between galleries. Walking or dragging cancels a trip.
       </p>
       <p>
-        In Employment, click the model or press T to inspect the labor table.
-        Drag to turn it, scroll to zoom, and press F for the flow counts. Press
-        V to focus on an exhibit. Use ← and → to browse the room. Click a chart
-        or press Enter to read it. Escape steps back.
+        Press V to focus on an exhibit. Use ← and → to browse the room. Click a
+        chart or press Enter to read it. Escape steps back.
       </p>
       <label><input type="checkbox" id="ix" /> Invert X</label>
       <label><input type="checkbox" id="iy" /> Invert Y</label>
-    </dialog>
-    <dialog id="flows" aria-labelledby="flowTitle">
-      <button class="close" aria-label="Close">×</button>
-      <h1 id="flowTitle"></h1>
-      <p>
-        Each district’s land area represents its share of the civilian
-        noninstitutional population age 16 and older. A district twice as large
-        represents twice as many people. Buildings and terrain are decorative.
-      </p>
-      <p>
-        Follow the moving lights from one group to another. Wider colored lanes
-        mean more people changed status. One light per second represents 500,000
-        people moving in that direction during the month.
-      </p>
-      <div class="flowTable">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Group</th>
-              <th scope="col">People this month</th>
-              <th scope="col">Moved to employment</th>
-              <th scope="col">Moved to unemployment</th>
-              <th scope="col">Left the labor force</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p>
-        Read each row from left to right. The first number counts people in that
-        group this month. The others count people who moved from that group last
-        month to a different one this month. These flows use people observed in
-        both months, so they may not fully explain changes in the totals.
-      </p>
-      <small></small>
-      <p>
-        <a
-          href="https://mtkonczal.github.io/working_questions/lab/labor-market/"
-          target="_blank"
-          rel="noopener"
-          >Explore the labor market in Working Questions</a
-        >
-      </p>
     </dialog>
     <dialog id="reader">
       <button class="close" aria-label="Close">×</button>

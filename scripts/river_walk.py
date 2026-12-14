@@ -66,7 +66,7 @@ with sync_playwright() as p:
     assert page.evaluate('state().room=="eci"')
     page.keyboard.press('m')
     shot('map')
-    page.locator('[data-id="walk"] text').click()
+    page.locator('[data-id="walk"] text:not(.caption)').click()
     wait()
     shot('overlook')
     assert page.inner_text('#where')=='River Walk'

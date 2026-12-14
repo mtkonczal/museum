@@ -25,6 +25,13 @@ export function geography({ rooms, court: c, opening }) {
     return rooms.find((r) => {
       let [u, v] = r.local(x, z);
       if (
+        r.id === "entry" &&
+        v > r.d &&
+        v <= 31 &&
+        (Math.abs(u) < 4 || (u >= -16 && u <= -4 && Math.abs(v - 25.5) <= 2))
+      )
+        return true;
+      if (
         r.id === "study" &&
         (onWalk(u, v) ||
           (u >= -8 && u <= 34 && v >= 22.5 && v <= 31) ||
@@ -68,6 +75,13 @@ export function geography({ rooms, court: c, opening }) {
     const r = room(x, z);
     if (!r) return null;
     const [u, v] = r.local(x, z);
+    if (r.id === "entry" && v >= r.d - 0.36) {
+      if (v < 9 && Math.abs(u) > 1.31) return null;
+      if (v >= 9 && v < 20.3 && Math.abs(u) > 1.69) return null;
+      if (u < -3.43) return u >= -15 && Math.abs(v - 25.5) <= 1.7 ? 0 : null;
+      if (v > 30.3 || (u > 3.43 && (v < 24.3 || v > 26.7))) return null;
+      return 0;
+    }
     if (r.id === "study" && (u >= 8 || v >= 22.5)) {
       if (onWalk(u, v))
         return blocked(r.blocks, u, v) ? null : walkHeight(u, v);
