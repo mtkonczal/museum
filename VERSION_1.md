@@ -19,9 +19,9 @@ python3 scripts/pack_dusk.py
 
 ## Employment entrance
 
-Use **Entrance reliefs** in Employment and **Across the hall** to switch sides. Open `?relief=payroll#jobs` or `?dusk&relief=people#jobs` for a direct view. Enter opens the original release chart and its downloads.
+Use **View exhibits** on arrival in Employment and **Across the hall** to switch sides. Open `?relief=payroll#jobs` or `?dusk&relief=people#jobs` for a direct view. Enter opens the original release chart and its downloads.
 
-The household wall draws the seasonally adjusted employment-population ratio for ages 25 to 54 from `jobs-4` (`epop_pct`). The scale begins at the printed lower bound. Missing months break the brass contour, including October 2025. The payroll wall draws seasonally adjusted monthly changes in thousands from `jobs-1` (`sa_1st`). Each bar uses that month's first estimate. The headline converts thousands to jobs. The original Reader chart also includes revisions.
+The household wall draws the seasonally adjusted employment-population ratio for ages 25 to 54 from `jobs-4` (`epop_pct`). The scale begins at the printed lower bound. Missing months break the brass contour, including October 2025. The payroll wall draws seasonally adjusted monthly changes in thousands from `jobs-1`. Each bar uses the latest available estimate in that edition, taking `sa_3rd`, then `sa_2nd`, then `sa_1st` in order of availability. The headline converts thousands to jobs. The original Reader chart also includes revisions.
 
 After a release update, check the wall scale, month labels and Reader against the new CSVs. The reliefs assume a single calendar year of payroll changes and a multiyear household series. Review the placement and labels before changing these two slots.
 

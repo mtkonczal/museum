@@ -209,7 +209,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     function pose(dist) {
       const x = a.obj.position.x + Math.sin(a.yaw) * dist,
         z = a.obj.position.z + Math.cos(a.yaw) * dist;
-      return [...r.world(x, z), a.tilt ? 0 : a.obj.position.y - 1.75];
+      return [...r.world(x, z), a.tilt || a.relief ? 0 : a.obj.position.y - 1.75];
     }
     let dist = Math.min(0.76 * a.w, ideal);
     while (dist < ideal) {
@@ -454,9 +454,13 @@ export function navigate(layout, camera, renderer, scene, initial) {
     };
   $("back").onclick = () => cycle(-1);
   $("next").onclick = () => cycle(1);
-  $("reliefs").onclick = () => focus(here.charts.find((a) => a.relief));
-  $("across").onclick = () =>
-    focus(selected.room.charts.find((a) => a.relief && a !== selected));
+  function opposite() {
+    if (!selected?.relief || !selected.room.hall) return;
+    return selected.room.charts.find(
+      (a) => a.relief && a !== selected && a.obj.position.z === selected.obj.position.z,
+    );
+  }
+  $("across").onclick = () => focus(opposite());
   $("leave").onclick = stop;
   $("picture").onclick = () => $("picture").classList.toggle("zoom");
   $("read").onclick = () => reader(selected);
@@ -714,11 +718,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if ($("where").textContent !== title) $("where").textContent = title;
     document.body.classList.toggle("viewing", !!selected);
     $("browse").hidden = !selected;
-    $("reliefs").hidden =
-      !here?.hall || !!selected || !here.charts.some((a) => a.relief);
-    $("across").hidden =
-      !selected?.relief ||
-      !selected.room.charts.some((a) => a.relief && a !== selected);
+    $("across").hidden = !opposite();
     $("view").hidden = !!selected || !here?.charts.length || outside();
     $("libraryRead").hidden = !(lower && here?.id === "eci");
     $("sit").hidden = !seat && !nearbySeat();

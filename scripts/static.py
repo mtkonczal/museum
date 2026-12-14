@@ -1,10 +1,14 @@
 """Check a build using only a static server mounted at /museum/."""
 import http.server, threading,tempfile,shutil,pathlib,functools
 from playwright.sync_api import sync_playwright
+# Chrome opens a burst of concurrent requests for the room textures.
+class PreviewServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 64
+
 with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  shutil.copytree('dist',pathlib.Path(tmp)/'museum')
  handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=tmp)
- server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler)
+ server=PreviewServer(('127.0.0.1',0),handler)
  threading.Thread(target=server.serve_forever,daemon=True).start()
  browser=p.chromium.launch(channel='chrome')
  page=browser.new_page()
@@ -37,10 +41,18 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
  page.keyboard.press('n')
  page.wait_for_selector('body[data-dusk-ready]')
  assert sorted(url.split('/')[-1] for url in requests if '/dusk/' in url)==['cpi.jpg','entry.jpg','gdp.jpg','jobs.jpg']
- page.click('#leave')
- page.click('#reliefs')
+ assert page.locator('#reliefs').count()==0
+ assert '(fast travel)' in page.text_content('#mapButton')
  page.wait_for_selector('#across:visible')
  assert page.inner_text('#read').startswith('1 /')
+ page.click('#next')
+ page.wait_for_function("document.querySelector('#read').textContent.startsWith('2 /')")
+ page.click('#across')
+ page.wait_for_function("document.querySelector('#read').textContent.startsWith('3 /')")
+ page.click('#across')
+ page.wait_for_function("document.querySelector('#read').textContent.startsWith('2 /')")
+ page.click('#back')
+ page.wait_for_function("document.querySelector('#read').textContent.startsWith('1 /')")
  page.click('#across')
  page.wait_for_function("document.querySelector('#read').textContent.startsWith('4 /')")
  page.click('#read')

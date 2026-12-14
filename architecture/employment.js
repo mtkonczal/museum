@@ -277,7 +277,10 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
     if (["jobs-prime-age", "jobs-payroll-revisions"].includes(first.chartId))
       art.push(relief(first, r, renderer, s));
     else mount(s > 0 ? 3 : 0, s * (w - 0.19), 3, yaw, 4.05);
-    mount(s > 0 ? 1 : 2, s * (w - 0.19), 9, yaw, 4.05);
+    const second = r.mounts[s > 0 ? 1 : 2];
+    if (["jobs-unemployment-rate", "jobs-wage-momentum"].includes(second.chartId))
+      art.push(relief(second, r, renderer, s, 9));
+    else mount(s > 0 ? 1 : 2, s * (w - 0.19), 9, yaw, 4.05);
     for (let j = 0; j <= 3; j++)
       box(m.stone, s * (w - 0.09), (7.45 + f) / 2, j * 6, 0.48, 7.45 - f, 0.49);
     // Long side galleries with clear views across the nave.

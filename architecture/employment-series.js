@@ -1,4 +1,4 @@
-// The two pinned Working Questions exports have only ISO dates and numeric
+// These pinned Working Questions exports have only ISO dates and numeric
 // fields. Reject other layouts rather than guessing the column or vintage.
 export function series(csv, field, vintage) {
   const [head, ...rows] = csv.trim().split(/\r?\n/);
@@ -35,4 +35,16 @@ export function series(csv, field, vintage) {
   )
     throw Error("Check Employment calendar and vintage for " + field);
   return result;
+}
+
+// The release CSV is in thousands. Revisions can be zero or negative,
+// so only an absent estimate permits fallback to the prior release.
+export function latestPayroll(csv, vintage) {
+  const [first, second, third] = ["sa_1st", "sa_2nd", "sa_3rd"].map((field) =>
+    series(csv, field, vintage),
+  );
+  return first.map((p, i) => ({
+    ...p,
+    value: third[i].value ?? second[i].value ?? p.value,
+  }));
 }

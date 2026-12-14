@@ -73,12 +73,15 @@ export async function joltsGallery(k, r, renderer, art, vaultFn, opening) {
   // Standard Kimbell lunette, skylight baffles, concrete ribs, and vault area lights
   vaultFn(k, r, opening);
 
-  // Hang the 6 JOLTS charts cleanly centered INSIDE the 4m structural bays
+  // Span the first two bays just in front of the projecting concrete rib.
+  const { relief } = await import("./employment-relief.js");
+  await relief(r.mounts[0], r, renderer, 1, 4, 7.38, 0.24);
+  // Keep the five smaller charts inside the remaining structural bays.
   // (vault ribs sit at z = 0, 4, 8, 12, 16, 20; bays center at 6, 10, 14)
   const allCharts = r.mounts ?? r.charts;
   const zSlots = [6.0, 10.0, 14.0];
   allCharts.slice(0, 6).forEach((c, i) => {
-    if (!c) return;
+    if (!c || i === 0) return;
     const isLeft = i < 3;
     art(i, isLeft ? W - 0.14 : -W + 0.14, zSlots[i % 3], isLeft ? -Math.PI / 2 : Math.PI / 2, 2.42);
   });

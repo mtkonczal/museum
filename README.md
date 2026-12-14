@@ -79,7 +79,7 @@ The script reads the sibling checkout without changing it, verifies the publishe
 
 ## Employment entrance reliefs
 
-Choose **Entrance reliefs** in Employment, then **Across the hall** to compare jobs with people. Press Enter for the original exhibit. [Open monthly payrolls locally](http://localhost:5173/?relief=payroll#jobs) or [see prime-age employment at dusk](http://localhost:5173/?dusk&relief=people#jobs). See [the data definitions and lighting rebuild](VERSION_1.md).
+Choose **View exhibits** on arrival in Employment, then **Across the hall** to compare jobs with people. Press Enter for the original exhibit. [Open monthly payrolls locally](http://localhost:5173/?relief=payroll#jobs) or [see prime-age employment at dusk](http://localhost:5173/?dusk&relief=people#jobs). See [the data definitions and lighting rebuild](VERSION_1.md).
 
 ## Employment hall proof
 

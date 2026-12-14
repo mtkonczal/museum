@@ -6,7 +6,7 @@ Keep the wall lettering, source lines, chart reader and downloads consistent acr
 
 ## Employment | Railway terminal
 
-The two entrance reliefs pair walnut ribs and brass edging for prime-age employment with teal inlays for monthly payroll changes. The wall text explains how a worker with two jobs appears in the two surveys. Keep the household series gap and identify payroll bars as first estimates.
+The two entrance reliefs pair walnut ribs and brass edging for prime-age employment with teal inlays for monthly payroll changes. The wall text explains how a worker with two jobs appears in the two surveys. Keep the household series gap and use the latest available payroll estimate for each month.
 
 ## GDP | Civic architecture
 

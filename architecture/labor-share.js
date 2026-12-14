@@ -28,10 +28,26 @@ export async function laborShareWall(k, r, renderer, pbr) {
   // Monolithic honed travertine upper & backing wall
   const stoneMat = pbr ? pbr.floor.clone() : m.stone;
   if (pbr) stoneMat.color.setHex(0xf3e7d6);
-  box(stoneMat, wallX + 0.05, wallH / 2, (zStart + zEnd) / 2, 0.1, wallH, spanZ + 0.4);
+  box(
+    stoneMat,
+    wallX + 0.05,
+    wallH / 2,
+    (zStart + zEnd) / 2,
+    0.1,
+    wallH,
+    spanZ + 0.4,
+  );
 
   // Continuous dark-bronze datum plinth along the base
-  box(m.bronze, wallX - 0.055, plinthH / 2, (zStart + zEnd) / 2, 0.11, plinthH, spanZ + 0.1);
+  box(
+    m.bronze,
+    wallX - 0.055,
+    plinthH / 2,
+    (zStart + zEnd) / 2,
+    0.11,
+    plinthH,
+    spanZ + 0.1,
+  );
 
   // Map quarterly index -> Z (1947 on left/near door zStart, 2026 on right/near river zEnd)
   // Map percent [48% .. 70%] -> Y [plinthH .. 3.88]
@@ -39,21 +55,20 @@ export async function laborShareWall(k, r, renderer, pbr) {
     pMax = 70;
   const yBase = plinthH,
     yTop = 3.88;
-  const toZ = (i) => zStart + .68 + ((i + 0.5) / n) * (spanZ-.68);
+  const toZ = (i) => zStart + 0.68 + ((i + 0.5) / n) * (spanZ - 0.68);
   const toY = (pct) => yBase + ((pct - pMin) / (pMax - pMin)) * (yTop - yBase);
 
   // 319 instanced vertical fluted smoked-walnut ribs rising from the bronze plinth
-  const ribPitch = (spanZ-.68) / n;
-  const ribW = ribPitch * 0.72;
+  const ribPitch = (spanZ - 0.68) / n;
+  const ribW = ribPitch * 0.94;
   const ribDepth = 0.075;
-  const walnutMat = pbr
-    ? pbr.oak.clone()
-    : standard(0x6b4228, { roughness: 0.62 });
-  if (pbr) {
-    walnutMat.color.setHex(0x6e4328);
-    walnutMat.roughness = 0.64;
-  }
-
+  // One strip of veneer per quarter. Its upper edge always follows the
+  // published observation, even where the surface is charred.
+  const walnutMat = standard(0x71402a);
+  const veneer = new T.BufferGeometry();
+  const vertices = [],
+    uv = [],
+    indices = [];
   const ribGeo = new T.BoxGeometry(ribDepth, 1, ribW);
   const ribs = new T.InstancedMesh(ribGeo, walnutMat, n);
   ribs.castShadow = true;
@@ -65,9 +80,46 @@ export async function laborShareWall(k, r, renderer, pbr) {
     dummy.scale.set(1, h, 1);
     dummy.updateMatrix();
     ribs.setMatrixAt(i, dummy.matrix);
+    const x = wallX - ribDepth - 0.006;
+    const left = toZ(i) - ribW / 2,
+      right = left + ribW;
+    vertices.push(
+      x,
+      yBase,
+      left,
+      x,
+      yBase,
+      right,
+      x,
+      yBase + h,
+      right,
+      x,
+      yBase + h,
+      left,
+    );
+    const j = i * 4;
+    indices.push(j, j + 1, j + 2, j, j + 2, j + 3);
+    uv.push(i / n, 0, (i + 1) / n, 0, (i + 1) / n, 1, i / n, 1);
   }
   ribs.instanceMatrix.needsUpdate = true;
   r.group.add(ribs);
+  veneer.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  veneer.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  veneer.setIndex(indices);
+  veneer.computeVertexNormals();
+  const grain = scorchedWood(pts);
+  grain.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  r.group.add(
+    new T.Mesh(
+      veneer,
+      standard(0xffffff, {
+        map: grain,
+        emissiveMap: grain,
+        emissive: 0x888888,
+        roughness: 0.72,
+      }),
+    ),
+  );
 
   // Continuous cast-bronze undulating horizon curve capping the walnut ribs
   const curvePts = pts.map(
@@ -76,7 +128,7 @@ export async function laborShareWall(k, r, renderer, pbr) {
   const spline = new T.CatmullRomCurve3(curvePts, false, "centripetal", 0.25);
   const tube = new T.Mesh(
     new T.TubeGeometry(spline, n * 2, 0.026, 8, false),
-    standard(0x4a3525, { roughness: 0.34, metalness: 0.78 }),
+    standard(0xd39851, { emissive: 0x765022, roughness: 0.4, metalness: 0.5 }),
   );
   tube.castShadow = true;
   r.group.add(tube);
@@ -91,24 +143,39 @@ export async function laborShareWall(k, r, renderer, pbr) {
   ctx.fillStyle = "#3a2b1f";
   ctx.font = '600 84px Georgia, "Times New Roman", serif';
   ctx.textAlign = "left";
-  ctx.fillText("THE LABOR SHARE", 125, 118);
+  ctx.fillText("THE LABOR SHARE", 125, 96);
 
   ctx.fillStyle = "#5c4938";
-  ctx.font = '400 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font =
+    '400 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(
-    `Nonfarm business income · Seasonally adjusted · ${data.start} – ${data.end} · BLS (${data.release})`,
+    `Nonfarm business income · Quarterly · Seasonally adjusted · Scale starts at 48% · ${data.start} – ${data.end} · BLS (${data.release})`,
     128,
-    168,
+    151,
   );
 
-  ctx.fillText("Quarterly labor share · Scale starts at 48%",128,214);
+  ctx.font = "36px Georgia";
+  ctx.fillStyle = "#352316";
+  ctx.fillText(
+    "From 1950 through 1999, workers received about 63 cents of each dollar on average.",
+    128,
+    202,
+  );
+  ctx.fillText(
+    "The wood begins to char in 2000. Even with rebounds, labor’s share averaged less in the years that followed.",
+    128,
+    247,
+    2320,
+  );
   // Latest value callout on the far right
   ctx.textAlign = "right";
   ctx.fillStyle = "#0f5c6e";
-  ctx.font = '600 64px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font =
+    '600 64px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(`${data.latest.toFixed(1)}%`, texW - 60, 128);
   ctx.fillStyle = "#5c4938";
-  ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font =
+    '400 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText(data.end, texW - 60, 166);
 
   // Minimal left percentage axis & ticks (50%, 60%, 70%)
@@ -121,7 +188,8 @@ export async function laborShareWall(k, r, renderer, pbr) {
   ctx.stroke();
 
   ctx.fillStyle = "#3a2b1f";
-  ctx.font = '500 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font =
+    '500 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = "right";
   for (const pct of [48, 55, 60, 65, 70]) {
     const cy = toCanvasY(toY(pct));
@@ -129,7 +197,7 @@ export async function laborShareWall(k, r, renderer, pbr) {
     ctx.moveTo(78, cy);
     ctx.lineTo(96, cy);
     ctx.stroke();
-    ctx.fillText(pct + "%", 90, cy + (pct===48 ? -6 : 11), 80);
+    ctx.fillText(pct + "%", 90, cy + (pct === 48 ? -6 : 11), 80);
   }
 
   const labelTex = new T.CanvasTexture(ctx.canvas);
@@ -154,7 +222,7 @@ export async function laborShareWall(k, r, renderer, pbr) {
   for (let i = 0; i < n; i++) {
     const [yr, q] = pts[i];
     if (q === 1 && yr % 10 === 0) {
-      const px = (toZ(i)-zStart)/spanZ * pW;
+      const px = ((toZ(i) - zStart) / spanZ) * pW;
       pCtx.fillText(String(yr), px, 82);
     }
   }
@@ -168,4 +236,64 @@ export async function laborShareWall(k, r, renderer, pbr) {
   plinthPlane.position.set(wallX - 0.112, plinthH / 2, (zStart + zEnd) / 2);
   plinthPlane.rotation.y = -Math.PI / 2;
   r.group.add(plinthPlane);
+}
+
+// Generate the grain and fissures locally, once. Time controls the extent
+// of the burn, independently of quarter-to-quarter changes in the share.
+function scorchedWood(pts) {
+  const w = pts.length * 10,
+    h = 560,
+    g = canvas(w, h);
+  let seed = 1950;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pixels = g.createImageData(w, h);
+  for (const [i, [year, q]] of pts.entries()) {
+    const age = Math.max(0, year + (q - 1) / 4 - 2000);
+    const tint = rand() * 24 - 12;
+    const phase = rand() * 6;
+    for (let u = 0; u < 10; u++) {
+      const x = i * 10 + u;
+      for (let y = 0; y < h; y++) {
+        const grain =
+          9 * Math.sin(u * 2.7 + phase + Math.sin(y / 70 + phase) * 2) +
+          rand() * 12 -
+          6;
+        const wood = tint + grain + (u === 0 ? 19 : u === 9 ? -21 : 0);
+        const front =
+          age * 0.075 -
+          y / h +
+          0.11 * Math.sin(x / 19) +
+          0.065 * Math.sin(x / 4 + y / 72) +
+          grain * 0.005;
+        const burn = age ? Math.min(1, Math.max(0, front * 3.8)) : 0;
+        const embers = 4 * burn * (1 - burn);
+        const ash =
+          26 + grain * 0.7 + tint * 0.46 + Math.sin(x / 8 + y / 63) * 5;
+        const j = 4 * (y * w + x);
+        pixels.data[j] = (170 + wood) * (1 - burn) + ash * burn + 65 * embers;
+        pixels.data[j + 1] =
+          (97 + wood * 0.8) * (1 - burn) + ash * 0.91 * burn + 5 * embers;
+        pixels.data[j + 2] =
+          (44 + wood * 0.52) * (1 - burn) + ash * 0.89 * burn;
+        pixels.data[j + 3] = 255;
+      }
+    }
+  }
+  g.putImageData(pixels, 0, 0);
+  const start = pts.findIndex(([year]) => year >= 2000) * 10;
+  for (let i = 0; i < 1150; i++) {
+    let x = start + rand() * (w - start),
+      y = rand() * h;
+    if (y / h > (x - start) / 145) continue;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let j = 0; j < 5; j++)
+      g.lineTo((x += rand() * 7 - 2), (y += rand() * 13));
+    g.strokeStyle = rand() < 0.08 ? "#d86226" : "#030202aa";
+    g.lineWidth = rand() * 2 + 0.6;
+    g.stroke();
+  }
+  const tex = new T.CanvasTexture(g.canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  return tex;
 }

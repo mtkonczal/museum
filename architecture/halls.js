@@ -259,10 +259,8 @@ export function modernHall(r, k, art, plinth, opening) {
         box(m.glow, 0.5 + s * 6.3, 8.93, z, 0.075, 0.06, 0.46);
     }
     light(0.5, 8.85, 11, 9, 10, 3.3, 0xfffafa);
-    // Above the lead frame (top at 3.28 m), below the overlook.
-    label("Consumer Price Index", -W + 0.12, 4.02, 13, 6.4, 0.56, pi / 2);
-    art(0, -W + 0.16, 13, pi / 2, 4.15);
-    art(1, -W + 0.16, 7.85, pi / 2, 3.4);
+    // Keep the title below the soffit and above both stone panels.
+    label("Consumer Price Index", -W + 0.18, 3.73, 11.1, 5, 0.37, pi / 2);
     for (let j = 0; j < 2; j++) art(2 + j, 2.87 + j * 4.12, 0.16, 0, 3.36);
     // The two rear demo mounts have given way to the CPI installation.
     for (let j = 0; j < 3; j++)

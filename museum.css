@@ -82,6 +82,16 @@ nav button {
   align-items: center;
   font-size: 13px;
 }
+#mapButton {
+  padding-block: 7px;
+  white-space: nowrap;
+}
+#mapButton span span {
+  display: block;
+  font-size: 0.85em;
+  color: #65523e;
+  margin-top: 1px;
+}
 nav kbd {
   margin: 0;
 }
