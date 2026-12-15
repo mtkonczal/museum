@@ -265,6 +265,14 @@ export function modernHall(r, k, art, plinth, opening) {
     // The two rear demo mounts have given way to the CPI installation.
     for (let j = 0; j < 3; j++)
       art(6 + j, 6 - j * 5.9, 0.15, 0, 3.52, Y + 1.75);
+    // High clerestory ribbon above the mezzanine front-wall charts (y = 7.6..8.92),
+    // reconciling CPI's interior mezzanine with the exterior clerestory band.
+    box(m.sky, 0, 8.26, 0.05, r.w - 0.9, 1.24, 0.04);
+    box(m.glass, 0, 8.26, 0.09, r.w - 0.9, 1.24, 0.03);
+    box(m.iron, 0, 7.62, 0.11, r.w - 0.8, 0.07, 0.12);
+    box(m.iron, 0, 8.9, 0.11, r.w - 0.8, 0.07, 0.12);
+    for (let j = -3; j <= 3; j++)
+      box(m.iron, j * 2.4, 8.26, 0.11, 0.05, 1.28, 0.1);
     for (let j = 0; j < 3; j++)
       art(9 + j, -W + 0.15, 7.85 + 5 * j, pi / 2, 3.54, Y + 1.75);
     for (let y of [0, Y]) shadow(-W, D / 2, 0.04, D, y);

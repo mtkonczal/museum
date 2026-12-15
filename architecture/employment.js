@@ -4,6 +4,7 @@ import { mats as m, standard, basic, canvas, ink } from "../materials";
 import { relief } from "./employment-relief";
 import { dusk } from "./sky";
 import { installUnemployment } from "./history";
+import { kit } from "./tools";
 const pi = Math.PI;
 
 function vault(k, mat, w, z, Z, y, rise, bays) {
@@ -456,6 +457,134 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   front.absellipse(0, 0, w, 3.8, 0, pi, false);
   front.closePath();
   add(new T.ShapeGeometry(front), m.stone, 0, 7.5, 0);
+
+  // Exterior courtyard architectural crown (kept in a child group so edition.js
+  // never replaces it when swapping the baked interior shell).
+  const ext = new T.Group();
+  r.group.add(ext);
+  const ek = kit(ext, renderer, r);
+  const extStone = m.stone.clone();
+  const patinaRoof = standard(0x4b433a, { metalness: 0.56, roughness: 0.44 });
+
+  // Standing-seam patinated-bronze outer cladding over both barrel vaults,
+  // offset +0.24 m outside the interior mural so there is zero z-fighting.
+  function outerVault(rx, ry, z0, z1, y0, seams) {
+    const pos = [],
+      uv = [],
+      idx = [];
+    const segs = 48;
+    const ox = rx + 0.24,
+      oy = ry + 0.24;
+    const pt = (i, zz, dr = 0) => {
+      const a = (pi * i) / segs;
+      return [(ox + dr) * Math.cos(a), y0 + (oy + dr) * Math.sin(a), zz];
+    };
+    for (let i = 0; i <= segs; i++) {
+      pos.push(...pt(i, z0), ...pt(i, z1));
+      uv.push(0, i / segs, (z1 - z0) / 4, i / segs);
+      const n = i * 2;
+      if (i) idx.push(n - 2, n - 1, n, n, n - 1, n + 1);
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const shell = ek.add(geo, patinaRoof, 0, 0, 0);
+    shell.castShadow = true;
+    shell.receiveShadow = true;
+    // Longitudinal standing-seam bronze ribs
+    for (let s = 1; s < seams; s++) {
+      const a = (pi * s) / seams;
+      const sx = (ox + 0.05) * Math.cos(a);
+      const sy = y0 + (oy + 0.05) * Math.sin(a);
+      ek.rod(m.bronze, [sx, sy, z0], [sx, sy, z1], 0.045);
+    }
+    // Subtle continuous ridge skylight curb along the vault crown
+    ek.box(m.bronze, 0, y0 + oy + 0.08, (z0 + z1) / 2, 0.92, 0.16, z1 - z0 - 0.4);
+    ek.box(m.sky, 0, y0 + oy + 0.17, (z0 + z1) / 2, 0.64, 0.04, z1 - z0 - 0.6);
+  }
+  outerVault(w, 3.8, 0.04, F + 0.15, 7.5, 16);
+  outerVault(W, h.crown - H, F - 0.05, D, H, 22);
+
+  // Carved travertine arched gable architrave helper
+  function archHood(rxIn, ryIn, rxOut, ryOut, y0, zFront, depth) {
+    const segs = 36;
+    const arch = new T.Shape();
+    for (let i = 0; i <= segs; i++) {
+      const t = (pi * i) / segs;
+      const px = rxOut * Math.cos(t),
+        py = ryOut * Math.sin(t);
+      if (i === 0) arch.moveTo(px, py);
+      else arch.lineTo(px, py);
+    }
+    for (let i = segs; i >= 0; i--) {
+      const t = (pi * i) / segs;
+      arch.lineTo(rxIn * Math.cos(t), ryIn * Math.sin(t));
+    }
+    arch.closePath();
+    const geo = new T.ExtrudeGeometry(arch, {
+      depth,
+      bevelEnabled: false,
+      curveSegments: 1,
+    });
+    const mesh = ek.add(geo, extStone, 0, y0, zFront);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  }
+
+  // Entrance throat exterior gable (z < 0 faces the Water Court):
+  // stepped travertine parapet coping, carved arch hood, and radial bronze lunette.
+  ek.box(m.bronze, 0, 7.42, -0.24, 2 * w + 0.72, 0.12, 0.44);
+  ek.box(extStone, 0, 7.64, -0.32, 2 * w + 0.96, 0.34, 0.68);
+  archHood(w - 0.92, 3.16, w + 0.34, 4.18, 7.5, -0.58, 0.62);
+  archHood(w - 0.66, 3.38, w - 0.1, 3.82, 7.5, -0.44, 0.36);
+
+  // Recessed radial bronze-mullioned lunette clerestory window (mirrored on both
+  // the exterior courtyard face at z = -0.22 and the interior entrance face at z = +0.10).
+  const lunRx = w - 0.96,
+    lunRy = 3.12,
+    lunY = 7.68;
+  const lunShape = new T.Shape();
+  lunShape.absellipse(0, 0, lunRx, lunRy, 0, pi, false);
+  lunShape.closePath();
+  const lunGeo = new T.ShapeGeometry(lunShape, 40);
+  const arcSegs = 32;
+  for (const [lunZ, dir] of [
+    [-0.22, -1],
+    [0.12, 1],
+  ]) {
+    ek.add(lunGeo, m.sky, 0, lunY, lunZ - dir * 0.05);
+    ek.add(lunGeo, m.glass, 0, lunY, lunZ + dir * 0.02);
+    ek.box(m.bronze, 0, lunY + 0.05, lunZ + dir * 0.06, 2 * lunRx + 0.12, 0.12, 0.18);
+    for (const scale of [1, 0.42]) {
+      for (let i = 0; i < arcSegs; i++) {
+        const a0 = (pi * i) / arcSegs,
+          a1 = (pi * (i + 1)) / arcSegs;
+        ek.rod(
+          m.bronze,
+          [lunRx * scale * Math.cos(a0), lunY + lunRy * scale * Math.sin(a0), lunZ + dir * 0.05],
+          [lunRx * scale * Math.cos(a1), lunY + lunRy * scale * Math.sin(a1), lunZ + dir * 0.05],
+          scale === 1 ? 0.065 : 0.05,
+        );
+      }
+    }
+    for (let i = 1; i <= 9; i++) {
+      const a = (pi * i) / 10;
+      ek.rod(
+        m.bronze,
+        [lunRx * 0.42 * Math.cos(a), lunY + lunRy * 0.42 * Math.sin(a), lunZ + dir * 0.05],
+        [lunRx * Math.cos(a), lunY + lunRy * Math.sin(a), lunZ + dir * 0.05],
+        0.048,
+      );
+    }
+    ek.rod(m.bronze, [0, lunY, lunZ + dir * 0.05], [0, lunY + lunRy * 0.42, lunZ + dir * 0.05], 0.045);
+  }
+
+  // Matching travertine arch hood on the taller main hall gable (z = F) visible behind
+  archHood(W - 0.85, h.crown - H - 0.65, W + 0.36, h.crown - H + 0.36, H, F - 0.46, 0.56);
+  ek.finish();
+
   label("E M P L O Y M E N T    S I T U A T I O N", 0, 5.75, 0.19, 11, 0.86);
   light(0, 13.5, z, 13, 21, 1.25);
   k.shadow(0, D, 2 * W, 0.4, f);
