@@ -13,6 +13,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
     canvas = renderer.domElement,
     geo = geography(layout),
     keys = new Set();
+  let zombies = null,
+    loadingZombies = null;
   camera.rotation.order = "YXZ";
   let aim = null,
     route = [],
@@ -177,6 +179,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
               ? "jobs-payroll-revisions"
               : null;
         if (id) focus(initial.charts.find((a) => a.relief && a.chartId === id));
+      }
+      const params = new URLSearchParams(location.search);
+      if (params.has("doom") || params.has("zombies")) {
+        enterZombies();
       }
     },
     { once: true },
@@ -466,22 +472,234 @@ export function navigate(layout, camera, renderer, scene, initial) {
   $("read").onclick = () => reader(selected);
   $("libraryRead").onclick = () => reader(here.charts.find((a) => a.featured));
   $("view").onclick = () => focus(nearest());
+  let resumeLookAfterMap = false;
+  function restoreLookIfNeeded() {
+    if (!resumeLookAfterMap) return;
+    resumeLookAfterMap = false;
+    if (document.querySelector("dialog[open]") || selected) return;
+    if (canvas.requestPointerLock) {
+      canvas.requestPointerLock()?.catch(() => {});
+    }
+  }
   $("mapButton").onclick = () => {
     if (!$("you"))
       floorplan(layout, (...args) => {
         leaveGuide();
         travel(...args);
+        restoreLookIfNeeded();
       });
     $("mapLocation").textContent = $("where").textContent;
     $("map").showModal();
   };
+  $("map").addEventListener("close", () => {
+    if (document.querySelector("dialog[open]")) resumeLookAfterMap = false;
+  });
+  let pointerLockBlocked = false;
+  let lastFreeMouse = null;
+  let freeEdgeTurn = 0;
+
+  function requestFpsLock() {
+    if (pointerLockBlocked || !canvas.requestPointerLock) {
+      pointerLockBlocked = true;
+      zombies?.setPaused(false);
+      return;
+    }
+    try {
+      const result = canvas.requestPointerLock();
+      if (result && typeof result.catch === "function") {
+        result.catch(() => {
+          pointerLockBlocked = true;
+          zombies?.setPaused(false);
+        });
+      }
+    } catch {
+      pointerLockBlocked = true;
+      zombies?.setPaused(false);
+    }
+  }
+
+  function syncZombieLockState() {
+    if (!zombies?.active) return;
+    if (pointerLockBlocked) {
+      zombies.setPaused(false);
+      return;
+    }
+    const locked = document.pointerLockElement === canvas;
+    zombies.setPaused(
+      !locked,
+      "Click anywhere to lock mouse and play. Esc pauses, R reloads, 1-2 switches weapon, Z exits.",
+    );
+  }
+
+  function setZombieLoadProgress(pct, phase) {
+    const overlay = $("zombieLoading");
+    if (!overlay) return;
+    overlay.hidden = false;
+    $("zLoadProgress").value = pct;
+    $("zLoadPercent").textContent = pct + "%";
+    $("zLoadPhase").textContent = phase;
+  }
+
+  async function ensureZombies() {
+    if (zombies) return zombies;
+    if (!loadingZombies) {
+      setZombieLoadProgress(10, "Loading DOOM mode");
+      await new Promise((r) => requestAnimationFrame(r));
+      loadingZombies = import("./zombies")
+        .then(async ({ createZombieMode }) => {
+          zombies = await createZombieMode({
+            layout,
+            camera,
+            scene,
+            renderer,
+            geo,
+            onProgress: setZombieLoadProgress,
+          });
+          setZombieLoadProgress(100, "Ready");
+          await new Promise((r) => requestAnimationFrame(r));
+          $("zombieLoading").hidden = true;
+          return zombies;
+        })
+        .catch((err) => {
+          $("zombieLoading").hidden = true;
+          loadingZombies = null;
+          throw err;
+        });
+    }
+    return loadingZombies;
+  }
+
+  async function enterZombies() {
+    leaveGuide();
+    stand();
+    stop();
+    selected = null;
+    drag = null;
+    lastFreeMouse = null;
+    freeEdgeTurn = 0;
+    const alreadyLoaded = Boolean(zombies);
+    // If already loaded, lock pointer synchronously inside the click gesture.
+    if (alreadyLoaded) requestFpsLock();
+    const z = await ensureZombies();
+    z.start();
+    if (!alreadyLoaded) requestFpsLock();
+    syncZombieLockState();
+  }
+  function syncLookButton() {
+    const btn = $("lookButton");
+    if (!btn) return;
+    const locked = document.pointerLockElement === canvas;
+    btn.querySelector("span").textContent = locked ? "Free cursor" : "Mouse look";
+  }
+  $("lookButton").onclick = () => {
+    leaveGuide();
+    stop();
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    else if (canvas.requestPointerLock)
+      canvas.requestPointerLock()?.catch(() => {});
+    $("lookButton").blur();
+  };
+  $("zombiesButton").onclick = () => {
+    resumeLookAfterMap = false;
+    if ($("map").open) $("map").close();
+    if (zombies?.active) zombies.stop();
+    else enterZombies();
+    $("zombiesButton").blur();
+  };
+  $("zRestart").onclick = () => {
+    if (!zombies) return;
+    zombies.restart();
+    requestFpsLock();
+    syncZombieLockState();
+    $("zRestart").blur();
+  };
+  $("zExit").onclick = () => {
+    zombies?.stop();
+    $("zExit").blur();
+  };
+  document.addEventListener("pointerlockchange", () => {
+    syncLookButton();
+    syncZombieLockState();
+  });
+  document.addEventListener("pointerlockerror", () => {
+    if (!zombies?.active) return;
+    pointerLockBlocked = true;
+    zombies.setPaused(false);
+  });
+  // Reliable pointer-lock mouse look (and fallback hover-look if pointer lock is blocked).
+  document.addEventListener("mousemove", (e) => {
+    if (document.pointerLockElement === canvas) {
+      if (selected || document.querySelector("dialog[open]")) {
+        document.exitPointerLock();
+        return;
+      }
+      if (e.movementX || e.movementY) stop();
+      camera.rotation.y += e.movementX * 0.0022 * ($("ix").checked ? 1 : -1);
+      camera.rotation.x = T.MathUtils.clamp(
+        camera.rotation.x + e.movementY * 0.0022 * ($("iy").checked ? 1 : -1),
+        -1.48,
+        1.48,
+      );
+      return;
+    }
+    if (
+      zombies?.active &&
+      pointerLockBlocked &&
+      !zombies.gameOver &&
+      !document.querySelector("dialog[open]")
+    ) {
+      if (lastFreeMouse) {
+        const dx = e.clientX - lastFreeMouse[0];
+        const dy = e.clientY - lastFreeMouse[1];
+        camera.rotation.y += dx * 0.0032 * ($("ix").checked ? 1 : -1);
+        camera.rotation.x = T.MathUtils.clamp(
+          camera.rotation.x + dy * 0.0026 * ($("iy").checked ? 1 : -1),
+          -1.48,
+          1.48,
+        );
+      }
+      lastFreeMouse = [e.clientX, e.clientY];
+      // Gentle continuous turn near left/right screen edges for 360° aiming without pointer lock.
+      const edge = innerWidth * 0.14;
+      if (e.clientX < edge) {
+        freeEdgeTurn = (1 - e.clientX / edge) * 2.1;
+      } else if (e.clientX > innerWidth - edge) {
+        freeEdgeTurn = -((e.clientX - (innerWidth - edge)) / edge) * 2.1;
+      } else {
+        freeEdgeTurn = 0;
+      }
+    }
+  });
+  document.addEventListener("mousedown", (e) => {
+    if (!zombies?.active || zombies.gameOver || e.button !== 0) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (document.pointerLockElement === canvas) {
+      zombies.shoot(0, 0);
+    }
+  });
+  document.addEventListener(
+    "wheel",
+    (e) => {
+      if (!zombies?.active || zombies.gameOver || zombies.paused) return;
+      if (document.querySelector("dialog[open]")) return;
+      if (Math.abs(e.deltaY) > 10) {
+        zombies.cycleWeapon?.();
+      }
+    },
+    { passive: true },
+  );
   $("helpButton").onclick = () => {
     $("map").close();
     $("help").showModal();
   };
-  document
-    .querySelectorAll(".close")
-    .forEach((b) => (b.onclick = () => b.parentElement.close()));
+  document.querySelectorAll(".close").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const dlg = b.parentElement;
+        dlg.close();
+        if (dlg.id === "map") restoreLookIfNeeded();
+      }),
+  );
   function wake() {
     clearTimeout(timer);
     document.body.classList.remove("idle");
@@ -496,13 +714,40 @@ export function navigate(layout, camera, renderer, scene, initial) {
     const k = e.key.toLowerCase();
     if (!document.body.dataset.ready || (k === "m" && e.repeat)) return;
     if (document.querySelector("dialog[open]")) {
-      if (k === "m") $("map").close();
+      if (k === "m") {
+        $("map").close();
+        restoreLookIfNeeded();
+      }
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (k === "enter" && e.target.closest?.("button") && !selected) return;
     if (["w", "a", "s", "d", "v", "b", "l"].includes(k)) leaveGuide();
-    if (k === "b" && !e.repeat) {
+    if (k === "z" && !e.repeat) {
+      if (zombies?.active) zombies.stop();
+      else enterZombies();
+      return;
+    }
+    if (zombies?.active) {
+      if (k === "r" && !e.repeat) {
+        zombies.reload();
+        return;
+      }
+      if (k === "1" && !e.repeat) {
+        zombies.selectWeapon?.("pistol");
+        return;
+      }
+      if (k === "2" && !e.repeat) {
+        zombies.selectWeapon?.("shotgun");
+        return;
+      }
+      if ((k === " " || k === "f") && !e.repeat) {
+        e.preventDefault();
+        zombies.shoot(0, 0);
+        return;
+      }
+    }
+    if (k === "b" && !e.repeat && !zombies?.active) {
       toggleSeat();
       return;
     }
@@ -526,10 +771,13 @@ export function navigate(layout, camera, renderer, scene, initial) {
       stop();
     }
     if (k === "m") {
-      if (document.pointerLockElement) document.exitPointerLock();
+      if (document.pointerLockElement === canvas) {
+        resumeLookAfterMap = true;
+        document.exitPointerLock();
+      }
       $("mapButton").click();
     }
-    if (k === "v" && !outside()) {
+    if (k === "v" && !outside() && !zombies?.active) {
       if (document.pointerLockElement) document.exitPointerLock();
       selected ? stop() : focus(nearest());
     }
@@ -544,28 +792,27 @@ export function navigate(layout, camera, renderer, scene, initial) {
   window.onblur = () => {
     keys.clear();
     drag = null;
+    lastFreeMouse = null;
+    freeEdgeTurn = 0;
   };
   canvas.onpointerdown = (e) => {
     leaveGuide();
+    if (zombies?.active) {
+      if (zombies.gameOver || e.button !== 0) return;
+      if (document.pointerLockElement === canvas) return;
+      if (pointerLockBlocked) {
+        zombies.shoot(0, 0);
+      } else {
+        requestFpsLock();
+      }
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY, false];
   };
 
   canvas.onpointermove = (e) => {
-    if (document.pointerLockElement === canvas) {
-      if (selected || document.querySelector("dialog[open]")) {
-        document.exitPointerLock();
-        return;
-      }
-      if (e.movementX || e.movementY) stop();
-      camera.rotation.y += e.movementX * 0.002 * ($("ix").checked ? 1 : -1);
-      camera.rotation.x = T.MathUtils.clamp(
-        camera.rotation.x + e.movementY * 0.002 * ($("iy").checked ? 1 : -1),
-        -1.48,
-        1.48,
-      );
-      return;
-    }
+    if (document.pointerLockElement === canvas || zombies?.active) return;
     if (!drag) return;
     if (!drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4)
       return;
@@ -582,6 +829,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
   };
   canvas.onpointercancel = () => (drag = null);
   canvas.onpointerup = (e) => {
+    if (zombies?.active) {
+      drag = null;
+      return;
+    }
     if (document.pointerLockElement === canvas) {
       document.exitPointerLock();
       drag = null;
@@ -668,8 +919,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
         gain;
       tilt +=
         ((pressed("arrowup") - pressed("arrowdown")) * 1.15 - tilt) * gain;
-      if (!aim && !selected) {
-        camera.rotation.y += turn * dt;
+      if (!aim && !selected && !(zombies?.active && zombies.paused)) {
+        camera.rotation.y += (turn + (zombies?.active && pointerLockBlocked ? freeEdgeTurn : 0)) * dt;
         camera.rotation.x = T.MathUtils.clamp(
           camera.rotation.x + tilt * dt,
           -1.48,
@@ -684,7 +935,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
         .normalize()
         .multiplyScalar(dt * (keys.has("shift") ? 6 : 3.2))
         .applyAxisAngle(new T.Vector3(0, 1, 0), camera.rotation.y);
-      if (!rising && delta.lengthSq()) {
+      if (!rising && !zombies?.gameOver && !(zombies?.active && zombies.paused) && delta.lengthSq()) {
         move(delta.x, 0);
         move(0, delta.z);
       }
@@ -754,6 +1005,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
           (-camera.rotation.y * 180) / pi +
           ")",
       );
+    zombies?.update(dt);
     return here;
   };
 }

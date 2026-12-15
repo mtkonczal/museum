@@ -51,6 +51,9 @@
       <div id="releaseList"></div>
     </dialog>
     <nav>
+      <button id="lookButton" aria-keyshortcuts="L">
+        <kbd>L</kbd> <span>Mouse look</span>
+      </button>
       <button id="dusk" aria-keyshortcuts="N">
         <kbd>N</kbd> <span>Dusk</span>
       </button>
@@ -58,6 +61,67 @@
         <kbd>M</kbd> <span>Floor map<span>(fast travel)</span></span>
       </button>
     </nav>
+    <div id="zombieLoading" hidden>
+      <div role="status">
+        <small>Macro Desk Museum</small>
+        <div>
+          <span id="zLoadPhase">Preparing DOOM mode</span>
+          <span id="zLoadPercent">0%</span>
+        </div>
+        <progress
+          id="zLoadProgress"
+          aria-label="Loading DOOM mode"
+          max="100"
+          value="0"
+        ></progress>
+      </div>
+    </div>
+    <div id="zombieDamage" aria-hidden="true"></div>
+    <section id="zombieHud" hidden aria-label="DOOM mode status">
+      <div class="z-radar-wrap" aria-hidden="true">
+        <canvas id="zombieRadar" width="128" height="128"></canvas>
+      </div>
+      <div class="z-bar">
+        <div class="z-stat" id="zHpItem">
+          <span class="z-label">Health</span>
+          <span class="z-val" id="zHp">100</span>
+        </div>
+        <div class="z-stat">
+          <span class="z-label">Wave</span>
+          <span class="z-val" id="zWave">1</span>
+        </div>
+        <div class="z-stat">
+          <span class="z-label">Remaining</span>
+          <span class="z-val" id="zLeft">0</span>
+        </div>
+        <div class="z-stat">
+          <span class="z-label">Eliminated</span>
+          <span class="z-val" id="zKills">0</span>
+        </div>
+        <div class="z-stat">
+          <span class="z-label">Weapon</span>
+          <span class="z-val" id="zWeapon">1 Pistol</span>
+        </div>
+        <div class="z-stat">
+          <span class="z-label">Ammo</span>
+          <span class="z-val" id="zAmmo">12 / 12</span>
+        </div>
+      </div>
+      <div id="zombieAimPrompt">
+        Click anywhere to lock mouse and play. Esc pauses, R reloads, 1-2 switches weapon, Z exits.
+      </div>
+      <div id="zombieToast" hidden aria-live="polite"></div>
+      <div id="zombieBanner" hidden aria-live="polite"></div>
+      <div id="zombieCrosshair" aria-hidden="true"></div>
+      <div id="zombieOver" hidden role="alertdialog" aria-labelledby="zOverTitle">
+        <h1 id="zOverTitle">Overrun</h1>
+        <p id="zOverStats"></p>
+        <div class="z-actions">
+          <button id="zRestart">Play again</button>
+          <button id="zExit">Return to museum</button>
+        </div>
+      </div>
+    </section>
     <footer>
       <button id="libraryRead" hidden>Read about compensation</button>
       <button id="view"><kbd>V</kbd> View exhibits</button>
@@ -84,6 +148,7 @@
             <button id="tour" disabled>Take the tour</button>
             <button id="releases" disabled>Latest releases</button>
             <button id="helpButton">Controls</button>
+            <button id="zombiesButton" aria-keyshortcuts="Z">DOOM mode</button>
           </div>
         </section>
         <figure>

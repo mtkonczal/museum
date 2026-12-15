@@ -496,3 +496,273 @@ output {
     display: none;
   }
 }
+
+.zombies-active footer,
+.zombies-active #lookButton {
+  display: none;
+}
+.zombies-active #stage canvas {
+  cursor: crosshair;
+}
+#zombieLoading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #faf8f2f5;
+  z-index: 8;
+  font: 22px Georgia, serif;
+}
+#zombieLoading[hidden] {
+  display: none;
+}
+#zombieLoading [role="status"] {
+  width: min(380px, 82vw);
+}
+#zombieLoading small {
+  margin-bottom: 18px;
+}
+#zLoadPercent {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#zombieLoading progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 14px;
+  accent-color: #234b43;
+}
+#zombieDamage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: none;
+  z-index: 4;
+}
+#zombieHud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.z-radar-wrap {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: #faf8f2ed;
+  box-shadow: 0 2px 18px #24130319;
+}
+#zombieRadar {
+  display: block;
+  width: 128px;
+  height: 128px;
+}
+#zombieToast {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: #faf8f2f0;
+  color: #302a23;
+  font: 14px Georgia, serif;
+  box-shadow: 0 2px 12px #24130318;
+}
+#zombieHud .z-bar {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 22px;
+  padding: 10px 18px;
+  background: #faf8f2ed;
+  box-shadow: 0 2px 18px #24130319;
+}
+#zombieHud .z-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+#zombieHud .z-label {
+  font: 11px Helvetica, Arial, sans-serif;
+  color: #65523e;
+}
+#zombieHud .z-val {
+  font: 17px Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  color: #302a23;
+}
+#zHpItem.low .z-val {
+  color: #ba3921;
+}
+#zombieAimPrompt {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: #faf8f2e6;
+  color: #302a23;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px #24130314;
+}
+#zombieBanner {
+  position: fixed;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  background: #faf8f2f2;
+  color: #302a23;
+  font: 28px Georgia, serif;
+  box-shadow: 0 4px 24px #24130324;
+}
+#zombieCrosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+}
+#zombieCrosshair::before,
+#zombieCrosshair::after {
+  content: "";
+  position: absolute;
+  background: #faf8f2;
+  box-shadow: 0 0 2px #16120d;
+}
+#zombieCrosshair::before {
+  left: 8px;
+  top: 0;
+  width: 2px;
+  height: 18px;
+}
+#zombieCrosshair::after {
+  top: 8px;
+  left: 0;
+  width: 18px;
+  height: 2px;
+}
+#zombieCrosshair.shotgun {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #faf8f2;
+  border-radius: 50%;
+  box-shadow: 0 0 2px #16120d;
+}
+#zombieCrosshair.shotgun::before,
+#zombieCrosshair.shotgun::after {
+  display: none;
+}
+#zombieCrosshair.shotgun.hit {
+  border-color: #e5b84b;
+}
+#zombieCrosshair.shotgun.head {
+  border-color: #ba3921;
+}
+#zombieCrosshair.hit::before,
+#zombieCrosshair.hit::after {
+  background: #e5b84b;
+}
+#zombieCrosshair.head::before,
+#zombieCrosshair.head::after {
+  background: #ba3921;
+}
+#zombieOver {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(400px, 90vw);
+  padding: 32px;
+  background: #faf8f2;
+  color: #302a23;
+  box-shadow: 0 22px 65px #140f0999;
+  pointer-events: auto;
+}
+#zombieOver h1 {
+  margin: 0 0 10px;
+}
+#zombieOver p {
+  margin: 0 0 22px;
+}
+#zombieOver .z-actions {
+  display: flex;
+  gap: 10px;
+}
+#zRestart {
+  background: #234b43;
+  color: #ffffff;
+}
+#zRestart:hover,
+#zRestart:focus-visible {
+  background: #2f6258;
+}
+#zExit {
+  background: #ebe4d5;
+  color: #302a23;
+}
+@media (max-width: 760px), (hover: none) {
+  #lookButton {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .z-radar-wrap {
+    display: none;
+  }
+  #zombieHud .z-bar {
+    top: 8px;
+    gap: 12px;
+    padding: 8px 12px;
+    max-width: 96vw;
+  }
+  #zombieAimPrompt {
+    top: 66px;
+    white-space: normal;
+    text-align: center;
+    max-width: 92vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #zombieLoading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #faf8f2f5;
+  z-index: 8;
+  font: 22px Georgia, serif;
+}
+#zombieLoading[hidden] {
+  display: none;
+}
+#zombieLoading [role="status"] {
+  width: min(380px, 82vw);
+}
+#zombieLoading small {
+  margin-bottom: 18px;
+}
+#zLoadPercent {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#zombieLoading progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 14px;
+  accent-color: #234b43;
+}
+#zombieDamage {
+    transition: none;
+  }
+}
