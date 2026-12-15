@@ -262,9 +262,9 @@ async function open() {
     const [across, depth] = r
       ? r.local(camera.position.x, camera.position.z)
       : [0, 0];
-    // Show the East River & Midtown skyline immediately upon entering Prices &
-    // Productivity or ECI Library (and from the adjacent Water Court colonnade)
-    // so the rear glass portals never pop in mid-room.
+    // Keep the Midtown skyline visible from the Water Court, Entrance, and
+    // riverfront galleries so towers never pop in and out, while only enabling
+    // the East River Reflector pass when the river itself can be seen.
     const riverView =
       (r?.id === "entry" &&
         (depth > 6 || camera.getWorldDirection(look).z > -0.9)) ||
@@ -273,6 +273,7 @@ async function open() {
       (!r &&
         ((camera.position.x > 2 && camera.position.z > -8) ||
           (camera.position.z > 6 && camera.getWorldDirection(look).z > 0)));
+    const skylineView = riverView || !r || r?.id === "entry";
     const goal = Number(evening && loaded);
     dusk.value +=
       (goal - dusk.value) *
@@ -280,15 +281,15 @@ async function open() {
     if (Math.abs(goal - dusk.value) < 0.002) dusk.value = goal;
     const d = dusk.value;
     mats.sky.color.lerpColors(skyPanel, eveningPanel, d);
-    const far = riverView ? 5200 : 160;
+    const far = skylineView ? 5200 : 160;
     if (camera.far !== far) {
       camera.far = far;
       camera.updateProjectionMatrix();
-      for (const layer of [exteriorLayer, exteriorLayer + 1]) {
-        if (riverView) camera.layers.enable(layer);
-        else camera.layers.disable(layer);
-      }
     }
+    if (skylineView) camera.layers.enable(exteriorLayer);
+    else camera.layers.disable(exteriorLayer);
+    if (riverView) camera.layers.enable(exteriorLayer + 1);
+    else camera.layers.disable(exteriorLayer + 1);
     const targetFov = document.body.classList.contains("viewing")
       ? camera.userData.viewFov
       : 64;
