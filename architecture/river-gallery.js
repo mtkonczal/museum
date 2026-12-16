@@ -4,6 +4,7 @@ import { atriumMaterials } from "./atrium";
 import { pane } from "./glazing";
 import { bench } from "./furniture";
 import { laborShareWall } from "./labor-share";
+import { buildEraColumns, parseCsv } from "./sculptures/spatial";
 
 // Prices & Productivity — The River Gallery (Option A: board-formed concrete,
 // honed travertine, coffered clerestory ceiling, The Labor Share wall, and
@@ -101,21 +102,38 @@ export async function riverGallery(k, r, renderer, art, opening) {
   // Monumental "The Labor Share" split walnut-rib / travertine wall on the left (+X)
   await laborShareWall(k, r, renderer, pbr);
 
-  // Hang Prices & Productivity charts inside the recessed right-wall (-X) alcoves
+  // Hang Prices & Productivity charts: front and rear right-wall (-X) alcoves hold
+  // study-1/2 and study-5/6; the middle alcove (z = 6.2..12.2) houses the Machined Era
+  // Columns sculpture, while study-3 and study-4 move onto the far-wall piers flanking
+  // the East River portal.
   const wallCharts = (r.mounts ?? r.charts).slice(0, 6);
-  const bays = [
-    [2.1, 4.7],
-    [7.9, 10.5],
-    [13.9, 16.5],
+  const placements = [
+    [-W + 0.16, 2.1, Math.PI / 2, 2.05],   // study-1 (front alcove)
+    [-W + 0.16, 4.7, Math.PI / 2, 2.05],   // study-2 (front alcove)
+    [-5.6, D - 0.22, Math.PI, 2.45],       // study-3 (far wall right of river portal)
+    [5.6, D - 0.22, Math.PI, 2.45],        // study-4 (far wall left of river portal)
+    [-W + 0.16, 13.9, Math.PI / 2, 2.05],  // study-5 (rear alcove)
+    [-W + 0.16, 16.5, Math.PI / 2, 2.05],  // study-6 (rear alcove)
   ];
   wallCharts.forEach((c, i) => {
     if (!c) return;
-    const bay = bays[Math.floor(i / 2)];
-    const zPos = bay[i % 2];
-    art(i, -W + 0.16, zPos, Math.PI / 2, 2.05);
+    art(i, ...placements[i]);
   });
 
   // Sculpted warm-oak and travertine center bench facing The Labor Share wall
   k.shade(.4,9.5,1.35,4.5);
   bench(k, 0.4, 9.5, 3.2, m.oak, Math.PI / 2, false);
+
+  // Machined Era Columns (study-3) tucked cleanly inside the middle right-wall alcove
+  // (clear width 5.44m between piers at z = 6.2 and 12.2), facing across the gallery.
+  const eraChart = (r.mounts ?? r.charts).find((c) => c && c.id === "study-3");
+  if (eraChart?.csvUrl) {
+    const text = await fetch(eraChart.csvUrl).then((res) => res.text());
+    const cols = buildEraColumns(parseCsv(text), renderer);
+    cols.position.set(-W + 0.44, 0, 9.2);
+    cols.rotation.y = Math.PI / 2;
+    r.group.add(cols);
+    block(-W + 0.44, 9.2, 0.65, 4.7);
+    k.shade(-W + 0.44, 9.2, 0.85, 4.9);
+  }
 }

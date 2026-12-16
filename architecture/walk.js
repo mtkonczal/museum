@@ -1,25 +1,29 @@
 // Study-local metres. Each stair descends outward from the upper facade.
 export const walkY = -1.8;
+export const southEdge = 40;
+export const eastEdge = 40;
 export const stairs = [
-  { x: -5.9, z: 31, side: false },
-  { x: 34, z: -15.5, side: true },
+  { x: -5.9, z: southEdge, side: false },
+  { x: eastEdge, z: -15.5, side: true },
 ];
 export const run = 3.96;
 export const lindens = [
-  [4.35, 32.6],
-  [12.6, 32.6],
-  [21, 32.6],
-  [30, 32.6],
-  [35.6, 25],
-  [35.6, 17],
-  [35.6, 8],
-  [35.6, -1],
-  [35.6, -9.5],
+  [4.35, southEdge + 1.6],
+  [12.6, southEdge + 1.6],
+  [21, southEdge + 1.6],
+  [30, southEdge + 1.6],
+  [38, southEdge + 1.6],
+  [eastEdge + 1.6, 33],
+  [eastEdge + 1.6, 25],
+  [eastEdge + 1.6, 17],
+  [eastEdge + 1.6, 8],
+  [eastEdge + 1.6, -1],
+  [eastEdge + 1.6, -9.5],
 ];
 export function onWalk(x, z) {
   return (
-    (z > 31 && z <= 38.35 && x >= -7.5 && x <= 41.35) ||
-    (x > 34 && x <= 41.35 && z >= -18 && z <= 31)
+    (z > southEdge && z <= southEdge + 7.35 && x >= -7.5 && x <= eastEdge + 7.35) ||
+    (x > eastEdge && x <= eastEdge + 7.35 && z >= -18 && z <= southEdge)
   );
 }
 export function walkHeight(x, z) {
@@ -30,5 +34,5 @@ export function walkHeight(x, z) {
       return across < 1.05 ? (walkY * along) / run : null;
   }
   // Clearance along the retaining wall, including the inside corner.
-  return x < 34.28 && z < 31.28 ? null : walkY;
+  return x < eastEdge + 0.28 && z < southEdge + 0.28 ? null : walkY;
 }

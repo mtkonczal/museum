@@ -34,7 +34,7 @@ export function floorplan({ rooms, court: c, opening }, travel) {
     jolts: ["JOLTS", -12, 30],
     eci: ["ECI", 29, 6],
     study: ["Prices &|Productivity", 12, 28.8],
-    terrace: ["River Terrace", 35.5, 41.7],
+    terrace: ["Visiting Exhibits", 35.5, 41.7],
     walk: ["River Walk", 34, 50.4],
   };
   const destinations = [];

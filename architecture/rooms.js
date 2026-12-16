@@ -242,9 +242,11 @@ export async function build(r, renderer, layout, deferLegacy = false) {
   if (r.id === "cpi") {
     const { installCPI } = await import("./cpi.js");
     const { relief } = await import("./employment-relief.js");
-    faces.push(installCPI(r, k, renderer),
+    faces.push(
+      installCPI(r, k, renderer),
       relief(r.mounts[0], r, renderer, -1, 13.65, 5.1),
-      relief(r.mounts[1], r, renderer, -1, 8.55, 5.1));
+      relief(r.mounts[1], r, renderer, -1, 8.55, 5.1),
+    );
   }
   await Promise.all(faces);
   if (pbr) {

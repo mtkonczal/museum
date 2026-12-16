@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sculpture Studio — Macro Desk Museum</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --wash: #f2f6f6;
+        --ink: #16191d;
+        --muted: #4e5c5e;
+        --rule: #d2dfe0;
+        --accent: #0f5c66;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #efe9de;
+        font-family: Helvetica, Arial, sans-serif;
+        color: var(--ink);
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #hud {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        max-width: 380px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--rule);
+        border-top: 3px solid var(--accent);
+        padding: 14px 16px;
+        z-index: 10;
+      }
+      #hud h1 {
+        margin: 0 0 4px;
+        font-family: Georgia, serif;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      #hud p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      #hud .source {
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      #dock {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: 12px;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 5px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--rule);
+        padding: 7px 10px;
+        z-index: 10;
+      }
+      #dock button {
+        appearance: none;
+        white-space: nowrap;
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        padding: 5px 9px;
+        font-size: 11.5px;
+        font-family: Helvetica, Arial, sans-serif;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+      }
+      #dock button:hover {
+        background: var(--wash);
+        border-color: var(--accent);
+      }
+      #dock button.active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+      #hint {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--rule);
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--muted);
+        z-index: 10;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        font-family: Georgia, serif;
+        font-size: 18px;
+        color: var(--ink);
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="loading">Building Sculpture Studio…</div>
+    <div id="hud">
+      <h1 id="title">Sculpture Studio</h1>
+      <p id="desc">Drag to orbit, scroll to zoom, right-drag to pan. Select any exhibit below to inspect it up close.</p>
+      <div class="source" id="source">All 10 prototypes rendered with museum materials and live FRED/BLS data.</div>
+    </div>
+    <div id="hint">Drag: Orbit &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp; Right-drag: Pan &nbsp;|&nbsp; <a href="./" style="color:#0f5c66">Back to Museum</a></div>
+    <nav id="dock" aria-label="Sculpture presets"></nav>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

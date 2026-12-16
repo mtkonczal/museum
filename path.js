@@ -1,7 +1,7 @@
 import { onWalk, walkHeight } from "./architecture/walk";
 // Navigation uses the same local metre coordinates as the modeled galleries.
 import { employmentGround } from "./architecture/employment-layout";
-const extent = (r) => (r.id === "study" ? r.d + 12 : r.d);
+const extent = (r) => (r.id === "study" ? r.d + 21 : r.d);
 const clamp = (a, l, h) => Math.max(l, Math.min(h, a));
 function blocked(blocks, x, z) {
   return blocks.some(
@@ -34,8 +34,8 @@ export function geography({ rooms, court: c, opening }) {
       if (
         r.id === "study" &&
         (onWalk(u, v) ||
-          (u >= -8 && u <= 34 && v >= 22.5 && v <= 31) ||
-          (u > 26 && u <= 34 && v >= -18 && v < 22.5))
+          (u >= -8 && u <= 40 && v >= 22.5 && v <= 40) ||
+          (u > 26 && u <= 40 && v >= -18 && v < 22.5))
       )
         return true;
       return (

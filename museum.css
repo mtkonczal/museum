@@ -733,36 +733,7 @@ output {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #zombieLoading {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #faf8f2f5;
-  z-index: 8;
-  font: 22px Georgia, serif;
-}
-#zombieLoading[hidden] {
-  display: none;
-}
-#zombieLoading [role="status"] {
-  width: min(380px, 82vw);
-}
-#zombieLoading small {
-  margin-bottom: 18px;
-}
-#zLoadPercent {
-  float: right;
-  font-variant-numeric: tabular-nums;
-}
-#zombieLoading progress {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin-top: 14px;
-  accent-color: #234b43;
-}
-#zombieDamage {
+  #zombieDamage {
     transition: none;
   }
 }

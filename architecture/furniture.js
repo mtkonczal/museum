@@ -129,7 +129,7 @@ function garden({ box, label, rod }) {
   box(m.stone, 0, 0.61, 30.8, 8, 1.22, 0.4);
   box(m.bronze, 0, 1.24, 30.8, 8, 0.055, 0.46);
   box(m.stone, 3.85, 0.61, 20.75, 0.3, 1.22, 3.5);
-  label("←   River Terrace", 0, 0.89, 30.58, 2.9, 0.32, Math.PI);
+  label("←   Visiting Exhibits", 0, 0.89, 30.58, 3.4, 0.32, Math.PI);
 }
 
 export function welcome(k, layout) {
@@ -205,6 +205,18 @@ export function welcome(k, layout) {
     0.225,
     Math.PI / 2,
     "#35291f",
+  );
+  // Welcome sign mounted on a bronze architectural bar above the Water Court doorway
+  k.box(m.bronze, 0, 3.72, 0.08, 4.95, 0.46, 0.08);
+  k.label(
+    "Welcome! Explore the Latest Data Release Galleries",
+    0,
+    3.72,
+    0.13,
+    4.6,
+    0.27,
+    0,
+    "#fff6e3",
   );
   bench(k, 2.91, 3.6, 1.68, hide, -Math.PI / 2, true);
 }

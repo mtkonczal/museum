@@ -151,16 +151,16 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (garden) go([0, 27, 0], new T.Vector3(0, 1.5, 44), 12);
     else if (walk)
       go(
-        [...study.world(38, 36), walkY],
-        new T.Vector3(study.x + 49, 0.45, study.z + 40),
+        [...study.world(44, 36), walkY],
+        new T.Vector3(study.x + 55, 0.45, study.z + 40),
         12,
       );
     else if (terrace && (east || here?.id === "eci"))
       go([...study.world(28, 1), 0], new T.Vector3(42, 1.55, 35), 12);
     else if (terrace)
       go(
-        [...study.world(0, 23.35), 0],
-        new T.Vector3(study.x, 1.56, study.z + 31),
+        [...study.world(11.0, 26.2), 0],
+        new T.Vector3(study.x + 20.5, 1.8, study.z + 31.4),
         12,
       );
     else go(...arrive(r), 18);

@@ -1,18 +1,24 @@
 import { mats as m } from "../materials";
 import { bench } from "./furniture";
-import { walkY as y, stairs, run, lindens } from "./walk";
+import { walkY as y, southEdge, eastEdge, stairs, run, lindens } from "./walk";
 
 export function promenade(k) {
   const { box, block, rod, label } = k;
+  const southSpan = eastEdge + 8; // -8 .. eastEdge (48m)
+  const southMid = (eastEdge - 8) / 2;
+  const eastW = eastEdge - 26; // 14m
+  const eastMid = (26 + eastEdge) / 2;
+  const eastLen = southEdge + 18; // -18 .. southEdge (58m)
+  const eastZMid = (southEdge - 18) / 2;
+
   // Two L-shaped retaining plinths strictly outside the museum footprint
-  // (south of v = 19, and east of u = 26) so nothing intrudes into Water Court.
-  box(m.stone, 13, -2.5, 25, 42, 4.64, 12);
-  box(m.stone, 30, -2.5, 6.5, 8, 4.64, 49);
-  box(m.stone, 13, -0.1, 30.93, 42, 0.2, 0.18);
-  box(m.stone, 33.93, -0.1, 6.5, 0.18, 0.2, 48.84);
+  box(m.stone, southMid, -2.5, (19 + southEdge) / 2, southSpan, 4.64, southEdge - 19);
+  box(m.stone, eastMid, -2.5, eastZMid, eastW, 4.64, eastLen);
+  box(m.stone, southMid, -0.1, southEdge - 0.07, southSpan, 0.2, 0.18);
+  box(m.stone, eastEdge - 0.07, -0.1, eastZMid, 0.18, 0.2, eastLen - 0.16);
   // Stone end walls screen the unmodeled service side of the island.
-  box(m.stone, -8.01, 0.68, 32.9, 0.4, 5.3, 3.8);
-  box(m.stone, 35.9, 0.68, -18.51, 3.8, 5.3, 0.4);
+  box(m.stone, -8.01, 0.68, southEdge + 1.9, 0.4, 5.3, 3.8);
+  box(m.stone, eastEdge + 1.9, 0.68, -18.51, 3.8, 5.3, 0.4);
   function deck(x, z, n, l) {
     box(m.bronze, x, y - 1.6, z, n * 2, 3.16, l * 2);
     for (let i = 0; i < n; i++)
@@ -27,8 +33,8 @@ export function promenade(k) {
           1.99,
         );
   }
-  deck(17, 35, 25, 4);
-  deck(38, 6.5, 4, 25);
+  deck(20, southEdge + 4, 28, 4);
+  deck(eastEdge + 4, 11, 4, 29);
   // Bronze guard with a stone curb. Short returns close the ends of the path.
   function rail(x, z, dx, dz) {
     const count = Math.ceil(Math.hypot(dx, dz) / 1.8);
@@ -59,10 +65,10 @@ export function promenade(k) {
         h === 1.18 ? 0.044 : 0.018,
       );
   }
-  rail(-7.8, 38.75, 49.55, 0);
-  rail(41.75, -18.25, 0, 57);
-  rail(-7.8, 34.8, 0, 3.95);
-  rail(37.8, -18.25, 3.95, 0);
+  rail(-7.8, southEdge + 7.75, eastEdge + 15.55, 0);
+  rail(eastEdge + 7.75, -18.25, 0, southEdge + 26);
+  rail(-7.8, southEdge + 3.8, 0, 3.95);
+  rail(eastEdge + 3.8, -18.25, 3.95, 0);
   for (const { x, z, side } of stairs) {
     const at = (u, h, v) => (side ? [x + v, h, z + u] : [x + u, h, z + v]);
     for (let i = 0; i < 12; i++) {
@@ -86,17 +92,17 @@ export function promenade(k) {
         );
     }
   }
-  box(m.bronze, -7.46, 1.5, 29.1, 0.06, 0.46, 2.35);
-  label("←   River Walk", -7.42, 1.5, 29.1, 2, 0.31, Math.PI / 2, "#fff3d7");
-  label("River Walk", 33.26, 3.73, -15.5, 2.25, 0.33, -Math.PI / 2);
-  label("ECI Library", 34.02, 3.73, -15.5, 2.1, 0.33, Math.PI / 2);
+  box(m.bronze, -7.46, 1.5, southEdge - 1.9, 0.06, 0.46, 2.35);
+  label("←   River Walk", -7.42, 1.5, southEdge - 1.9, 2, 0.31, Math.PI / 2, "#fff3d7");
+  label("River Walk", eastEdge - 0.74, 3.73, -15.5, 2.25, 0.33, -Math.PI / 2);
+  label("ECI Library", eastEdge + 0.02, 3.73, -15.5, 2.1, 0.33, Math.PI / 2);
   for (const [x, z] of lindens) {
     block(x, z, 1.58, 1.58);
     box(m.stone, x, y + 0.22, z, 1.58, 0.44, 1.58);
     box(m.iron, x, y + 0.45, z, 1.44, 0.035, 1.44);
     k.shade(x, z, 3.4, 3.4, y);
   }
-  for (const x of [7, 17, 26]) bench(k, x, 32.25, 2.55, m.oak, 0, true, y);
-  for (const z of [21, 12.5, 3.5, -5.5])
-    bench(k, 35.25, z, 2.55, m.oak, Math.PI / 2, true, y);
+  for (const x of [7, 17, 26, 34]) bench(k, x, southEdge + 1.25, 2.55, m.oak, 0, true, y);
+  for (const z of [30, 21, 12.5, 3.5, -5.5])
+    bench(k, eastEdge + 1.25, z, 2.55, m.oak, Math.PI / 2, true, y);
 }

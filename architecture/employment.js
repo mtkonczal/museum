@@ -4,6 +4,7 @@ import { mats as m, standard, basic, canvas, ink } from "../materials";
 import { relief } from "./employment-relief";
 import { dusk } from "./sky";
 import { installUnemployment } from "./history";
+import { buildFloorFlows } from "./sculptures/spatial";
 import { kit } from "./tools";
 const pi = Math.PI;
 
@@ -186,6 +187,11 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
     );
     ring.rotation.x = -pi / 2;
   }
+  // Flush brass-and-slate Gross Labor Force Flows medallion inlaid inside the concentric rings.
+  const floorFlows = buildFloorFlows(renderer, 7.6);
+  floorFlows.position.set(0, f + 0.012, z);
+  floorFlows.rotation.y = pi;
+  r.group.add(floorFlows);
   const polish = new Reflector(new T.PlaneGeometry(2 * e, D - F), {
     textureWidth: 768,
     textureHeight: 512,
@@ -588,10 +594,12 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   label("E M P L O Y M E N T    S I T U A T I O N", 0, 5.75, 0.19, 11, 0.86);
   light(0, 13.5, z, 13, 21, 1.25);
   k.shadow(0, D, 2 * W, 0.4, f);
-  // A single reading station on the nave floor faces the arrival stair.
+  // A single reading station on the nave floor faces the arrival stair,
+  // positioned close to the foot of the stairs (z = h.throat = 18) so the
+  // entire Gross Labor Force Flows medallion at z = h.center (31) is clear.
   const tabW = 2.65,
     tabH = 1.24,
-    tabZ = h.center,
+    tabZ = h.throat + 2.4,
     tilt = -1.02;
   const ped = new T.BoxGeometry(tabW - 0.24, 1.0, 1.04);
   const pts = ped.attributes.position;
