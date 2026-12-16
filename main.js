@@ -36,7 +36,8 @@ async function open() {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const camera = new T.PerspectiveCamera(64, 1, 0.055, 160);
+  const camera = new T.PerspectiveCamera(64, 1, 0.055, 5200);
+  camera.layers.enable(exteriorLayer);
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
@@ -262,9 +263,10 @@ async function open() {
     const [across, depth] = r
       ? r.local(camera.position.x, camera.position.z)
       : [0, 0];
-    // Keep the Midtown skyline visible from the Water Court, Entrance, and
-    // riverfront galleries so towers never pop in and out, while only enabling
-    // the East River Reflector pass when the river itself can be seen.
+    // The Midtown skyline stays enabled on exteriorLayer everywhere (8 batched
+    // draw calls, early-Z occluded behind room walls) so towers remain visible
+    // through gallery glass walls without popping at doorways. Only gate the
+    // East River Reflector pass (exteriorLayer + 1) on riverView.
     const riverView =
       (r?.id === "entry" &&
         (depth > 6 || camera.getWorldDirection(look).z > -0.9)) ||
@@ -273,7 +275,6 @@ async function open() {
       (!r &&
         ((camera.position.x > 2 && camera.position.z > -8) ||
           (camera.position.z > 6 && camera.getWorldDirection(look).z > 0)));
-    const skylineView = riverView || !r || r?.id === "entry";
     const goal = Number(evening && loaded);
     dusk.value +=
       (goal - dusk.value) *
@@ -281,13 +282,6 @@ async function open() {
     if (Math.abs(goal - dusk.value) < 0.002) dusk.value = goal;
     const d = dusk.value;
     mats.sky.color.lerpColors(skyPanel, eveningPanel, d);
-    const far = skylineView ? 5200 : 160;
-    if (camera.far !== far) {
-      camera.far = far;
-      camera.updateProjectionMatrix();
-    }
-    if (skylineView) camera.layers.enable(exteriorLayer);
-    else camera.layers.disable(exteriorLayer);
     if (riverView) camera.layers.enable(exteriorLayer + 1);
     else camera.layers.disable(exteriorLayer + 1);
     const targetFov = document.body.classList.contains("viewing")
