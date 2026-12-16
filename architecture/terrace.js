@@ -152,7 +152,7 @@ export async function terrace(room, renderer) {
         box(m.bronze, coord, winTop, center, depth + 0.04, 0.06, b - a + 0.04);
         for (const p of [a, b])
           box(m.bronze, coord, winMid, p, depth + 0.04, winH + 0.06, 0.06);
-        const seat = k.seat(coord - 0.64, center, 0.52, 2.8);
+        const seat = k.seat(coord - 0.64, center, 0.52, 2.8, -Math.PI / 2, 0, false);
         const slat = k.add(new T.BoxGeometry(0.48, 0.08, 2.85), m.oak, coord - 0.64, 0.46, center);
         slat.castShadow = slat.receiveShadow = true;
         slat.userData.seat = seat;
@@ -164,7 +164,7 @@ export async function terrace(room, renderer) {
         box(m.bronze, center, winTop, coord, b - a + 0.04, 0.06, depth + 0.04);
         for (const p of [a, b])
           box(m.bronze, p, winMid, coord, 0.06, winH + 0.06, depth + 0.04);
-        const seat = k.seat(center, coord - 0.64, 2.8, 0.52);
+        const seat = k.seat(center, coord - 0.64, 2.8, 0.52, Math.PI, 0, false);
         const slat = k.add(new T.BoxGeometry(2.85, 0.08, 0.48), m.oak, center, 0.46, coord - 0.64);
         slat.castShadow = slat.receiveShadow = true;
         slat.userData.seat = seat;
@@ -222,7 +222,7 @@ export async function terrace(room, renderer) {
   const granite = standard(0xbbae99, { roughness: 0.75 });
   for (const x of [-3.15, 3.15]) {
     const z = 34.4;
-    const seat = k.seat(x, z, 3.5, 0.72);
+    const seat = k.seat(x, z, 3.5, 0.72, 0, 0, true);
     block(x, z, 3.5, 0.72);
     k.shade(x, z, 4.65, 1.65);
     for (const [w, h, d, y, material] of [

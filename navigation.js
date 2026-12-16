@@ -1,6 +1,5 @@
-import { floorplan } from "./floorplan";
+import { destinationList, floorplan } from "./floorplan";
 import { approach, original } from "./detail";
-import { visitingGuide } from "./guide";
 import { onWalk, walkY } from "./architecture/walk";
 import * as T from "three";
 import { geography } from "./path";
@@ -72,25 +71,37 @@ export function navigate(layout, camera, renderer, scene, initial) {
     const [x, z] = area.world
       ? area.world(place.x, place.z)
       : [place.x, place.z];
-    const yaw = place.yaw + ((area.turn ?? 0) * pi) / 2;
-    const dx = Math.sin(yaw),
-      dz = Math.cos(yaw);
+    const baseYaw = place.yaw + ((area.turn ?? 0) * pi) / 2;
     const approach = area.id === "eci" ? -1 : 1;
+    // Backless benches can be sat on facing either perpendicular direction;
+    // prefer the side aligned with the visitor's current look direction when clear.
+    const candidates = [baseYaw];
+    if (place.twoSided && area.id !== "eci") {
+      const lookDir = camera.getWorldDirection(new T.Vector3());
+      const dot = lookDir.x * Math.sin(baseYaw) + lookDir.z * Math.cos(baseYaw);
+      if (dot < -0.25) candidates.unshift(baseYaw + pi);
+      else candidates.push(baseYaw + pi);
+    }
     stop();
     keys.clear();
-    if (
-      go(
-        [x + approach * dx, z + approach * dz, place.y],
-        new T.Vector3(
-          x + 10 * dx,
-          place.y + (area.id === "eci" ? -1.5 : 1.38),
-          z + 10 * dz,
-        ),
-        5,
-      )
-    ) {
-      shift.set(dx, 0, dz).multiplyScalar(approach);
-      seat = place;
+    for (const yaw of candidates) {
+      const dx = Math.sin(yaw),
+        dz = Math.cos(yaw);
+      if (
+        go(
+          [x + approach * dx, z + approach * dz, place.y],
+          new T.Vector3(
+            x + 10 * dx,
+            place.y + (area.id === "eci" ? -1.5 : 1.38),
+            z + 10 * dz,
+          ),
+          5,
+        )
+      ) {
+        shift.set(dx, 0, dz).multiplyScalar(approach);
+        seat = place;
+        return;
+      }
     }
   }
   function toggleSeat() {
@@ -116,7 +127,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   window.addEventListener("hashchange", () => {
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
-    leaveGuide();
+    closeLocationMenu();
     drag = null;
     selected = null;
     stop();
@@ -165,11 +176,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
       );
     else go(...arrive(r), 18);
   }
-  let leaveGuide = () => {};
   window.addEventListener(
     "museum-ready",
     () => {
-      leaveGuide = visitingGuide(rooms, travel, focus, stop);
       if (initial.id === "jobs") {
         const side = new URLSearchParams(location.search).get("relief");
         const id =
@@ -230,7 +239,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function focus(a) {
     if (!a) return;
-    leaveGuide();
+    closeLocationMenu();
     approach(a.room);
     const { end, target, fov } = viewpoint(a);
     if (go(end, target, 9)) {
@@ -481,14 +490,74 @@ export function navigate(layout, camera, renderer, scene, initial) {
       canvas.requestPointerLock()?.catch(() => {});
     }
   }
+  function currentLocationId() {
+    if (here?.id === "entry" && pos.z > here.z + here.d) return "path";
+    if (outside()) {
+      const [u, v] = study.local(pos.x, pos.z);
+      if (onWalk(u, v)) return "walk";
+      if (v < 22.5 && u >= 26) return "return";
+      return "terrace";
+    }
+    return here ? here.id : "court";
+  }
+  const locationButton = $("where");
+  const locationLabel = $("whereLabel");
+  const locationMenu = $("locationMenu");
+  const locationItems = new Map();
+  function closeLocationMenu() {
+    if (locationMenu.hidden) return;
+    locationMenu.hidden = true;
+    locationButton.setAttribute("aria-expanded", "false");
+  }
+  function openLocationMenu() {
+    if (!document.body.dataset.ready || zombies?.active || selected) return;
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    const activeId = currentLocationId();
+    for (const [id, item] of locationItems) {
+      if (id === activeId) item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
+    }
+    locationMenu.hidden = false;
+    locationButton.setAttribute("aria-expanded", "true");
+  }
+  for (const { id, name } of destinationList(rooms)) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.role = "menuitem";
+    item.textContent = name;
+    item.onclick = () => {
+      closeLocationMenu();
+      if (!document.body.dataset.ready) return;
+      travel(
+        rooms.find((r) => r.id === id),
+        id === "terrace" || id === "return",
+        id === "return",
+        id === "walk",
+        id === "path",
+      );
+      locationButton.blur();
+    };
+    locationMenu.append(item);
+    locationItems.set(id, item);
+  }
+  locationButton.onclick = (e) => {
+    e.stopPropagation();
+    if (locationMenu.hidden) openLocationMenu();
+    else closeLocationMenu();
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (!locationMenu.hidden && !$("locationPicker").contains(e.target)) {
+      closeLocationMenu();
+    }
+  });
   $("mapButton").onclick = () => {
+    closeLocationMenu();
     if (!$("you"))
       floorplan(layout, (...args) => {
-        leaveGuide();
         travel(...args);
         restoreLookIfNeeded();
       });
-    $("mapLocation").textContent = $("where").textContent;
+    $("mapLocation").textContent = locationLabel.textContent;
     $("map").showModal();
   };
   $("map").addEventListener("close", () => {
@@ -570,7 +639,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
 
   async function enterZombies() {
-    leaveGuide();
+    closeLocationMenu();
     stand();
     stop();
     selected = null;
@@ -592,7 +661,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     btn.querySelector("span").textContent = locked ? "Free cursor" : "Mouse look";
   }
   $("lookButton").onclick = () => {
-    leaveGuide();
+    closeLocationMenu();
     stop();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     else if (canvas.requestPointerLock)
@@ -634,9 +703,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
         return;
       }
       if (e.movementX || e.movementY) stop();
-      camera.rotation.y += e.movementX * 0.0022 * ($("ix").checked ? 1 : -1);
+      camera.rotation.y -= e.movementX * 0.0022;
       camera.rotation.x = T.MathUtils.clamp(
-        camera.rotation.x + e.movementY * 0.0022 * ($("iy").checked ? 1 : -1),
+        camera.rotation.x - e.movementY * 0.0022,
         -1.48,
         1.48,
       );
@@ -651,9 +720,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
       if (lastFreeMouse) {
         const dx = e.clientX - lastFreeMouse[0];
         const dy = e.clientY - lastFreeMouse[1];
-        camera.rotation.y += dx * 0.0032 * ($("ix").checked ? 1 : -1);
+        camera.rotation.y -= dx * 0.0032;
         camera.rotation.x = T.MathUtils.clamp(
-          camera.rotation.x + dy * 0.0026 * ($("iy").checked ? 1 : -1),
+          camera.rotation.x - dy * 0.0026,
           -1.48,
           1.48,
         );
@@ -688,10 +757,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
     },
     { passive: true },
   );
-  $("helpButton").onclick = () => {
-    $("map").close();
-    $("help").showModal();
-  };
   document.querySelectorAll(".close").forEach(
     (b) =>
       (b.onclick = () => {
@@ -722,7 +787,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (k === "enter" && e.target.closest?.("button") && !selected) return;
-    if (["w", "a", "s", "d", "v", "b", "l"].includes(k)) leaveGuide();
     if (k === "z" && !e.repeat) {
       if (zombies?.active) zombies.stop();
       else enterZombies();
@@ -767,7 +831,11 @@ export function navigate(layout, camera, renderer, scene, initial) {
         canvas.requestPointerLock()?.catch(() => {});
     }
     if (k === "escape") {
-      leaveGuide();
+      if (!locationMenu.hidden) {
+        closeLocationMenu();
+        locationButton.focus();
+        return;
+      }
       stop();
     }
     if (k === "m") {
@@ -796,7 +864,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     freeEdgeTurn = 0;
   };
   canvas.onpointerdown = (e) => {
-    leaveGuide();
+    closeLocationMenu();
     if (zombies?.active) {
       if (zombies.gameOver || e.button !== 0) return;
       if (document.pointerLockElement === canvas) return;
@@ -817,11 +885,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4)
       return;
     stop();
-    camera.rotation.y +=
-      (e.clientX - drag[0]) * 0.004 * ($("ix").checked ? 1 : -1);
+    camera.rotation.y -= (e.clientX - drag[0]) * 0.004;
     camera.rotation.x = T.MathUtils.clamp(
-      camera.rotation.x +
-        (e.clientY - drag[1]) * 0.004 * ($("iy").checked ? 1 : -1),
+      camera.rotation.x - (e.clientY - drag[1]) * 0.004,
       -1.48,
       1.48,
     );
@@ -966,7 +1032,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
               floorName +
               (here.vintage || here.id === "entry" ? "" : " · Demo")
             : "Water Court";
-    if ($("where").textContent !== title) $("where").textContent = title;
+    if (locationLabel.textContent !== title) locationLabel.textContent = title;
     document.body.classList.toggle("viewing", !!selected);
     $("browse").hidden = !selected;
     $("across").hidden = !opposite();

@@ -25,31 +25,41 @@
     </div>
     <header>
       <strong>Macro Desk Museum</strong>
-      <span id="where"></span>
-    </header>
-    <section id="guide" hidden aria-label="Visitor guide">
-      <div id="stopText">
-        <button id="endTour" class="closeTour" aria-label="Leave tour">
-          ×
+      <div id="locationPicker">
+        <button
+          id="where"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="locationMenu"
+          title="Fast travel to another gallery"
+        >
+          <span id="whereLabel"></span>
+          <svg
+            class="chevron"
+            width="10"
+            height="6"
+            viewBox="0 0 10 6"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 5l4-4 4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
         </button>
-        <div aria-live="polite">
-          <small id="stopCount"></small>
-          <h1 id="question"></h1>
-          <p id="interpretation"></p>
-        </div>
-        <button id="previousStop">← Back</button>
-        <button id="nextStop">Next stop →</button>
+        <div
+          id="locationMenu"
+          role="menu"
+          aria-label="Fast travel destinations"
+          hidden
+        ></div>
       </div>
-    </section>
-    <dialog id="editions">
-      <button class="close" aria-label="Close">×</button>
-      <h1>Latest releases</h1>
-      <p>
-        Choose an exhibit to visit. Collections are ordered by publication date
-        and labeled with their reference month.
-      </p>
-      <div id="releaseList"></div>
-    </dialog>
+    </header>
     <nav>
       <button id="lookButton" aria-keyshortcuts="L">
         <kbd>L</kbd> <span>Mouse look</span>
@@ -145,16 +155,13 @@
           <p>Choose a destination to visit.</p>
           <div id="directory"></div>
           <div class="extras">
-            <button id="tour" disabled>Take the tour</button>
-            <button id="releases" disabled>Latest releases</button>
-            <button id="helpButton">Controls</button>
-            <button id="zombiesButton" aria-keyshortcuts="Z">DOOM mode</button>
+            <button id="zombiesButton" aria-keyshortcuts="Z">DOOM mode (Z)</button>
           </div>
         </section>
         <figure>
           <svg
             id="plan"
-            viewBox="-70 -45 133 105"
+            viewBox="-70 -45 139 114"
             aria-label="Museum floor map"
           ></svg>
           <figcaption>
@@ -162,33 +169,6 @@
           </figcaption>
         </figure>
       </div>
-    </dialog>
-    <dialog id="help">
-      <button class="close" aria-label="Close">×</button>
-      <h1>Visiting the museum</h1>
-      <p>
-        Turn with Q and E or use the arrow keys to look around. Drag to look, or
-        press L for hands-free mouse look. Click or press Escape to release the
-        pointer. Click the floor to glide or use W A S D to walk. Hold Shift to
-        move faster.
-      </p>
-      <p>
-        Walk out the front doors and follow Garden Path to the left for River
-        Terrace. You can also enter through Prices &amp; Productivity or ECI.
-        Take either staircase down to River Walk. Click any bench or press B
-        when the seating prompt appears. Look around as usual. Press B, Escape,
-        or walk to stand up. Press N anywhere to switch between daylight and
-        dusk.
-      </p>
-      <p>
-        Press M to travel between galleries. Walking or dragging cancels a trip.
-      </p>
-      <p>
-        Press V to focus on an exhibit. Use ← and → to browse the room. Click a
-        chart or press Enter to read it. Escape steps back.
-      </p>
-      <label><input type="checkbox" id="ix" /> Invert X</label>
-      <label><input type="checkbox" id="iy" /> Invert Y</label>
     </dialog>
     <dialog id="reader">
       <button class="close" aria-label="Close">×</button>

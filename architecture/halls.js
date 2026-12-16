@@ -276,7 +276,7 @@ export function modernHall(r, k, art, plinth, opening) {
     for (let j = 0; j < 3; j++)
       art(9 + j, -W + 0.15, 7.85 + 5 * j, pi / 2, 3.54, Y + 1.75);
     for (let y of [0, Y]) shadow(-W, D / 2, 0.04, D, y);
-    const seat = k.seat(-1, 9.8, 1, 3.84, -pi / 2);
+    const seat = k.seat(-1, 9.8, 1, 3.84, -pi / 2, 0, true);
     box(m.iron, -1, 0.21, 9.8, 0.76, 0.39, 3.36, 0, 0, 0, seat);
     for (let i = 0; i < 12; i++)
       box(m.dark, -1, 0.45, 8.04 + i * 0.32, 0.95, 0.16, 0.314, 0, 0, 0, seat);

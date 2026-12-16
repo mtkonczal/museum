@@ -5,6 +5,18 @@ const rect = (x, z, w, h, fill = "inherit") =>
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
 const tree = (x, z) => `<use href="#linden" x="${x}" y="${z}"/>`;
 
+// Shared destination order for both the floor map directory and the HUD location menu.
+export function destinationList(rooms) {
+  return [
+    { id: "court", name: "Water Court" },
+    ...rooms.map((r) => ({ id: r.id, name: r.title })),
+    { id: "path", name: "Garden Path" },
+    { id: "terrace", name: "River Terrace" },
+    { id: "return", name: "East Loggia" },
+    { id: "walk", name: "River Walk" },
+  ];
+}
+
 // Paper coordinates follow world metres, including the moving compass marker.
 export function floorplan({ rooms, court: c, opening }, travel) {
   const plan = document.getElementById("plan"),
@@ -17,13 +29,13 @@ export function floorplan({ rooms, court: c, opening }, travel) {
       <circle r="1.35"/><path d="M-1 0h2M0 -1v2M-.7 -.7l1.4 1.4M.7 -.7L-.7 .7"/>
     </g>
   </defs>
-  <path fill="url(#ripples)" d="M-70 55H56V-45H63V60H-70Z"/>
+  <path fill="url(#ripples)" d="M-70 63.5H61.5V-45H69V69H-70Z"/>
   <g transform="translate(-55 -32)" fill="#284540">
     <text y="-6" font-size="3">N</text>
     <circle r="4" stroke="currentColor" fill="none" stroke-width=".18"/>
     <path d="M0 -5L1.7 3L0 1.8L-1.7 3Z"/>
   </g>
-  <text x="-36" y="48" fill="#487575" font-size="3.4" font-style="italic" letter-spacing="1">East River</text>
+  <text x="-36" y="55" fill="#487575" font-size="3.4" font-style="italic" letter-spacing="1">East River</text>
   <g stroke="#354942" stroke-width=".53" fill="#e4d7bb">`;
   // Keep the full names in the directory and mark the larger spaces in situ.
   const captions = {
@@ -34,8 +46,8 @@ export function floorplan({ rooms, court: c, opening }, travel) {
     jolts: ["JOLTS", -12, 30],
     eci: ["ECI", 29, 6],
     study: ["Prices &|Productivity", 12, 28.8],
-    terrace: ["Visiting Exhibits", 35.5, 41.7],
-    walk: ["River Walk", 34, 50.4],
+    terrace: ["Visiting Exhibits", 38, 46.2],
+    walk: ["River Walk", 42, 59.0],
   };
   const destinations = [];
   function add(id, name, x, z, body) {
@@ -124,30 +136,31 @@ export function floorplan({ rooms, court: c, opening }, travel) {
   add(
     "terrace",
     "River Terrace",
-    22,
-    41,
-    `<path d="M4 36.5H9.4V33H14.6V36.5H46V45H4Z"/>
-    <path stroke="#faf4e6" stroke-width=".8" d="M10.3 33h3.4M4 38.5v3"/>`,
+    26,
+    45.2,
+    `<path d="M4 36.5H9.4V33H14.6V36.5H52V54H4Z"/>
+    <path d="M21.8 42.4V54" stroke-width=".45"/>
+    <path stroke="#faf4e6" stroke-width=".8" d="M10.3 33h3.4M4 38v3"/>`,
   );
   add(
     "return",
     "East Loggia",
-    42,
-    17,
-    `<path d="M38 36.5V-4H46V36.5"/>
-    <path stroke="#faf4e6" stroke-width=".8" d="M38 -1.65v3.3M38.5 36.5h7"/>`,
+    45,
+    16.5,
+    `<path d="M38 36.5V-4H52V36.5"/>
+    <path stroke="#faf4e6" stroke-width=".8" d="M38 -1.65v3.3M38.5 36.5h13"/>`,
   );
   add(
     "walk",
     "River Walk",
-    22,
-    49.5,
-    `<path fill="#d5dcc1" d="M4 45H46V-4H54V53H4Z"/>` +
+    28.8,
+    58.2,
+    `<path fill="#d5dcc1" d="M4.5 54H52V-4H59.4V61.4H4.5Z"/>` +
       lindens.map(([x, z]) => tree(12 + x, 14 + z)).join("") +
       repeat(
         8,
         (i) =>
-          `<path stroke-width=".2" d="M5 ${45 + i * 0.5}h2.2M${46 + i * 0.5} -2.6v2.2"/>`,
+          `<path stroke-width=".2" d="M5 ${54 + i * 0.5}h2.2M${52 + i * 0.5} -2.6v2.2"/>`,
       ),
   );
   plan.innerHTML =

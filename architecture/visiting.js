@@ -1128,7 +1128,7 @@ export async function visitingExhibits(k, room, renderer) {
   const benchW = 3.6;
   const benchD = 0.72;
   const basaltBench = standard(0x2d3034, { roughness: 0.76, metalness: 0.14 });
-  const seat = k.seat(glassU, benchV, benchW, benchD, 0);
+  const seat = k.seat(glassU, benchV, benchW, benchD, Math.PI, 0, true);
   block(glassU, benchV, benchW, benchD);
   k.shadow(glassU, benchV, benchW, benchD);
 

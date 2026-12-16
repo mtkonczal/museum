@@ -41,8 +41,8 @@ export function kit(group, renderer, r) {
     group.add(obj);
     return obj;
   }
-  function seat(x, z, w, d, yaw = 0, y = 0) {
-    const place = { x, z, w, d, y, yaw };
+  function seat(x, z, w, d, yaw = 0, y = 0, twoSided = false) {
+    const place = { x, z, w, d, y, yaw, twoSided };
     (r.seats ??= []).push(place);
     return place;
   }

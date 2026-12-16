@@ -16,7 +16,7 @@ export function bench(k, x, z, width, finish, yaw = 0, back = false, y = 0) {
     y + h,
     z - u * Math.sin(yaw) + v * Math.cos(yaw),
   ];
-  const place = k.seat(x, z, w, d, yaw, y);
+  const place = k.seat(x, z, w, d, yaw, y, !back);
   k.block(x, z, w, d);
   k.shade(x, z, w + 0.6, d + 0.6, y);
   const slab = (h, v, t, depth) => {

@@ -52,9 +52,8 @@ nav {
 }
 header {
   left: 18px;
-  padding: 10px 14px;
+  padding: 4px 6px 4px 14px;
   gap: 12px;
-  pointer-events: none;
 }
 small {
   display: block;
@@ -67,10 +66,64 @@ small {
 strong {
   font: 17px Georgia;
 }
+#locationPicker {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
 #where {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   border-left: 1px solid #bbaa92;
-  padding: 2px 0 2px 12px;
-  font: 15px Georgia;
+  padding: 7px 10px 7px 12px;
+  font: 15px Georgia, serif;
+  white-space: nowrap;
+}
+#where .chevron {
+  flex-shrink: 0;
+  color: #73552a;
+  transition: transform 0.16s ease;
+}
+#where[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+#locationMenu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  min-width: 240px;
+  max-height: min(68vh, 460px);
+  overflow-y: auto;
+  padding: 6px 0;
+  background: #faf8f2f7;
+  box-shadow: 0 8px 28px #24130328;
+  z-index: 6;
+}
+#locationMenu[hidden] {
+  display: none;
+}
+#locationMenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 16px;
+  font: 14px Georgia, serif;
+  color: #302a23;
+  white-space: nowrap;
+}
+#locationMenu button:hover,
+#locationMenu button:focus-visible {
+  background: #94764724;
+  outline: none;
+}
+#locationMenu button:focus-visible {
+  box-shadow: inset 2px 0 0 #234b43;
+}
+#locationMenu button[aria-current="location"] {
+  color: #234b43;
+  font-weight: 600;
+  background: #234b4312;
 }
 nav {
   right: 18px;
@@ -367,10 +420,13 @@ output {
     font-size: 12px;
   }
   #where {
-    display: block;
     font-size: 13px;
-    padding: 0;
+    padding: 3px 4px 3px 0;
     border: 0;
+  }
+  #locationMenu {
+    min-width: 210px;
+    max-width: calc(100vw - 16px);
   }
   nav {
     right: 8px;
@@ -434,48 +490,6 @@ output {
   }
 }
 
-#guide {
-  position: fixed;
-  left: 26px;
-  bottom: 77px;
-  width: min(415px, 92vw);
-  padding: 20px 22px 16px;
-  background: #faf8f2f7;
-  border-top: 3px solid #a77c3f;
-  box-shadow: 0 5px 24px #25170626;
-}
-#guide h1 {
-  font-size: 24px;
-  margin: 8px 0;
-}
-#guide p {
-  margin: 8px 0 14px;
-  line-height: 1.44;
-}
-#guide button {
-  padding: 10px;
-  font-size: 14px;
-}
-#guide .closeTour {
-  position: absolute;
-  right: 6px;
-  top: 4px;
-  font-size: 22px;
-}
-#tour,
-#nextStop {
-  background: #174945;
-  color: white;
-}
-#tour:hover,
-#nextStop:hover {
-  background: #27655d;
-}
-#releaseList button {
-  width: 100%;
-  border-top: 1px solid #d0c5b2;
-  text-align: left;
-}
 @media (max-width: 1280px) {
   body:not(.viewing) footer {
     bottom: 78px;
@@ -483,12 +497,6 @@ output {
     justify-content: center;
     width: max-content;
     max-width: 96vw;
-  }
-  #guide {
-    bottom: 140px;
-    left: 12px;
-    max-height: calc(100dvh - 155px);
-    overflow: auto;
   }
 }
 @media (max-width: 380px) {
@@ -498,8 +506,13 @@ output {
 }
 
 .zombies-active footer,
-.zombies-active #lookButton {
+.zombies-active #lookButton,
+.zombies-active #where .chevron,
+.zombies-active #locationMenu {
   display: none;
+}
+.zombies-active #where {
+  pointer-events: none;
 }
 .zombies-active #stage canvas {
   cursor: crosshair;
@@ -733,7 +746,8 @@ output {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #zombieDamage {
+  #zombieDamage,
+  #where .chevron {
     transition: none;
   }
 }

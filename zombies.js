@@ -1677,7 +1677,7 @@ export async function createZombieMode({
     weapon.setModel("pistol");
     weapon.root.visible = true;
     const btn = $("zombiesButton");
-    if (btn) btn.textContent = "Exit DOOM";
+    if (btn) btn.textContent = "Exit DOOM (Z)";
     startWave(1);
     updateHud();
   }
@@ -1695,7 +1695,7 @@ export async function createZombieMode({
       document.exitPointerLock();
     }
     const btn = $("zombiesButton");
-    if (btn) btn.textContent = "DOOM mode";
+    if (btn) btn.textContent = "DOOM mode (Z)";
     const damage = $("zombieDamage");
     if (damage) damage.style.boxShadow = "none";
     const toast = $("zombieToast");
