@@ -61,6 +61,58 @@
       </div>
     </header>
     <nav>
+      <div id="helpWrap">
+        <button
+          id="helpButton"
+          type="button"
+          aria-keyshortcuts="?"
+          aria-expanded="false"
+          aria-controls="helpPanel"
+          title="How to move around the museum"
+        >
+          <kbd>?</kbd> <span>How to move</span>
+        </button>
+        <section
+          id="helpPanel"
+          aria-label="How to move around the museum"
+          hidden
+        >
+          <h2>How to move</h2>
+          <h3>Mouse and touch</h3>
+          <dl>
+            <dt>Click the floor</dt>
+            <dd>Walk to that spot</dd>
+            <dt>Drag anywhere</dt>
+            <dd>Look around</dd>
+            <dt>Click a chart</dt>
+            <dd>Open full chart and data</dd>
+            <dt>Click a bench</dt>
+            <dd>Walk over and sit</dd>
+          </dl>
+          <div class="help-keyboard">
+            <h3>Keyboard</h3>
+            <dl>
+              <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
+              <dd>Walk (hold <kbd>Shift</kbd> for faster)</dd>
+              <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
+              <dd>Turn and look (<kbd>Q</kbd> / <kbd>E</kbd> also turn)</dd>
+              <dt><kbd>L</kbd></dt>
+              <dd>Free mouse look (<kbd>Esc</kbd> to exit)</dd>
+            </dl>
+          </div>
+          <h3>Rooms and exhibits</h3>
+          <dl>
+            <dt><kbd>V</kbd></dt>
+            <dd>Step through charts in this room</dd>
+            <dt><kbd>M</kbd></dt>
+            <dd>Open the floor map to fast travel</dd>
+            <dt><kbd>N</kbd></dt>
+            <dd>Switch between daylight and dusk</dd>
+            <dt><kbd>B</kbd></dt>
+            <dd>Sit on a nearby bench or stand up</dd>
+          </dl>
+        </section>
+      </div>
       <button id="lookButton" aria-keyshortcuts="L">
         <kbd>L</kbd> <span>Mouse look</span>
       </button>
@@ -71,6 +123,10 @@
         <kbd>M</kbd> <span>Floor map<span>(fast travel)</span></span>
       </button>
     </nav>
+    <aside id="moveHint" role="status" aria-live="polite" hidden>
+      <span id="moveHintText">Click the floor to walk, drag to look around, or click any chart to read.</span>
+      <button id="moveHintMore" type="button">All controls</button>
+    </aside>
     <div id="zombieLoading" hidden>
       <div role="status">
         <small>Working Macro Museum</small>

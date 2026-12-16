@@ -148,8 +148,104 @@ nav button {
 nav kbd {
   margin: 0;
 }
-nav button + button {
+nav button + button,
+#helpWrap + button {
   padding-left: 6px;
+}
+#helpWrap {
+  display: flex;
+  align-items: center;
+}
+#helpButton[aria-expanded="true"] {
+  background: #94764724;
+}
+#helpPanel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: min(350px, calc(100vw - 36px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  padding: 18px 20px 16px;
+  background: #faf8f2f7;
+  color: #302a23;
+  box-shadow: 0 8px 28px #24130328;
+  z-index: 6;
+}
+#helpPanel[hidden] {
+  display: none;
+}
+#helpPanel h2 {
+  font: normal 20px Georgia, serif;
+  margin: 0 0 12px;
+}
+#helpPanel h3 {
+  font: 600 12px Helvetica, Arial, sans-serif;
+  color: #73552a;
+  margin: 14px 0 6px;
+}
+#helpPanel h2 + h3 {
+  margin-top: 0;
+}
+#helpPanel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#helpPanel dt {
+  font-weight: 500;
+  white-space: nowrap;
+  color: #302a23;
+}
+#helpPanel dd {
+  margin: 0;
+  color: #54493d;
+}
+#helpPanel kbd {
+  font: 11px Helvetica, Arial, sans-serif;
+  padding: 1px 5px;
+  border: 1px solid #8c8375;
+  margin-right: 3px;
+  color: #302a23;
+}
+#helpPanel dd kbd {
+  margin-right: 0;
+}
+#moveHint {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px 9px 16px;
+  background: #faf8f2ed;
+  color: #302a23;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 2px 18px #24130319;
+  z-index: 4;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+#moveHint[hidden] {
+  display: none;
+}
+#moveHint.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+#moveHintMore {
+  padding: 4px 6px 4px 12px;
+  border-left: 1px solid #bbaa92;
+  font-size: 12px;
+  color: #234b43;
+  white-space: nowrap;
 }
 footer {
   bottom: 18px;
@@ -422,7 +518,7 @@ output {
     left: 8px;
     display: block;
     padding: 6px 9px;
-    max-width: calc(100vw - 187px);
+    max-width: calc(100vw - 222px);
   }
   header strong {
     font-size: 12px;
@@ -448,6 +544,19 @@ output {
     font-size: 11px;
     padding: 2px 3px;
   }
+  #helpButton span {
+    display: none;
+  }
+  #helpPanel {
+    width: min(320px, calc(100vw - 16px));
+    padding: 14px 16px;
+  }
+  #moveHint {
+    bottom: 124px;
+    padding: 8px 8px 8px 12px;
+    gap: 8px;
+    font-size: 12px;
+  }
   button {
     padding: 10px 8px;
   }
@@ -467,7 +576,8 @@ output {
   }
 }
 .viewing header,
-.viewing nav {
+.viewing nav,
+.viewing #moveHint {
   visibility: hidden;
 }
 #briefing {
@@ -506,6 +616,12 @@ output {
     width: max-content;
     max-width: 96vw;
   }
+  #moveHint {
+    bottom: 132px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+  }
 }
 @media (max-width: 380px) {
   header strong {
@@ -515,6 +631,8 @@ output {
 
 .zombies-active footer,
 .zombies-active #lookButton,
+.zombies-active #helpWrap,
+.zombies-active #moveHint,
 .zombies-active #where .chevron,
 .zombies-active #locationMenu {
   display: none;
@@ -753,9 +871,15 @@ output {
     max-width: 92vw;
   }
 }
+@media (max-width: 760px) and (hover: none) {
+  .help-keyboard {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #zombieDamage,
-  #where .chevron {
+  #where .chevron,
+  #moveHint {
     transition: none;
   }
 }

@@ -129,6 +129,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
     closeLocationMenu();
+    closeHelpPanel();
     drag = null;
     selected = null;
     stop();
@@ -138,6 +139,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     camera.lookAt(ht);
   });
   function go(end, target, rate) {
+    dismissMoveHint();
     const path = geo.route(current(), end);
     if (!path) return false;
     seat = null;
@@ -205,6 +207,12 @@ export function navigate(layout, camera, renderer, scene, initial) {
       const params = new URLSearchParams(location.search);
       if (params.has("doom") || params.has("zombies")) {
         enterZombies();
+      } else if (!selected && !moveHintDismissed) {
+        if (matchMedia("(hover: none)").matches) {
+          $("moveHintText").textContent =
+            "Tap the floor to walk, drag to look around, or tap any chart to read.";
+        }
+        moveHint.hidden = false;
       }
     },
     { once: true },
@@ -253,6 +261,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   function focus(a) {
     if (!a) return;
     closeLocationMenu();
+    closeHelpPanel();
     approach(a.room);
     const { end, target, fov } = viewpoint(a);
     if (go(end, target, 9)) {
@@ -438,6 +447,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function reader(a) {
     if (!a) return;
+    dismissMoveHint();
+    closeHelpPanel();
     reading = a;
     $("picture").replaceChildren();
     original(a)
@@ -517,6 +528,49 @@ export function navigate(layout, camera, renderer, scene, initial) {
   const locationLabel = $("whereLabel");
   const locationMenu = $("locationMenu");
   const locationItems = new Map();
+  const helpButton = $("helpButton");
+  const helpPanel = $("helpPanel");
+  const moveHint = $("moveHint");
+  const moveHintMore = $("moveHintMore");
+  let moveHintDismissed = false;
+  function dismissMoveHint() {
+    if (moveHintDismissed) return;
+    moveHintDismissed = true;
+    if (moveHint.hidden) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      moveHint.hidden = true;
+      return;
+    }
+    moveHint.classList.add("fading");
+    const hide = () => {
+      moveHint.hidden = true;
+      moveHint.classList.remove("fading");
+    };
+    moveHint.addEventListener("transitionend", hide, { once: true });
+    setTimeout(hide, 550);
+  }
+  function closeHelpPanel() {
+    if (helpPanel.hidden) return;
+    helpPanel.hidden = true;
+    helpButton.setAttribute("aria-expanded", "false");
+  }
+  function openHelpPanel() {
+    if (!document.body.dataset.ready || zombies?.active || selected) return;
+    closeLocationMenu();
+    dismissMoveHint();
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    helpPanel.hidden = false;
+    helpButton.setAttribute("aria-expanded", "true");
+  }
+  helpButton.onclick = (e) => {
+    e.stopPropagation();
+    if (helpPanel.hidden) openHelpPanel();
+    else closeHelpPanel();
+  };
+  moveHintMore.onclick = (e) => {
+    e.stopPropagation();
+    openHelpPanel();
+  };
   function closeLocationMenu() {
     if (locationMenu.hidden) return;
     locationMenu.hidden = true;
@@ -524,6 +578,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function openLocationMenu() {
     if (!document.body.dataset.ready || zombies?.active || selected) return;
+    closeHelpPanel();
+    dismissMoveHint();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     const activeId = currentLocationId();
     for (const [id, item] of locationItems) {
@@ -564,9 +620,14 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!locationMenu.hidden && !$("locationPicker").contains(e.target)) {
       closeLocationMenu();
     }
+    if (!helpPanel.hidden && !$("helpWrap").contains(e.target)) {
+      closeHelpPanel();
+    }
   });
   $("mapButton").onclick = () => {
     closeLocationMenu();
+    closeHelpPanel();
+    dismissMoveHint();
     if (!$("you"))
       floorplan(layout, (...args) => {
         travel(...args);
@@ -655,6 +716,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
 
   async function enterZombies() {
     closeLocationMenu();
+    closeHelpPanel();
+    dismissMoveHint();
     stand();
     stop();
     selected = null;
@@ -677,6 +740,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   $("lookButton").onclick = () => {
     closeLocationMenu();
+    closeHelpPanel();
+    dismissMoveHint();
     stop();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     else if (canvas.requestPointerLock)
@@ -717,7 +782,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
         document.exitPointerLock();
         return;
       }
-      if (e.movementX || e.movementY) stop();
+      if (e.movementX || e.movementY) {
+        dismissMoveHint();
+        stop();
+      }
       camera.rotation.y -= e.movementX * 0.0022;
       camera.rotation.x = T.MathUtils.clamp(
         camera.rotation.x - e.movementY * 0.0022,
@@ -836,16 +904,32 @@ export function navigate(layout, camera, renderer, scene, initial) {
       (!selected && k.startsWith("arrow"))
     ) {
       keys.add(k);
-      if (k !== "shift") stop();
+      if (k !== "shift") {
+        dismissMoveHint();
+        closeHelpPanel();
+        stop();
+      }
     }
     if (e.repeat) return;
+    if (k === "?" && !zombies?.active && !selected) {
+      if (helpPanel.hidden) openHelpPanel();
+      else closeHelpPanel();
+      return;
+    }
     if (k === "l" && !selected) {
+      dismissMoveHint();
+      closeHelpPanel();
       stop();
       if (document.pointerLockElement) document.exitPointerLock();
       else if (canvas.requestPointerLock)
         canvas.requestPointerLock()?.catch(() => {});
     }
     if (k === "escape") {
+      if (!helpPanel.hidden) {
+        closeHelpPanel();
+        helpButton.focus();
+        return;
+      }
       if (!locationMenu.hidden) {
         closeLocationMenu();
         locationButton.focus();
@@ -880,6 +964,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   };
   canvas.onpointerdown = (e) => {
     closeLocationMenu();
+    closeHelpPanel();
     if (zombies?.active) {
       if (zombies.gameOver || e.button !== 0) return;
       if (document.pointerLockElement === canvas) return;
@@ -899,6 +984,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!drag) return;
     if (!drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4)
       return;
+    dismissMoveHint();
     stop();
     camera.rotation.y -= (e.clientX - drag[0]) * 0.004;
     camera.rotation.x = T.MathUtils.clamp(
