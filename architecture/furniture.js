@@ -1,6 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mats as m, standard } from "../materials";
+import { basic, loader, mats as m, standard } from "../materials";
 
 const hide = standard(0x76442d, { roughness: 0.54 }),
   stone = standard(0xcabea7);
@@ -82,13 +82,13 @@ export function seating(k, r) {
 
 // Entry-local coordinates. The open pair of doors looks south down the
 // garden axis. The west opening in River Terrace is at world z 38..41.
-function garden({ box, label, rod }) {
+function garden({ box, label, plane, rod }) {
   const leaves = standard(0x526538, { roughness: 1 });
   box(m.stone, 0, 3.97, 7, 7, 1.06, 0.28);
   box(m.bronze, 0, 3.4, 7, 7, 0.1, 0.32);
   box(m.bronze, 0, 3.05, 7, 3.4, 0.54, 0.19);
   label("Garden Path", 0, 3.06, 6.89, 2.55, 0.32, Math.PI, "#fff3d7");
-  label("Macro Desk Museum", 0, 3.06, 7.11, 3.05, 0.32, 0, "#fff3d7");
+  label("Working Macro Museum", 0, 3.06, 7.11, 3.05, 0.32, 0, "#fff3d7");
   box(m.cement, 0, 3.55, 8.35, 7.6, 0.23, 2.7);
   box(m.glow, 0, 3.425, 9.5, 6, 0.025, 0.08);
   box(m.stone, 0, -0.27, 19, 8, 0.43, 24);
@@ -112,7 +112,7 @@ function garden({ box, label, rod }) {
     }
   }
   box(m.stone, -3.96, 2.6, 13.5, 0.08, 5.2, 13);
-  // West spur, with a view past the temporary barrier to the next section.
+  // West spur: walk-through portal back to www.workingmacro.org.
   for (const side of [-1, 1]) {
     box(m.stone, -3.85, 0.61, 25.5 + side * 3.75, 0.3, 1.22, 3.5);
     const edge = 25.5 + side * 2.15;
@@ -120,12 +120,67 @@ function garden({ box, label, rod }) {
     box(m.bronze, -17, 0.94, edge, 26, 0.04, 0.32);
     for (let i = 0; i < 13; i++)
       box(m.floor, -5 - i * 2, -0.04, 25.5 + side, 1.993, 0.08, 1.993);
-    box(m.bronze, -15.45, 0.59, 25.5 + side * 1.68, 0.13, 1.18, 0.13);
+    box(m.bronze, -15.45, 1.75, 25.5 + side * 1.78, 0.18, 3.5, 0.18);
+    box(m.glow, -15.45, 1.66, 25.5 + side * 1.67, 0.05, 3.32, 0.04);
   }
   box(m.stone, -17, -0.27, 25.5, 26, 0.43, 4.6);
-  for (const y of [0.36, 1.04]) box(m.bronze, -15.45, y, 25.5, 0.1, 0.09, 4);
-  box(m.bronze, -15.36, 0.88, 25.5, 0.1, 0.56, 2.5);
-  label("Next version", -15.29, 0.88, 25.5, 2.12, 0.34, Math.PI / 2, "#fff3d7");
+  box(m.bronze, -15.45, 3.54, 25.5, 0.22, 0.22, 3.74);
+  box(m.glow, -15.45, 3.41, 25.5, 0.05, 0.04, 3.38);
+  box(m.glow, -15.45, 0.015, 25.5, 0.08, 0.03, 3.38);
+  box(m.bronze, -15.36, 3.12, 25.5, 0.12, 0.52, 3.32);
+  label(
+    "Back to Working Macro!",
+    -15.29,
+    3.12,
+    25.5,
+    3.1,
+    0.31,
+    Math.PI / 2,
+    "#fff3d7",
+  );
+  const veil = plane(
+    basic(0xf4f9f9, {
+      transparent: true,
+      opacity: 0.72,
+      side: T.DoubleSide,
+      depthWrite: false,
+    }),
+    -15.46,
+    1.44,
+    25.5,
+    3.3,
+    2.84,
+    Math.PI / 2,
+  );
+  veil.userData.portal = true;
+  const portalMat = basic(0xffffff, {
+    transparent: true,
+    opacity: 0.96,
+    side: T.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const portalArt = plane(
+    portalMat,
+    -15.43,
+    1.48,
+    25.5,
+    2.95,
+    2.17,
+    Math.PI / 2,
+  );
+  portalArt.userData.portal = true;
+  // Non-blocking async load so the portal illustration never delays or breaks startup.
+  loader.load(
+    "./working-macro-portal.webp",
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace;
+      portalMat.map = tex;
+      portalMat.needsUpdate = true;
+    },
+    undefined,
+    () => {},
+  );
   box(m.stone, 0, 0.61, 30.8, 8, 1.22, 0.4);
   box(m.bronze, 0, 1.24, 30.8, 8, 0.055, 0.46);
   box(m.stone, 3.85, 0.61, 20.75, 0.3, 1.22, 3.5);
@@ -197,7 +252,7 @@ export function welcome(k, layout) {
     }
   }
   k.label(
-    "Macro Desk Museum",
+    "Working Macro Museum",
     x + 0.469,
     0.51,
     z,

@@ -1,4 +1,4 @@
-# Macro Desk Museum
+# Working Macro Museum
 
 A desktop WebGL 2 museum with 65 published Working Questions charts across seven collections. GDP and PCE share a gallery. The other galleries cover employment, turnover, compensation, consumer prices and productivity. The visitor loads static assets only.
 

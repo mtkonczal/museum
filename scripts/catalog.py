@@ -13,7 +13,7 @@ room('cpi','Consumer Price Index',-10,-14,2,19,21,-3,[1.9,10,1.9,21,3.85],'All i
 room('gdp','Gross Domestic Product',10,-14,2,19,25,1,[.4,4.35,-7.4,25,5.6],'Real GDP growth:Annualized quarterly change, %|Personal consumption:Annualized quarterly change, %|Private investment:Annualized quarterly change, %|Net exports:Contribution, percentage points|Government purchases:Annualized quarterly change, %|Final sales:Annualized quarterly change, %|Residential investment:Annualized quarterly change, %|Business investment:Annualized quarterly change, %|Exports:Annualized quarterly change, %|Imports:Annualized quarterly change, %|Real gross domestic income:Annualized quarterly change, %|GDP price index:Annualized quarterly change, %',flights=[[5.4,5,3.4,9,4.2,0,25],[-6.38,5,2.36,9,8.4,4.2,25]], decks=[[4.2,-9.5,9.5,0,5],[4.2,-9.5,-5,5,25],[8.4,-9.5,9.5,0,5],[8.4,-9.5,-7.56,5,14],[8.4,-9.5,-5,14,25]])
 room('eci','Employment Cost Index',20,0,1,16,18,0,[0,3.2,0,16,1.8],'Total compensation:12-month change, %|Wages and salaries:12-month change, %|Benefit costs:12-month change, %|Private industry:12-month change, %|State and local government:12-month change, %|Service occupations:12-month change, %')
 room('study','Prices & Productivity',12,14,0,16,19,0,[-3.4,3.8,7.8,11.6,2.45],'Labor productivity:Index, initial month = 100|Unit labor costs:12-month change, %|Real compensation:Index, initial month = 100|Labor share:Percent|Output per hour:12-month change, %|Hours worked:Index, initial month = 100')
-room('entry','Entrance',0,14,0,7,7,0,[0,5,0,-6,1.45],'')
+room('entry','Entrance',0,14,0,7,7,0,[0,10.8,0,-6,1.85],'')
 for r in rooms:
  # Rear wall center, width, height and a walkable viewing position.
  if r['id'] in ('jobs','gdp','cpi'):

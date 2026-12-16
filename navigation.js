@@ -13,7 +13,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
     geo = geography(layout),
     keys = new Set();
   let zombies = null,
-    loadingZombies = null;
+    loadingZombies = null,
+    portalTriggered = false;
   camera.rotation.order = "YXZ";
   let aim = null,
     route = [],
@@ -150,6 +151,18 @@ export function navigate(layout, camera, renderer, scene, initial) {
     ) {
       pos.set(end[0], 1.72 + end[2], end[1]);
       here = geo.room(pos.x, pos.z);
+    if (
+      !portalTriggered &&
+      !zombies?.active &&
+      document.body.dataset.ready &&
+      here?.id === "entry" &&
+      pos.x <= -14.65 &&
+      Math.abs(pos.z - 39.5) <= 2.1
+    ) {
+      portalTriggered = true;
+      stop();
+      window.location.assign("https://www.workingmacro.org");
+    }
       camera.lookAt(target);
       route = [];
     }
@@ -921,11 +934,16 @@ export function navigate(layout, camera, renderer, scene, initial) {
     );
     const hit = ray
       .intersectObjects(scene.children, true)
-      .find((h) => !h.object.material.transparent);
+      .find((h) => h.object.userData.portal || !h.object.material.transparent);
     const place =
       hit?.object.userData.seat ?? hit?.object.userData.seats?.[hit.instanceId];
     if (place) return sit(place);
     if (!hit) return;
+    if (hit.object.userData.portal) {
+      stop();
+      go([-14.9, 39.5, 0], new T.Vector3(-22, 1.6, 39.5), 5);
+      return;
+    }
     if (hit.object.userData.chart) return reader(hit.object.userData.chart);
     const { x, y, z } = hit.point,
       h = geo.ground(x, z, y);
@@ -935,6 +953,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     }
   };
   function move(dx, dz) {
+    if (portalTriggered) return;
     const h = geo.ground(pos.x + dx, pos.z + dz, pos.y - 1.72);
     if (h === null || Math.abs(pos.y - 1.72 - h) > 0.23) return;
     pos.set(pos.x + dx, 1.72 + h, pos.z + dz);
@@ -1009,6 +1028,18 @@ export function navigate(layout, camera, renderer, scene, initial) {
       }
     }
     here = geo.room(pos.x, pos.z);
+    if (
+      !portalTriggered &&
+      !zombies?.active &&
+      document.body.dataset.ready &&
+      here?.id === "entry" &&
+      pos.x <= -14.65 &&
+      Math.abs(pos.z - 39.5) <= 2.1
+    ) {
+      portalTriggered = true;
+      stop();
+      window.location.assign("https://www.workingmacro.org");
+    }
     const elevation = pos.y - 1.72;
     const floorName =
       here?.hall && elevation > 1.4

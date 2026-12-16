@@ -1,7 +1,7 @@
 {
   "name": "museum",
   "version": "1.0.0",
-  "description": "Macro Desk Museum",
+  "description": "Working Macro Museum",
   "scripts": {
     "test": "python3 scripts/check.py",
     "dev": "vite",
