@@ -271,6 +271,14 @@ figcaption {
   text-align: center;
   font: 12px/21px Georgia;
   min-width: 21px;
+  flex-shrink: 0;
+}
+#directory .exhibit,
+#locationMenu .exhibit {
+  color: #5b6d66;
+  font-size: 0.88em;
+  font-style: italic;
+  font-weight: normal;
 }
 .extras {
   margin-top: 12px;

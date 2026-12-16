@@ -520,11 +520,13 @@ export function navigate(layout, camera, renderer, scene, initial) {
     locationMenu.hidden = false;
     locationButton.setAttribute("aria-expanded", "true");
   }
-  for (const { id, name } of destinationList(rooms)) {
+  for (const { id, name, exhibit } of destinationList(rooms)) {
     const item = document.createElement("button");
     item.type = "button";
     item.role = "menuitem";
-    item.textContent = name;
+    item.innerHTML = exhibit
+      ? `${name} <em class="exhibit">· ${exhibit}</em>`
+      : name;
     item.onclick = () => {
       closeLocationMenu();
       if (!document.body.dataset.ready) return;

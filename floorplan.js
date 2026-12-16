@@ -5,14 +5,28 @@ const rect = (x, z, w, h, fill = "inherit") =>
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
 const tree = (x, z) => `<use href="#linden" x="${x}" y="${z}"/>`;
 
+// Visiting exhibit titles shown on the floor plan, directory, and HUD menu.
+export const visitingExhibitsBySpace = {
+  terrace: { short: "Yield Curve", caption: ["Yield Curve", 39.5, 46.5] },
+  return: { short: "Phillips Curve", caption: ["Phillips|Curve", 45, 6.2] },
+};
+
 // Shared destination order for both the floor map directory and the HUD location menu.
 export function destinationList(rooms) {
   return [
     { id: "court", name: "Water Court" },
     ...rooms.map((r) => ({ id: r.id, name: r.title })),
     { id: "path", name: "Garden Path" },
-    { id: "terrace", name: "River Terrace" },
-    { id: "return", name: "East Loggia" },
+    {
+      id: "terrace",
+      name: "River Terrace",
+      exhibit: visitingExhibitsBySpace.terrace.short,
+    },
+    {
+      id: "return",
+      name: "East Loggia",
+      exhibit: visitingExhibitsBySpace.return.short,
+    },
     { id: "walk", name: "River Walk" },
   ];
 }
@@ -46,19 +60,25 @@ export function floorplan({ rooms, court: c, opening }, travel) {
     jolts: ["JOLTS", -12, 30],
     eci: ["ECI", 29, 6],
     study: ["Prices &|Productivity", 12, 28.8],
-    terrace: ["Visiting Exhibits", 38, 46.2],
+    terrace: visitingExhibitsBySpace.terrace.caption,
+    return: visitingExhibitsBySpace.return.caption,
     walk: ["River Walk", 42, 59.0],
   };
   const destinations = [];
   function add(id, name, x, z, body) {
-    destinations.push({ id, name });
+    const exhibit = visitingExhibitsBySpace[id]?.short;
+    destinations.push({ id, name, exhibit });
     if (captions[id]) {
       const [title, u, v] = captions[id];
+      if (exhibit) {
+        body += `<text class="caption" x="${u}" y="${v - 2.8}" stroke="none" fill="#5b6d66" font-size="1.65" font-style="italic">Visiting</text>`;
+      }
       title.split("|").forEach((line, i) => {
         body += `<text class="caption" x="${u}" y="${v + 2.8 * i}" stroke="none" fill="#233e37" font-size="2.52">${line}</text>`;
       });
     }
-    drawing += `<g data-id="${id}" aria-label="${name}" role="button" tabindex="0">${body}
+    const label = exhibit ? `${name} — Visiting exhibit: ${exhibit}` : name;
+    drawing += `<g data-id="${id}" aria-label="${label}" role="button" tabindex="0">${body}
       <g transform="translate(${x} ${z})" stroke="none">
         <circle r="2.68" fill="#234b43"/>
         <text y="1.02" font-size="3.1" fill="white">${destinations.length}</text>
@@ -166,10 +186,12 @@ export function floorplan({ rooms, court: c, opening }, travel) {
   plan.innerHTML =
     drawing +
     `</g><path id="you" fill="#ba3921" stroke="white" stroke-width=".42" pointer-events="none" d="M0 -2.45L1.8 1.8L0 1.1L-1.8 1.8Z"/>`;
-  destinations.forEach(({ id, name }, i) => {
+  destinations.forEach(({ id, name, exhibit }, i) => {
     const room = plan.querySelector(`[data-id="${id}"]`);
     const button = document.createElement("button");
-    button.innerHTML = `<span>${i + 1}</span> ${name}`;
+    button.innerHTML = exhibit
+      ? `<span>${i + 1}</span><div>${name} <em class="exhibit">· ${exhibit}</em></div>`
+      : `<span>${i + 1}</span><div>${name}</div>`;
     directory.append(button);
     button.onclick = room.onclick = () => {
       if (!document.body.dataset.ready) return;
