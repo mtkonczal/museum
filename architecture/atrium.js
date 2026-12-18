@@ -1,5 +1,6 @@
 import { dusk } from "./sky";
 import { distantTexture } from "../detail";
+import { profile, capImage } from "../profile";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -26,18 +27,23 @@ async function loadFinishes(renderer) {
           const url = "./atrium/" + key + "-" + channel + ".jpg";
           const tex =
             key === "oak"
-              ? await distantTexture(url, [
-                  "gdp",
-                  "jobs",
-                  "eci",
-                  "cpi",
-                  "study",
-                  "jolts",
-                ])
+              ? await distantTexture(
+                  url,
+                  ["gdp", "jobs", "eci", "cpi", "study", "jolts"],
+                  profile.atriumMaxDim,
+                )
               : await loader.loadAsync(url);
+          if (key !== "oak" && Number.isFinite(profile.atriumMaxDim) && tex.image) {
+            const capped = capImage(tex.image, profile.atriumMaxDim);
+            if (capped !== tex.image) {
+              tex.image = capped;
+              tex.needsUpdate = true;
+            }
+          }
           tex.wrapS = tex.wrapT = T.RepeatWrapping;
           tex.anisotropy = Math.min(
             8,
+            profile.maxAnisotropy,
             renderer.capabilities.getMaxAnisotropy(),
           );
           const scale = key === "oak" ? 3.2 : 4.8;
@@ -258,6 +264,7 @@ export function finishes(k, r, materials) {
   floorMirror(k, r, materials);
 }
 export function floorMirror(k, r, materials, layer = 2) {
+  if (!profile.floorMirrors) return;
   // Restrict the reflection pass to the active gallery. Other mirrors see
   // only layer zero. Refresh on camera motion, leaving still views inexpensive.
   const mirror = new Reflector(new T.PlaneGeometry(r.w, r.d), {

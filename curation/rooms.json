@@ -1,10 +1,10 @@
 {
-  "renderer": "9918d94a1e81103feece54990ce674b04fb1946a4fb1ae1063e17b601bf9e5de",
+  "renderer": "80a0fb0157d32c0891dec8b37fdec441c649aea73eb7805128c1b9bb0c748969",
   "rooms": {
     "cpi": {
       "collection": "cpi",
       "edition": "2026-11",
-      "build": "build-20261210T133723Z-90b7",
+      "build": "build-20261216T235837Z-a3eb",
       "mounts": {
         "cpi-1": "cpi-onion-headline",
         "cpi-2": "cpi-core-momentum",
@@ -21,7 +21,7 @@
     "jolts": {
       "collection": "jolts",
       "edition": "2026-10",
-      "build": "build-20261201T152058Z-8311",
+      "build": "build-20261216T235608Z-170b",
       "mounts": {
         "jolts-1": "jolts-three-measures-2017-18",
         "jolts-2": "jolts-openings-vs-unemployed",
@@ -34,7 +34,7 @@
     "pce": {
       "collection": "pce",
       "edition": "2026-10",
-      "build": "build-20261125T191632Z-c5a8",
+      "build": "build-20261216T235554Z-4710",
       "mounts": {
         "pce-1": "pce-three-categories",
         "pce-2": "pce-core-monthly",
@@ -47,7 +47,7 @@
     "eci": {
       "collection": "eci",
       "edition": "2026-09",
-      "build": "build-20261111T191254Z-1c3a",
+      "build": "build-20261216T235609Z-bd2c",
       "mounts": {
         "eci-1": "eci-four-measures",
         "eci-2": "eci-incentive-sa",
@@ -60,7 +60,7 @@
     "study": {
       "collection": "productivity",
       "edition": "2026-09",
-      "build": "build-20261213T230106Z-859d",
+      "build": "build-20261215T022729Z-6f54",
       "mounts": {
         "study-1": "prod-quarterly",
         "study-2": "prod-vs-trend",

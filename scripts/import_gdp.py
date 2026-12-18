@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import tempfile
 from io import StringIO
 from pathlib import Path
@@ -140,8 +141,10 @@ def compile_hang(selection, output, accept_renderer=False):
         require(key == spec['id'] == meta['id'] and meta['run_id'] == edition['run_id'], f'ID mismatch {key}')
         require(meta['summary']['latest_observation'] == month and
                 meta['summary']['estimate'] == manifest['estimate'], f'Stale vintage {key}')
-        require(spec['schema'] == 1 and spec['type'] in ('line','column','grouped_column','category_bar')
-                and spec.get('default_window','max') == 'max', f'Unsupported type or window {key}')
+        require(spec['schema'] == 1 and spec['type'] in ('line','column','grouped_column','category_bar'),
+                f'Unsupported type {key}')
+        if spec.get('windows') and spec.get('default_window'):
+            require(spec['default_window'] in [w['id'] for w in spec['windows']], f'Unsupported window {key}')
         raw = checks[prefix+'data.csv']
         rows = list(csv.DictReader(StringIO(raw.decode())))
         require(rows and len(rows) == len(spec['data']), f'CSV row mismatch {key}')
@@ -165,9 +168,21 @@ def compile_hang(selection, output, accept_renderer=False):
         for key,(spec, meta, raw, note) in packages.items():
             print('Exporting', key, flush=True)
             title = titles.get(key) or spec['title']
-            render(browser, assets, spec, title, folder/(key+'.png'))
-            (folder/(key+'.csv')).write_bytes(raw)
-            records[key] = dict(chartId=key, title=title, unit=meta['units'], commentary=note,
+            png, dest = folder/(key+'.png'), folder/(key+'.csv')
+            if spec.get('windows'):
+                render(browser, assets, spec, title, png, dest)
+                with dest.open() as f:
+                    rows = list(csv.reader(f))
+                source = list(csv.reader(raw.decode().splitlines()))
+                require(len(rows) > 1 and rows[0] == source[0]
+                        and rows[1:] == source[1-len(rows):], f'{key} CSV mismatch')
+                if rows[0][0] == 'date':
+                    require(rows[-1][0][:7] == month, f'{key} stale CSV')
+            else:
+                render(browser, assets, spec, title, png)
+                dest.write_bytes(raw)
+            records[key] = dict(chartId=key, title=title, unit=meta['units'],
+                window=spec.get('default_window'), commentary=note,
                 sourceNote=spec['caption']+' Retrieved '+manifest['retrieved_utc'][:10]+'.',
                 briefing=f'https://mtkonczal.github.io/working_questions/releases/gdp/{month}/')
         browser.close()
@@ -190,6 +205,9 @@ def compile_hang(selection, output, accept_renderer=False):
             config['renderer'] = pin
             selection.write_bytes(encode(config))
         (stage/'gdp.json').replace(output/'gdp.json')
+        for old in output.iterdir():
+            if old.is_dir() and old.name != version and re.fullmatch(r'\d{4}-(03|06|09|12)-[0-9a-f]{16}', old.name):
+                shutil.rmtree(old)
         print('Installed', version)
 
 

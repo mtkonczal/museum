@@ -5,21 +5,21 @@
     "state": "published",
     "reference_month": "2026-09",
     "first_published_at": "2026-11-11T14:40:01Z",
-    "published_at": "2026-11-25T14:49:05Z",
+    "published_at": "2026-12-18T14:09:55Z",
     "run_id": "run-20261125T135021Z-3ead",
-    "build_id": "build-20261125T144752Z-8593",
+    "build_id": "build-20261216T235555Z-6dfe",
     "edition_id": null,
-    "story_revision": "208af1a35909543a",
-    "assets": "8af17e8cd0",
-    "content_hash": "db0f76f6e57278b2ddcd49916c0d6e0238d7b8aed16ba00b609ab5a4df6d620d",
-    "built_at": "2026-11-25T14:48:04Z",
+    "story_revision": "e8e2ac0402365e2",
+    "assets": "fdef7b76db",
+    "content_hash": "1d01de97b73d06a6e45b4c6f9cfdae65762e6fbb87b198bc6f02d566a4449346",
+    "built_at": "2026-12-16T23:56:06Z",
     "retrieved_at": "2026-11-25T13:50:21Z"
   },
   "renderer": {
-    "theme.css": "1ffd1a4e42049e3a231dfaa55bf0722f47eea0cf83e991ebf2e2db9fc0b85f48",
-    "style.css": "7fb6c59d88435aa53b91a3f3e0ecfdfca8843a0f04ae80f0fca952ff027068b7",
-    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
-    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "theme.css": "76cdeea7408a40be1418d01a3d8197214f2ef286168a1f74c05977789282f7bd",
+    "style.css": "19fb8e8bf02a5a584d24b646e63c6e6b6572424af069ce9cf3acade0f394ea12",
+    "renderer.js": "ca28d8326314f68f7319442d35ef0b396af878859d867629f576c72c82bc04bf",
+    "png-export.js": "870720d5ae62e617b15123375aaf3f41488a57876ccd16abc1ee71fa44c7f19e",
     "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
     "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
     "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
@@ -32,59 +32,62 @@
     "fonts/newsreader.ttf": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
   },
   "checksums": {
-    "gdp-ai-net-contribution.csv": "6ac0d4f75b1094b4508b2d0e920d26b76ca3b8ce941c2aa5615faaee4d41d3de",
-    "gdp-ai-net-contribution.png": "039b8d5633b20115128caacd35ea0b1d3724013839be4b7700de4346a13d3347",
+    "gdp-ai-net-contribution.csv": "29aebcf7fcb7bd6c78812d9eecc17cffd1dc0cd1980f5d12d7afec8decb34039",
+    "gdp-ai-net-contribution.png": "cb82b646aad757e3b400514f21c0ed9b9ee0e17ace11fcb6b4427959ffebbd9d",
     "gdp-ai-net-revision.csv": "11940007ac44d7c7b2c5fa2d3003af313a8a09a870723f2959834f389f53cb3c",
-    "gdp-ai-net-revision.png": "ba2e6f6d5baa5158d736491db4b9d326dc8210a97da59a12d1049da9b9684b8f",
-    "gdp-contributions.csv": "be316ed74fa3e1b8bfbeda099fc24014d42d6f5781c00256e48df1109e4e7f22",
-    "gdp-contributions.png": "e36679ce14e3c95f4cbe01a3f5b738bf265c6ce675fccd876236b942c6f10df3",
+    "gdp-ai-net-revision.png": "c11162e18225b310d708157bfad5af0a9a50d32785fbab28747bbce7b87164da",
+    "gdp-contributions.csv": "a1d9a35202bdc37c30183dde3f6f90ee7d4ec0e4b04a0b8bad9f62dbe31665b9",
+    "gdp-contributions.png": "fa874835ea90fcffc5ed8820147722cfbf8dafedc3857d27d8ba6f0f45fd6347",
     "gdp-estimates-by-component.csv": "f45e63ac67573bb6c5f759842cdfb3f4388c8c36d13e40623ac3ad8ece1f66e1",
-    "gdp-estimates-by-component.png": "c6cbd3bfb71468aa95a37cc28088fb7faee84deb57e97a42a60e4ff5406c2d4c",
-    "gdp-growth-overview.csv": "d90ca31684fa11812da801134218ff9a6756abf26331448697ae6c3590dc1164",
-    "gdp-growth-overview.png": "8a9ca7b7cd89b4af6702139cfe401c16cad8c5c3e349c26b61a33b159dd0fcb7",
-    "gdp-investment-components.csv": "53b62f6404d24c67c8639a2b83f2878d27b8ab938bbb86944b9423a1403a3cfc",
-    "gdp-investment-components.png": "a453c6afa37b3864827311849cf4b390548fc0afcf9869418fd961442cdc0ca0",
+    "gdp-estimates-by-component.png": "ffa8aa2dd2284535fdf65e9f7bea7c8e128776bf7a7b29b3ee49ee628c6676c0",
+    "gdp-growth-overview.csv": "25c1c3fbd1b9666d10c7bfb8dd7fcd46cec2422f62ef1b6dc1bf7977558f1bff",
+    "gdp-growth-overview.png": "fbc18ee1497b9987d08eb447b94be25526aad35ef4c5212a9a2cc731ca72b1d2",
+    "gdp-investment-components.csv": "d44f2b6ef8ee7ec291316bd69057c78be61a9ea1d2094a54e009571ddfd2d002",
+    "gdp-investment-components.png": "bc21c7021b116ae2db2acb98223e2440b89d1d404f0e25d7212e6032748f9795",
     "gdp-revisions-ai-proxy.csv": "45eaadb1d5346f42ecec52c8ea36b4fb5184ddfa4ffd0b03187eeaa9eecbab12",
-    "gdp-revisions-ai-proxy.png": "a1224eba3d01723d74478458c460bb96a20b7f63264bdc5f8e3fa7420e68e85a",
+    "gdp-revisions-ai-proxy.png": "2e445aa300a6d87d0fc36f99ffd5c8833bbd30483636d3a9a4c57ae4d02acf38",
     "gdp-revisions-contributions.csv": "87355a090144b7e247052ac9ed5ab1861f0e630de765cd9566cda7d503f0b7fb",
-    "gdp-revisions-contributions.png": "4f48a4a41d47041d7c02341798fdafe4e8c8a9b81edaba1e4799ae6bc19c5204",
+    "gdp-revisions-contributions.png": "0141dc65035a0e8cd87e692ffc80342dc4b7a1390d62c67c6684493c4c93ceba",
     "gdp-revisions-measures.csv": "c459682fc00c425f3d887bd47fca0865ebee067961cb97e69866bff3a53e363a",
-    "gdp-revisions-measures.png": "1617ad04c04265744a123aa83ebccefd6a4a7f3510ef4d2f534a92285be50b2d",
+    "gdp-revisions-measures.png": "06a919135f65f1f4f1d30182cb8864b9da955b6689174f9a9d9b28229a0efc01",
     "gdp-revisions-price-nominal.csv": "8b55e590a638217db18b501bea0b9aff3fd95add114c0c21726f248447ec9c12",
-    "gdp-revisions-price-nominal.png": "aca1f206cd1e68ebe8e447bb1733f627b7b8fa3b7f6a9e3b8c863150f5c8751d",
-    "gdp-yoy-growth.csv": "cec22243c0dd73ed5e5e9e5723178e19a9d939e5087133a13b2b709fb47c69d6",
-    "gdp-yoy-growth.png": "7468d1212a469a1f00c8576191114e5e6fb0114f8115750e580d6852591a7548"
+    "gdp-revisions-price-nominal.png": "a26b53580fcded290a56c1503a218489a7fc061cc3ffe45bd5d34fc33e3e6729",
+    "gdp-yoy-growth.csv": "e527c85016ac3a031bc0abe792e26ea540107742eaa116e35d1dca5c8bf8c986",
+    "gdp-yoy-growth.png": "90f95f97ddb56c4fa1ccb6e035e7198e32b712315792fe95facf9cbe8fbf28f9"
   },
   "mounts": {
     "gdp-3": {
       "chartId": "gdp-growth-overview",
       "title": "Real GDP and final sales to private domestic purchasers: quarterly growth",
       "unit": "percent, annual rate",
-      "commentary": "Real GDP and real final sales to private domestic purchasers, quarterly growth at an annual rate, with the 2023-24 and 2025 averages.",
+      "window": "2023",
+      "commentary": "Real GDP and real final sales to private domestic purchasers, quarterly growth at an annual rate, alongside the 2023-24 and 2025 averages.",
       "sourceNote": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-growth-overview.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-growth-overview.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-growth-overview.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-growth-overview.csv"
     },
     "gdp-2": {
       "chartId": "gdp-contributions",
       "title": "Contributions to real GDP growth by component",
       "unit": "percentage points, annual rate",
-      "commentary": "Contributions to real GDP growth from consumption, investment, net exports and government.",
+      "window": "2023",
+      "commentary": "Contributions to real GDP growth from consumption, investment, net exports, and government.",
       "sourceNote": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Components may not sum to total growth because of rounding. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-contributions.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-contributions.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-contributions.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-contributions.csv"
     },
     "gdp-1": {
       "chartId": "gdp-yoy-growth",
       "title": "Real GDP and final sales to private domestic purchasers: growth over four quarters",
       "unit": "percent",
-      "commentary": "The same two measures, compared with the same quarter one year earlier.",
+      "window": "2022",
+      "commentary": "The same two measures compared with a year earlier.",
       "sourceNote": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-yoy-growth.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-yoy-growth.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-yoy-growth.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-yoy-growth.csv"
     },
     "gdp-4": {
       "kind": "identity",
@@ -96,81 +99,89 @@
       "chartId": "gdp-revisions-measures",
       "title": "Real GDP growth by estimate, with income-side measures",
       "unit": "percent, annual rate",
-      "commentary": "The second estimate raised third-quarter real GDP growth to 4.3 percent at an annual rate, up from 3.4 percent in the advance estimate. That turns a decent quarter into a strong one, against 2.2 percent in the second quarter. The income side agrees: GDI grew 4.4 percent, so the average of the two is also 4.4 percent. No earlier quarter's output components were revised.",
+      "window": null,
+      "commentary": "The second estimate pushed third-quarter real GDP growth up to a 4.3% annual rate, from 3.4% in the advance release. That turns a decent quarter into a strong one, especially against 2.2% in Q2. Income agrees: GDI grew 4.4%, putting the GDP/GDI average at 4.4% too. No earlier quarter's output components were revised.",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-measures.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-measures.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-measures.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-measures.csv"
     },
     "gdp-6": {
       "chartId": "gdp-revisions-contributions",
       "title": "Revisions to real GDP growth by component",
       "unit": "percentage points, annual rate",
-      "commentary": "The 0.9 points did not come from one place. Investment supplied 0.47, and nearly all of that is nonresidential: intellectual property products added 0.28, structures 0.12 and equipment 0.05. Consumption added 0.26, entirely from goods. Durable and nondurable goods together added 0.35, while services were revised down 0.09. Net exports added 0.11 and government 0.07.",
+      "window": null,
+      "commentary": "That extra 0.9 percentage points came from several places, led by private investment (+0.47 points), almost all of it nonresidential: intellectual property products added 0.28, structures 0.12, and equipment 0.05. Consumer spending added 0.26 points, all of it in goods (durables and nondurables together added 0.35, while services were revised down 0.09). Net exports added 0.11 and government 0.07.",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-contributions.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-contributions.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-contributions.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-contributions.csv"
     },
     "gdp-7": {
       "chartId": "gdp-estimates-by-component",
       "title": "Real GDP growth and contributions, by estimate",
       "unit": "percentage points, annual rate",
-      "commentary": "The same comparison in levels: each estimate's growth and contributions, with the revision.",
+      "window": null,
+      "commentary": "Here are the same numbers in levels, showing each estimate's growth, component contributions, and the revision between them.",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-estimates-by-component.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-estimates-by-component.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-estimates-by-component.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-estimates-by-component.csv"
     },
     "gdp-8": {
       "chartId": "gdp-revisions-price-nominal",
       "title": "Revisions to growth: spending, prices and real output",
       "unit": "percent, annual rate (change in the rate, percentage points)",
-      "commentary": "Intellectual property is the opposite case. Nominal spending on it barely changed, up 0.8 points. BEA instead lowered its price index from 2.5 percent growth to a 1.6 percent decline, and that alone moves real intellectual property investment up 5.2 points. Across all of GDP, lower prices account for roughly 0.4 of the 0.9 points.",
+      "window": null,
+      "commentary": "Intellectual property is the opposite case. Nominal spending barely moved, up 0.8 points. Instead, BEA cut its IP price index from +2.5% growth to a 1.6% decline, which by itself pushed real IP investment up 5.2 points. Across all of GDP, lower deflators explain roughly 0.4 of the 0.9-point revision.",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-price-nominal.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-price-nominal.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-price-nominal.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-price-nominal.csv"
     },
     "gdp-9": {
       "chartId": "gdp-revisions-ai-proxy",
       "title": "Information processing equipment, software and data centers",
       "unit": "percentage points, annual rate",
-      "commentary": "On that gross basis, the three categories contributed 1.67 points of the quarter's 4.3 percent growth, up from 1.27 in the advance estimate. The revision is worth 0.41 points, a little under half of the total 0.9. Software added 0.28 of it, information processing equipment 0.09 and data centers 0.04.",
+      "window": null,
+      "commentary": "Put those three together and they contributed 1.67 percentage points of Q3's 4.3% growth, up from 1.27 in the advance estimate. That's a 0.41-point upward revision, a little under half of the 0.9-point total, with software supplying 0.28, information processing equipment 0.09, and data centers 0.04.",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-ai-proxy.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-revisions-ai-proxy.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-ai-proxy.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-revisions-ai-proxy.csv"
     },
     "gdp-10": {
       "chartId": "gdp-ai-net-revision",
       "title": "Domestic AI-related demand: net contribution by component",
       "unit": "percentage points, annual rate",
-      "commentary": "The offset is large. Imports of computers, peripherals and parts subtracted 1.36 points from growth in the second estimate, up from 1.11 in the advance. That takes the gross 1.67 down to a net contribution of 0.35 points, about 8 percent of the quarter's growth. In the advance estimate the net contribution was essentially zero, minus 0.02.",
+      "window": null,
+      "commentary": "The import offset is large. Imports of computers, peripherals, and parts subtracted 1.36 points from Q3 growth in the second estimate (up from 1.11 in the advance). That cuts the 1.67-point gross figure down to 0.35 points net, about 8% of Q3 growth. In the advance estimate, the net number was essentially zero (-0.02).",
       "sourceNote": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-ai-net-revision.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-ai-net-revision.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-ai-net-revision.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-ai-net-revision.csv"
     },
     "gdp-11": {
       "chartId": "gdp-ai-net-contribution",
       "title": "Net contribution of computers, software and data centers to GDP growth",
       "unit": "percentage points, annual rate",
-      "commentary": "So the second estimate does not just revise this contribution, it creates it. Of the net 0.35 points, 0.37 is revision. Over four quarters the net contribution is 0.50 points, which is large for a handful of categories but well under the gross figure, and the quarterly pattern is lumpy because it follows import surges and pullbacks.",
+      "window": "max",
+      "commentary": "So the revision (+0.37 points) accounts for all of the net 0.35-point contribution. Over four quarters, the net contribution is 0.50 points, which is meaningful for a handful of categories but nowhere near the gross headline, and lumpy quarter to quarter as import surges and pullbacks hit.",
       "sourceNote": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-ai-net-contribution.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-ai-net-contribution.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-ai-net-contribution.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-ai-net-contribution.csv"
     },
     "gdp-12": {
       "chartId": "gdp-investment-components",
       "title": "Contributions to real GDP growth from private investment",
       "unit": "percentage points, annual rate",
-      "commentary": "Contributions to real GDP growth from nonresidential investment, residential investment and inventories.",
+      "window": "2023",
+      "commentary": "Contributions to real GDP growth from nonresidential investment, residential investment, and inventories.",
       "sourceNote": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal. Retrieved 2026-11-25.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/gdp/2026-09/",
-      "imageUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-investment-components.png",
-      "csvUrl": "./exhibits/2026-09-b46b4ab44c03f7a4/gdp-investment-components.csv"
+      "imageUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-investment-components.png",
+      "csvUrl": "./exhibits/2026-09-f770485db7e89e64/gdp-investment-components.csv"
     }
   }
 }

@@ -1,4 +1,5 @@
 import { dusk } from "./sky";
+import { profile } from "../profile";
 import { courtSeat } from "./furniture";
 import { pane, threshold } from "./glazing";
 import { Water } from "three/addons/objects/Water.js";
@@ -431,8 +432,8 @@ export function court(layout, scene, renderer) {
   const normal = new T.CanvasTexture(ctx.canvas);
   normal.wrapS = normal.wrapT = T.RepeatWrapping;
   const pool = new Water(new T.PlaneGeometry(a * 2, b * 2), {
-    textureWidth: 768,
-    textureHeight: 384,
+    textureWidth: profile.waterSize[0],
+    textureHeight: profile.waterSize[1],
     waterNormals: normal,
     waterColor: 0x4b888c,
     sunColor: 0x9eaea9,

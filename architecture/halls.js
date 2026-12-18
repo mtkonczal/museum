@@ -1,6 +1,7 @@
 import { pane, guard } from "./glazing.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import * as T from "three";
+import { profile } from "../profile";
 import { mats as m, standard, basic, canvas, ink } from "../materials.js";
 const pi = Math.PI;
 // A single flight description drives the baked treads, soffits, handrails and walking surface.
@@ -286,12 +287,15 @@ export function modernHall(r, k, art, plinth, opening) {
 }
 // A continuous gilt star chart wraps over the elliptical vault.
 export function ceiling(renderer, D) {
-  const g = canvas(4096, 2048);
+  const s = profile.ceilingWidth / 4096;
+  const g = canvas(4096 * s, 2048 * s);
+  if (s !== 1) g.scale(s, s);
   let seed = 1301;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   g.fillStyle = "#416766";
   g.fillRect(0, 0, 4096, 2048);
-  for (let i = 0; i < 13000; i++) {
+  const flecks = Math.round(13000 * s * s);
+  for (let i = 0; i < flecks; i++) {
     g.fillStyle = rand() < 0.5 ? "#c5c0960b" : "#1824160a";
     g.fillRect(rand() * 4096, rand() * 2048, rand() * 16 + 4, rand() * 22 + 4);
   }
@@ -423,29 +427,31 @@ export function concourse(r, k, art, renderer) {
   clock(k, renderer, D / 2, -h);
   // A faint reflection over the honed floor. Only the visitor camera sees
   // layer 1, so the court and the clock cannot recursively reflect each other.
-  const polish = new Reflector(new T.PlaneGeometry(a * 2, l - g), {
-    textureWidth: 512,
-    textureHeight: 320,
-    color: 0xbcbcbc,
-    multisample: 0,
-  });
-  polish.material.transparent = true;
-  polish.material.depthWrite = false;
-  polish.material.fragmentShader = polish.material.fragmentShader.replace(
-    "blendOverlay( base.rgb, color ), 1.0",
-    "blendOverlay( base.rgb, color ), 0.24",
-  );
-  polish.rotation.x = -pi / 2;
-  polish.position.set(0, -h + 0.033, D / 2);
-  polish.layers.set(1);
-  const renderReflection = polish.onBeforeRender;
-  const lastPose = new T.Matrix4();
-  polish.onBeforeRender = function (renderer, scene, camera) {
-    if (lastPose.equals(camera.matrixWorld)) return;
-    lastPose.copy(camera.matrixWorld);
-    renderReflection.call(this, renderer, scene, camera);
-  };
-  k.addMesh(polish);
+  if (profile.floorMirrors) {
+    const polish = new Reflector(new T.PlaneGeometry(a * 2, l - g), {
+      textureWidth: 512,
+      textureHeight: 320,
+      color: 0xbcbcbc,
+      multisample: 0,
+    });
+    polish.material.transparent = true;
+    polish.material.depthWrite = false;
+    polish.material.fragmentShader = polish.material.fragmentShader.replace(
+      "blendOverlay( base.rgb, color ), 1.0",
+      "blendOverlay( base.rgb, color ), 0.24",
+    );
+    polish.rotation.x = -pi / 2;
+    polish.position.set(0, -h + 0.033, D / 2);
+    polish.layers.set(1);
+    const renderReflection = polish.onBeforeRender;
+    const lastPose = new T.Matrix4();
+    polish.onBeforeRender = function (renderer, scene, camera) {
+      if (lastPose.equals(camera.matrixWorld)) return;
+      lastPose.copy(camera.matrixWorld);
+      renderReflection.call(this, renderer, scene, camera);
+    };
+    k.addMesh(polish);
+  }
   const trim = standard(0xe3caa3),
     gold = standard(0xb98a41, { metalness: 0.52 });
   for (let s of [-1, 1]) {

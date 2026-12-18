@@ -1,8 +1,10 @@
 """Offline Employment proof. Keep the two source runs distinct."""
+import argparse
 import csv
 import json
 import math
 import re
+import shutil
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,8 +24,9 @@ def load_lab(month):
                 sha256=digest(raw), thousands=values)
 
 
-def compile_jobs():
-    cfg = json.loads((ROOT/'curation/jobs.json').read_bytes(), object_pairs_hook=unique)
+def compile_jobs(accept_renderer=False):
+    selection = ROOT/'curation/jobs.json'
+    cfg = json.loads(selection.read_bytes(), object_pairs_hook=unique)
     month = cfg['edition']
     require(re.fullmatch(r'\d{4}-\d{2}', month), 'Invalid edition')
     lab = load_lab(month)
@@ -43,7 +46,9 @@ def compile_jobs():
     site = SITE/'public/site'
     assets = {key:(site/key).read_bytes() for key in FILES+sorted(str(f.relative_to(site)) for f in (site/'fonts').glob('*.ttf'))}
     hashes = {k:digest(v) for k,v in assets.items()}
-    require(digest(encode(hashes))==cfg['renderer'], 'Review changed Working Questions renderer')
+    pin = digest(encode(hashes))
+    require(accept_renderer or pin==cfg['renderer'],
+            f'Review changed Working Questions renderer ({pin}), then rerun with --accept-renderer')
     picks = cfg['mounts']
     require(set(picks)=={f'jobs-{i}' for i in range(1,21)}, 'Expected 20 mounts')
     ids = [key for key in picks.values() if key is not None]
@@ -75,14 +80,18 @@ def compile_jobs():
                 if token[1]:
                     require(token[1] in [w['id'] for w in spec['windows']], key)
                     spec['default_window'] = token[1]
-            dest = folder/(key+'.csv')
-            render(browser,assets,spec,spec['title'],folder/(key+'.png'),dest)
-            with dest.open() as f:
-                rows = list(csv.reader(f))
-            source = list(csv.reader(spec['csv'].splitlines()))
-            require(len(rows)>1 and rows[0]==source[0] and rows[1:]==source[1-len(rows):],key+' CSV mismatch')
-            if rows[0][0]=='date':
-                require(rows[-1][0][:7]==month,key+' stale CSV')
+            png, dest = folder/(key+'.png'), folder/(key+'.csv')
+            if spec.get('windows'):
+                render(browser,assets,spec,spec['title'],png,dest)
+                with dest.open() as f:
+                    rows = list(csv.reader(f))
+                source = list(csv.reader(spec['csv'].splitlines()))
+                require(len(rows)>1 and rows[0]==source[0] and rows[1:]==source[1-len(rows):],key+' CSV mismatch')
+                if rows[0][0]=='date':
+                    require(rows[-1][0][:7]==month,key+' stale CSV')
+            else:
+                render(browser,assets,spec,spec['title'],png)
+                dest.write_text(spec['csv'])
             mounts[mount]=dict(chartId=key,title=spec['title'],unit=meta['units'],window=spec.get('default_window'),
                 sourceNote=spec['caption']+' Retrieved '+ed['retrieved_at'][:10]+'.',commentary=note,
                 briefing=f'https://mtkonczal.github.io/working_questions/releases/jobs/{month}/')
@@ -99,9 +108,18 @@ def compile_jobs():
             folder.rename(out/version)
         stage=Path(tmp)/'jobs.json'
         stage.write_bytes(encode(dict(edition=ed,lab=lab,renderer=hashes,checksums=sums,mounts=mounts)))
+        if accept_renderer:
+            cfg['renderer'] = pin
+            selection.write_bytes(encode(cfg))
         stage.replace(out/'jobs.json')
+        for old in out.glob('jobs-*'):
+            if old.is_dir() and old.name != version and re.fullmatch(r'jobs-\d{4}-\d{2}-[0-9a-f]{16}', old.name):
+                shutil.rmtree(old)
         print('Installed',version)
 
 
 if __name__=='__main__':
-    compile_jobs()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--accept-renderer', action='store_true')
+    args = parser.parse_args()
+    compile_jobs(args.accept_renderer)

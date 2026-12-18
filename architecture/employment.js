@@ -1,4 +1,5 @@
 import * as T from "three";
+import { profile } from "../profile";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { mats as m, standard, basic, canvas, ink } from "../materials";
 import { relief } from "./employment-relief";
@@ -192,43 +193,45 @@ export async function employment(r, k, renderer, ceiling, exhibit) {
   floorFlows.position.set(0, f + 0.012, z);
   floorFlows.rotation.y = pi;
   r.group.add(floorFlows);
-  const polish = new Reflector(new T.PlaneGeometry(2 * e, D - F), {
-    textureWidth: 768,
-    textureHeight: 512,
-    color: 0xbeb6a5,
-    multisample: 0,
-  });
-  polish.rotation.x = -pi / 2;
-  polish.position.set(0, f + 0.025, z);
-  r.mirror = polish;
-  r.mirrorLayer = 1;
-  polish.layers.set(1);
-  polish.material.uniforms.interior = { value: 0 };
-  polish.material.transparent = true;
-  polish.material.depthWrite = false;
-  polish.material.fragmentShader =
-    "uniform float interior;\n" +
-    polish.material.fragmentShader.replace(
-      "blendOverlay( base.rgb, color ), 1.0",
-      "blendOverlay( base.rgb, color ), interior*0.19",
-    );
-  const reflect = polish.onBeforeRender,
-    pose = new T.Matrix4();
-  let reflectedDusk = -1,
-    reflectedDetail;
-  polish.onBeforeRender = function (renderer, scene, camera) {
-    if (
-      pose.equals(camera.matrixWorld) &&
-      reflectedDusk === dusk.value &&
-      reflectedDetail === r.detailed
-    )
-      return;
-    reflectedDetail = r.detailed;
-    reflectedDusk = dusk.value;
-    pose.copy(camera.matrixWorld);
-    reflect.call(this, renderer, scene, camera);
-  };
-  k.addMesh(polish);
+  if (profile.floorMirrors) {
+    const polish = new Reflector(new T.PlaneGeometry(2 * e, D - F), {
+      textureWidth: 768,
+      textureHeight: 512,
+      color: 0xbeb6a5,
+      multisample: 0,
+    });
+    polish.rotation.x = -pi / 2;
+    polish.position.set(0, f + 0.025, z);
+    r.mirror = polish;
+    r.mirrorLayer = 1;
+    polish.layers.set(1);
+    polish.material.uniforms.interior = { value: 0 };
+    polish.material.transparent = true;
+    polish.material.depthWrite = false;
+    polish.material.fragmentShader =
+      "uniform float interior;\n" +
+      polish.material.fragmentShader.replace(
+        "blendOverlay( base.rgb, color ), 1.0",
+        "blendOverlay( base.rgb, color ), interior*0.19",
+      );
+    const reflect = polish.onBeforeRender,
+      pose = new T.Matrix4();
+    let reflectedDusk = -1,
+      reflectedDetail;
+    polish.onBeforeRender = function (renderer, scene, camera) {
+      if (
+        pose.equals(camera.matrixWorld) &&
+        reflectedDusk === dusk.value &&
+        reflectedDetail === r.detailed
+      )
+        return;
+      reflectedDetail = r.detailed;
+      reflectedDusk = dusk.value;
+      pose.copy(camera.matrixWorld);
+      reflect.call(this, renderer, scene, camera);
+    };
+    k.addMesh(polish);
+  }
   // Monumental end walls. The entrance passage remains open beneath the vault.
   for (const Z of [D, F]) {
     const shape = new T.Shape();

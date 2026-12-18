@@ -1,4 +1,5 @@
-import { approach } from "./detail";
+import { profile } from "./profile";
+import { approach, retreat } from "./detail";
 import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
 import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
@@ -19,6 +20,7 @@ function progress(value, phase) {
   document.querySelector("#phase").textContent = phase;
 }
 async function open() {
+  document.body.dataset.quality = profile.mobile ? "mobile" : "desktop";
   document.getElementById("stage").inert = true;
   await frame();
   progress(4, "Preparing light");
@@ -28,7 +30,7 @@ async function open() {
       "RE_Direct_RectArea( rectAreaLight,",
       "if(any(greaterThan(rectAreaLight.color,vec3(0.)))) RE_Direct_RectArea( rectAreaLight,",
     );
-  const renderer = new T.WebGLRenderer({ antialias: true });
+  const renderer = new T.WebGLRenderer({ antialias: profile.antialias });
   document.querySelector("#stage").append(renderer.domElement);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -38,14 +40,28 @@ async function open() {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const camera = new T.PerspectiveCamera(64, 1, 0.055, 5200);
   camera.layers.enable(exteriorLayer);
+  function baseFov() {
+    if (camera.aspect >= 1) return 64;
+    return Math.min(
+      92,
+      Math.max(
+        64,
+        (360 / Math.PI) *
+          Math.atan(Math.tan((31 * Math.PI) / 180) / camera.aspect),
+      ),
+    );
+  }
   function resize() {
     camera.aspect = innerWidth / innerHeight;
+    if (!document.body.classList.contains("viewing")) {
+      camera.fov = baseFov();
+    }
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
-        1.6,
-        Math.sqrt(2400000 / (innerWidth * innerHeight)),
+        profile.maxPixelRatio,
+        Math.sqrt(profile.maxPixels / (innerWidth * innerHeight)),
       ),
     );
     renderer.setSize(innerWidth, innerHeight);
@@ -93,7 +109,7 @@ async function open() {
   sun.castShadow = true;
   // One shadow projection covers the court and all galleries. Moving the
   // sun with the visitor used to relight distant rooms at every doorway.
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
   Object.assign(sun.shadow.camera, {
     left: -60,
     right: 60,
@@ -154,8 +170,10 @@ async function open() {
     raise(initial),
     shell({ id: "court", group: scene }, rooms.length),
   ]);
+  const nearby = new Set();
   // Direct gallery links open on the finished exhibition.
   await approach(initial);
+  nearby.add(initial);
   progress(40, "Preparing galleries");
   let complete = 0;
   const rest = rooms.filter((r) => r !== initial);
@@ -246,18 +264,58 @@ async function open() {
     duskFog = new T.Color(0x5a5b78);
 
   const look = new T.Vector3();
-  const nearby = new Set();
   let last = performance.now();
+  let rafId = 0,
+    contextLost = false;
+  function showContextLost() {
+    if (document.getElementById("contextLost")) return;
+    const box = document.createElement("div");
+    box.id = "contextLost";
+    box.setAttribute("role", "alertdialog");
+    box.innerHTML =
+      '<div><small>Working Macro Museum</small><p>Graphics memory was reclaimed by the browser.</p><button type="button">Reload museum</button></div>';
+    box.querySelector("button").onclick = () => location.reload();
+    document.body.append(box);
+  }
+  renderer.domElement.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    contextLost = true;
+    cancelAnimationFrame(rafId);
+    showContextLost();
+  });
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    document.getElementById("contextLost")?.remove();
+    if (document.body.dataset.ready && !document.hidden) {
+      last = performance.now();
+      rafId = requestAnimationFrame(draw);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+    } else if (!contextLost && document.body.dataset.ready) {
+      last = performance.now();
+      rafId = requestAnimationFrame(draw);
+    }
+  });
   function draw(now) {
+    if (contextLost) return;
     const r = step(Math.min(0.06, (now - last) / 1000));
     if (document.body.dataset.ready) {
       for (const room of rooms) {
         const [u, v] = room.local(camera.position.x, camera.position.z);
-        const close = room === r || (!r && Math.hypot(u - room.door, v) < 10);
-        if (close && !nearby.has(room)) {
+        const enterClose =
+          room === r || (!r && Math.hypot(u - room.door, v) < 10);
+        const stayClose =
+          room === r || (!r && Math.hypot(u - room.door, v) < 14);
+        if (enterClose && !nearby.has(room)) {
           nearby.add(room);
           approach(room);
-        } else if (!close) nearby.delete(room);
+        } else if (!stayClose && nearby.has(room)) {
+          nearby.delete(room);
+          if (profile.evictInactiveRooms) retreat(room);
+        }
       }
     }
     const [across, depth] = r
@@ -286,7 +344,7 @@ async function open() {
     else camera.layers.disable(exteriorLayer + 1);
     const targetFov = document.body.classList.contains("viewing")
       ? camera.userData.viewFov
-      : 64;
+      : baseFov();
     if (Math.abs(targetFov - camera.fov) > 0.01) {
       camera.fov +=
         (targetFov - camera.fov) *
@@ -349,7 +407,8 @@ async function open() {
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
     water.value = reduced.matches ? 0 : now * 0.00015;
     renderer.render(scene, camera);
-    if (document.body.dataset.ready) requestAnimationFrame(draw);
+    if (document.body.dataset.ready && !document.hidden && !contextLost)
+      rafId = requestAnimationFrame(draw);
   }
   progress(82, "Rendering the entrance");
   draw(last);
@@ -387,7 +446,7 @@ async function open() {
   document.getElementById("stage").inert = false;
   document.body.dataset.ready = "true";
   last = performance.now();
-  requestAnimationFrame(draw);
+  if (!document.hidden && !contextLost) rafId = requestAnimationFrame(draw);
   window.dispatchEvent(new Event("museum-ready"));
 }
 open().catch((e) => {

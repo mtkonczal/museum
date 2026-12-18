@@ -138,6 +138,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
     pos.set(hp[0], 1.72 + hp[2], hp[1]);
     camera.lookAt(ht);
   });
+  window.addEventListener("resize", () => {
+    if (selected) camera.userData.viewFov = viewpoint(selected).fov;
+  });
   function go(end, target, rate) {
     dismissMoveHint();
     const path = geo.route(current(), end);
@@ -255,7 +258,15 @@ export function navigate(layout, camera, renderer, scene, initial) {
       if (y === null || Math.abs(h - y) > 0.01) break;
       dist = next;
     }
-    const fov = a.tilt ? 64 : (360 / pi) * Math.atan(halfSpan / dist);
+    const rawFov = (360 / pi) * Math.atan(halfSpan / dist);
+    const fov =
+      camera.aspect < 1
+        ? a.tilt
+          ? Math.max(64, Math.min(92, rawFov))
+          : Math.min(108, rawFov)
+        : a.tilt
+          ? 64
+          : rawFov;
     return { end: pose(dist), target, dist, fov };
   }
   function focus(a) {
@@ -451,9 +462,14 @@ export function navigate(layout, camera, renderer, scene, initial) {
     closeHelpPanel();
     reading = a;
     $("picture").replaceChildren();
+    $("status").textContent =
+      a.imageUrl && !a.full ? "Loading full resolution…" : "";
     original(a)
       .then((image) => {
-        if (reading === a) $("picture").replaceChildren(image);
+        if (reading === a) {
+          $("picture").replaceChildren(image);
+          $("status").textContent = "";
+        }
       })
       .catch(() => {
         if (reading === a)
@@ -475,7 +491,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
       a.imageUrl || a.kind === "identity"
         ? a.sourceNote || ""
         : "Illustrative data. These values are synthetic and do not represent an economic release.";
-    $("status").textContent = "";
     $("exports").lastElementChild.hidden = a.kind === "identity";
     $("exports").lastElementChild.disabled = !a.csvUrl && !a.csv;
     $("reader").showModal();
@@ -857,6 +872,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   wake();
   window.addEventListener("pointermove", wake);
+  window.addEventListener("pointerdown", wake);
   window.onkeydown = (e) => {
     wake();
     const k = e.key.toLowerCase();
@@ -975,26 +991,41 @@ export function navigate(layout, camera, renderer, scene, initial) {
       }
       return;
     }
+    if (drag && drag.id !== e.pointerId) {
+      drag = null;
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY, false];
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+      type: e.pointerType,
+    };
   };
 
   canvas.onpointermove = (e) => {
     if (document.pointerLockElement === canvas || zombies?.active) return;
-    if (!drag) return;
-    if (!drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4)
+    if (!drag || e.pointerId !== drag.id) return;
+    const slop = drag.type === "touch" ? 10 : 4;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < slop)
       return;
     dismissMoveHint();
     stop();
-    camera.rotation.y -= (e.clientX - drag[0]) * 0.004;
+    camera.rotation.y -= (e.clientX - drag.x) * 0.004;
     camera.rotation.x = T.MathUtils.clamp(
-      camera.rotation.x - (e.clientY - drag[1]) * 0.004,
+      camera.rotation.x - (e.clientY - drag.y) * 0.004,
       -1.48,
       1.48,
     );
-    drag = [e.clientX, e.clientY, true];
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    drag.moved = true;
   };
-  canvas.onpointercancel = () => (drag = null);
+  canvas.onpointercancel = (e) => {
+    if (drag && e.pointerId === drag.id) drag = null;
+  };
   canvas.onpointerup = (e) => {
     if (zombies?.active) {
       drag = null;
@@ -1005,11 +1036,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
       drag = null;
       return;
     }
-    if (!drag || drag[2]) {
-      drag = null;
-      return;
-    }
+    if (!drag || e.pointerId !== drag.id) return;
+    const moved = drag.moved;
     drag = null;
+    if (moved) return;
     const ray = new T.Raycaster();
     ray.setFromCamera(
       {

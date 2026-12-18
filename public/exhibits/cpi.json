@@ -5,21 +5,21 @@
     "state": "published",
     "reference_month": "2026-11",
     "first_published_at": "2026-12-10T13:34:55Z",
-    "published_at": "2026-12-10T13:38:13Z",
-    "run_id": "run-20261210T133621Z-6f0e",
-    "build_id": "build-20261210T133723Z-90b7",
+    "published_at": "2026-12-18T14:09:51Z",
+    "run_id": "run-20261216T235806Z-ef9d",
+    "build_id": "build-20261216T235837Z-a3eb",
     "edition_id": null,
-    "story_revision": "1185eb07495bea6f",
-    "assets": "46d21ee781",
-    "content_hash": "5d7d8a978e49b29a3661fb9250847a39445385d002e88a9af8790636466f0bb6",
-    "built_at": "2026-12-10T13:38:10Z",
-    "retrieved_at": "2026-12-10T13:36:21Z"
+    "story_revision": "b8af27e724305b4",
+    "assets": "fdef7b76db",
+    "content_hash": "021de5b636b753d800365992f2c6fef5dc6cffc0da05f53a735f8399d4496918",
+    "built_at": "2026-12-16T23:58:46Z",
+    "retrieved_at": "2026-12-16T23:58:06Z"
   },
   "renderer": {
-    "theme.css": "aaca6720994c64b64e6f3fd3f49ff99a2d9233a20c9d5284ec7b5e03f48f6277",
-    "style.css": "4f99cef1952d100d30595e1c98f7b68ff22e712436e066eabc3237bcb7d584e3",
-    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
-    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "theme.css": "76cdeea7408a40be1418d01a3d8197214f2ef286168a1f74c05977789282f7bd",
+    "style.css": "19fb8e8bf02a5a584d24b646e63c6e6b6572424af069ce9cf3acade0f394ea12",
+    "renderer.js": "ca28d8326314f68f7319442d35ef0b396af878859d867629f576c72c82bc04bf",
+    "png-export.js": "870720d5ae62e617b15123375aaf3f41488a57876ccd16abc1ee71fa44c7f19e",
     "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
     "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
     "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
@@ -33,25 +33,25 @@
   },
   "checksums": {
     "cpi-breadth-all.csv": "1a11c50d1af77de4c2990f23d9075b6040f4999839662f27f67dbf40065af28d",
-    "cpi-breadth-all.png": "64ef77ba2bc480432f18e6c8ac33ee7f71212c10e1ed10fac85dfcb694e46c63",
+    "cpi-breadth-all.png": "2257b2320a04445a96d1e06bbccf1797597fefdfbf90d88b913929c5f32a031d",
     "cpi-breadth-weighted.csv": "1a11c50d1af77de4c2990f23d9075b6040f4999839662f27f67dbf40065af28d",
-    "cpi-breadth-weighted.png": "d653e934e34cccb755bc06b5f447d24ecb6bb9886e4650c9437fbe3fff168141",
+    "cpi-breadth-weighted.png": "f01e3e8085a4d5fd11c44ae1d004ba6862fcdf05cd5fb54fe8ae9c9ba37dcbc3",
     "cpi-core-goods-breakdown.csv": "085da6e39fa618d08da2b6430357774611476c8b10fd65e01fc25730342d6142",
-    "cpi-core-goods-breakdown.png": "773c6e5cc1ccf48b4add3e38e73db508b2e8b8b2fb6ddfa6ec572000ea9be2db",
+    "cpi-core-goods-breakdown.png": "af961b25a0647dac9a2ef94a548634b14562ffc19ac3a11da12a88ae276b1de4",
     "cpi-core-momentum.csv": "43209c09122bec250651f7677585e7c48a4084650296d54ad8adce4081346307",
-    "cpi-core-momentum.png": "a784932c0a15e7f8d5a3925e4fd7353c0fe157673bb18601633e628437f56e0d",
+    "cpi-core-momentum.png": "4a95dec7b979f1fa666e98edfe02df52a583eb87140eb0081ea954df02eef947",
     "cpi-core-services-breakdown.csv": "a6f99f7b6ff36d1e403853a8be12324bd7ab4506eb02b55ea4cd13e1c56a2956",
-    "cpi-core-services-breakdown.png": "dfad575c6f24a9622c7bfdc0ddf0ca725467f15bc41c9f1a21e1e4c4a3ee7368",
+    "cpi-core-services-breakdown.png": "85a943952073536230f016a00805017ef84623a02a87021467ed81687fdf933c",
     "cpi-energy-headline.csv": "20289a62b7fa9e8a6fc19b785b1ad3bc97d2474ceda0d5fc318880b7dba1153b",
-    "cpi-energy-headline.png": "4959890dfb103a188145ef216b8845ffea075799c7e21d9564a83222bc2e13be",
+    "cpi-energy-headline.png": "b7cf54485b714094d74db2b89b802fb5f7b04d0442843fa0e3a7979e7e44d01a",
     "cpi-onion-core.csv": "694dc750c13f9a6c779d72a0d64ee30bd5d02ede637e1145bd5dbfd906cca188",
-    "cpi-onion-core.png": "6c031d3458624bc6430d394112d51e05ee4b8d2f637a6b0e43434f6a0f14104d",
+    "cpi-onion-core.png": "8a46217b631366a674014dd8bb7592032a36f68805c9f5cfb49cbb1694956efe",
     "cpi-onion-headline.csv": "d5ac0e2b857324ff9c9f2acd72f05afce2e308b4d8841336dfee8b5d0827a2b0",
-    "cpi-onion-headline.png": "17cd21ba466bf7d4cbd40365a57920743941eff24a7dfe35ecb1c6e60562f46a",
-    "cpi-real-wages-yoy.csv": "77988e906b9ae37f2365e6fa0bfa61615bf22545ac3234c9daefbb9404afeab3",
-    "cpi-real-wages-yoy.png": "d178bc9720560b2e4cf77b87171aa668541df444387e65bfe5001e369f471e5d",
+    "cpi-onion-headline.png": "b1689e0913a8f933813c59e8a72f36d30bf420bdf04b7b415b26aa80900143de",
+    "cpi-real-wages-yoy.csv": "9ec91816bce3e5051fa13e7917e6e2ca6cfbe19017d49bb7c5d3d64b0d96c045",
+    "cpi-real-wages-yoy.png": "457548660fb10586aabc5d2e356a0c4a1a42034ec257e72c186fc0616788653a",
     "cpi-supercore-momentum.csv": "a71fd53cf908cddf251f0c56fa9eec3f429ede5be5cb02ae747a91e3043463dc",
-    "cpi-supercore-momentum.png": "3571d590146fecbc9abf42f457855de14d98e4caf71434d6f0fc4f9667b2dc9b"
+    "cpi-supercore-momentum.png": "9079629520d37972b59b031fb8a901d37f25b144bfa9b463068e094ab9b34682"
   },
   "mounts": {
     "cpi-1": {
@@ -59,44 +59,44 @@
       "title": "What is driving headline inflation (five-part onion)",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Published effects unavailable for shutdown months. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Published effects unavailable for shutdown months. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-onion-headline.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-onion-headline.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-onion-headline.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-onion-headline.csv"
     },
     "cpi-2": {
       "chartId": "cpi-core-momentum",
       "title": "Core CPI: 1-, 3- and 6-month change",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-momentum.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-momentum.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-momentum.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-momentum.csv"
     },
     "cpi-3": {
       "chartId": "cpi-supercore-momentum",
       "title": "Supercore CPI: 1-, 3- and 6-month change",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-supercore-momentum.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-supercore-momentum.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-supercore-momentum.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-supercore-momentum.csv"
     },
     "cpi-4": {
       "chartId": "cpi-breadth-all",
       "title": "Breadth: share of all listed items rising at 3% or more",
       "unit": null,
-      "window": "max",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "window": "2018",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-breadth-all.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-breadth-all.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-breadth-all.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-breadth-all.csv"
     },
     "cpi-5": null,
     "cpi-6": null,
@@ -104,67 +104,67 @@
       "chartId": "cpi-breadth-weighted",
       "title": "Weighted breadth: share of the basket rising at 3% or more",
       "unit": null,
-      "window": "max",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "window": "2018",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-breadth-weighted.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-breadth-weighted.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-breadth-weighted.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-breadth-weighted.csv"
     },
     "cpi-8": {
       "chartId": "cpi-real-wages-yoy",
       "title": "Real hourly earnings growth, year over year",
       "unit": null,
-      "window": "max",
-      "sourceNote": "BLS/FRED, seasonally adjusted. October 2025 CPI interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "window": "2024",
+      "sourceNote": "BLS, seasonally adjusted. October 2025 CPI interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-real-wages-yoy.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-real-wages-yoy.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-real-wages-yoy.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-real-wages-yoy.csv"
     },
     "cpi-9": {
       "chartId": "cpi-core-services-breakdown",
       "title": "Core services: contribution to inflation by component",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-services-breakdown.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-services-breakdown.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-services-breakdown.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-services-breakdown.csv"
     },
     "cpi-10": {
       "chartId": "cpi-core-goods-breakdown",
       "title": "Core goods: contribution to inflation, autos and the rest",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-goods-breakdown.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-core-goods-breakdown.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-goods-breakdown.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-core-goods-breakdown.csv"
     },
     "cpi-11": {
       "chartId": "cpi-energy-headline",
       "title": "Energy versus everything else: contribution to headline",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-energy-headline.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-energy-headline.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-energy-headline.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-energy-headline.csv"
     },
     "cpi-12": {
       "chartId": "cpi-onion-core",
       "title": "What is driving core inflation (three-part onion)",
       "unit": null,
       "window": "3y",
-      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-10.",
+      "sourceNote": "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal. Retrieved 2026-12-16.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/cpi/2026-11/",
-      "imageUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-onion-core.png",
-      "csvUrl": "./exhibits/cpi-2026-11-ac5ca7b36a3cd963/cpi-onion-core.csv"
+      "imageUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-onion-core.png",
+      "csvUrl": "./exhibits/cpi-2026-11-09e94559b5432f3d/cpi-onion-core.csv"
     }
   }
 }

@@ -1,4 +1,5 @@
 import { distantTexture } from "../detail";
+import { profile, capImage } from "../profile";
 import { openRearWall } from "./terrace";
 import { fitEntrance } from "./furniture";
 import { soffitInset } from "./court.js";
@@ -89,6 +90,17 @@ export async function installShell(
     map.flipY = false;
     map.channel = 1;
     map.colorSpace = T.SRGBColorSpace;
+    if (
+      !(edition === SHIPPED && (id === "jobs" || id === "cpi")) &&
+      Number.isFinite(profile.maxTextureDim) &&
+      map.image
+    ) {
+      const capped = capImage(map.image, profile.maxTextureDim);
+      if (capped !== map.image) {
+        map.image = capped;
+        map.needsUpdate = true;
+      }
+    }
     fitEntrance(model.scene, room);
     openRearWall(model.scene, room);
     model.scene.updateMatrixWorld(true);
@@ -156,7 +168,7 @@ export async function installShell(
     }
     for (const t of legacy) t.dispose();
     group.add(model.scene);
-    if (id !== "court" && id !== "jobs") {
+    if (profile.floorMirrors && id !== "court" && id !== "jobs") {
       room.mirrorLayer = index + 3;
       floorMirror(
         { addMesh: (o) => group.add(o) },

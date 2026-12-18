@@ -5,21 +5,21 @@
     "state": "published",
     "reference_month": "2026-09",
     "first_published_at": "2026-12-13T23:35:49Z",
-    "published_at": "2026-12-13T23:36:16Z",
+    "published_at": "2026-12-18T14:09:59Z",
     "run_id": "run-20261213T225451Z-528f",
-    "build_id": "build-20261213T230106Z-859d",
+    "build_id": "build-20261215T022729Z-6f54",
     "edition_id": null,
-    "story_revision": "21c94140d84727a2",
-    "assets": "b97061c6f0",
-    "content_hash": "6c09c948d2f9be7b920a27e7f8b24fa727a6b70844bf5b98c3300718521bf1eb",
-    "built_at": "2026-12-13T23:01:07Z",
+    "story_revision": "92dffaa5c923438",
+    "assets": "fdef7b76db",
+    "content_hash": "6f61833d4b8f2de3a81e7718a3bdccbf1cc4ca0ffa94caf08427fb890053b687",
+    "built_at": "2026-12-15T02:27:30Z",
     "retrieved_at": "2026-12-13T22:54:51Z"
   },
   "renderer": {
-    "theme.css": "aaca6720994c64b64e6f3fd3f49ff99a2d9233a20c9d5284ec7b5e03f48f6277",
-    "style.css": "4f99cef1952d100d30595e1c98f7b68ff22e712436e066eabc3237bcb7d584e3",
-    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
-    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "theme.css": "76cdeea7408a40be1418d01a3d8197214f2ef286168a1f74c05977789282f7bd",
+    "style.css": "19fb8e8bf02a5a584d24b646e63c6e6b6572424af069ce9cf3acade0f394ea12",
+    "renderer.js": "ca28d8326314f68f7319442d35ef0b396af878859d867629f576c72c82bc04bf",
+    "png-export.js": "870720d5ae62e617b15123375aaf3f41488a57876ccd16abc1ee71fa44c7f19e",
     "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
     "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
     "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
@@ -33,17 +33,17 @@
   },
   "checksums": {
     "nfc-price-decomposition.csv": "2a68a1da5b1ebd80d199b006cf10457d69990797195c951a91deafc0423da4c8",
-    "nfc-price-decomposition.png": "51f212d788efd6ab39f7bdbd327d89ccf4dae9b7d54f14271fb860dd6dc6ec20",
+    "nfc-price-decomposition.png": "f8e79a5b2e74cb6faa0c7999c8af013599aa7b5af376667213f6631d71ee293b",
     "prod-eras.csv": "7ba101cb7f381357b9d4a1a4a69b810e015f3230522fe4a9f76e8ea5aac1b7fa",
-    "prod-eras.png": "00174dac6d1adb872060c8e615764f5707771b5d72d1eba035d2e15f5592b4c9",
+    "prod-eras.png": "2237563446397c06cce47880c96533d0541925f7f2a4e89c1c5fcfb2dcc5006f",
     "prod-quarterly.csv": "02ed4c18ec6e218e062e2dbc770a23208c9150986192af7f1b24b395b186dc09",
-    "prod-quarterly.png": "b496f3c0a546211d9f5cd4573f3aa5abd1cc0aabb0c02444ae5f64c3fa0d1065",
+    "prod-quarterly.png": "e5e7261b8183b3b1557d71870e135a63df675303ef610491d8947e0b37fba4e2",
     "prod-vs-pay.csv": "1a43acc3da31d396bc8e7e81aa06cdea09667a8563b76902d81db27d7d3c28fd",
-    "prod-vs-pay.png": "f05a24b8b6c10d5bb325b9377569a95bbde1fbfbb0060aea67fb27d1ad5c0c6e",
+    "prod-vs-pay.png": "dd7940ca86a634737b59c11637ccb5c6ea4a59a6196131fd3aa5a35cf1ca60e0",
     "prod-vs-trend.csv": "abc3e8c7e9cf4977ebcc0c9d40675b3b40496969d4d851bb2a7674ae9ffcf0c3",
-    "prod-vs-trend.png": "6c7ee056fc56a84e9bfb48bb28d37113e6bff8b3c1de0c4dc271c82399ac6c09",
+    "prod-vs-trend.png": "454ae7f4ce9e975b2a5381ff1972d1c8ab22be8d93d6833f085581c46816ba24",
     "ulc-vs-prices.csv": "dc1f80d6170f0efa07f82358efb737cf6c8b428e209fcfa57b648cdbdd92bdbc",
-    "ulc-vs-prices.png": "b3bc4e84af96b6c1301ebbcd9f7ea2ad8fc58edff72c385046911adfc892694e"
+    "ulc-vs-prices.png": "5ea2c26a6e40dd0f8143cbc982ba5d081af97a3a89d6f3aa30274392ab7ef415"
   },
   "mounts": {
     "study-1": {
@@ -52,10 +52,10 @@
       "unit": "percent",
       "window": "20q",
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "Output per hour in the nonfarm business sector grew at a 4.9 percent annual rate in the third quarter, according to BLS's revised estimate. Single quarters are noisy, so the line matters more than the bars: productivity is up 2.4 percent from a year earlier, and the four-quarter rate has stayed above 2 percent every quarter since the middle of 2023.",
+      "commentary": "Quarterly productivity numbers are noisy, so don't get carried away by a single bar. Nonfarm business output per hour jumped at a 4.9% annual rate in the revised Q3 numbers, which is huge, but the line is what matters here. Productivity is up 2.4% over the past year, and that four-quarter rate has now stayed above 2% for thirteen straight quarters, going back to mid-2023.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-quarterly.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-quarterly.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-quarterly.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-quarterly.csv"
     },
     "study-2": {
       "chartId": "prod-vs-trend",
@@ -63,10 +63,10 @@
       "unit": "index, 2019 Q4 = 100",
       "window": "max",
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Trend: 2007–19 pace, 1.5%/yr. Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "Another way to see it is against the trend from the last full business cycle before the pandemic, 2007 Q4 to 2019 Q4, when productivity grew 1.5 percent a year. The 2020 jump mostly reflected low-wage hours disappearing, and it was gone by late 2022, when productivity was back on the old trend. The gap that has opened since 2023 is a different kind of gain. Productivity is now about 5 percent above where the old trend would put it.",
+      "commentary": "I like checking this against the pre-pandemic trend from the last full business cycle, 2007 Q4 to 2019 Q4, when output per hour grew 1.5% a year. You can see the 2020 spike right away, mostly a compositional quirk from low-wage hours vanishing during lockdowns. By late 2022 it had completely washed out, putting us right back on the old trend line. What's happened since 2023 is different. Productivity is now roughly 5% above that pre-pandemic trend.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-vs-trend.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-vs-trend.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-vs-trend.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-vs-trend.csv"
     },
     "study-3": {
       "chartId": "prod-eras",
@@ -74,10 +74,10 @@
       "unit": "percent, average annual (compound)",
       "window": null,
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "Longer windows tell the same story. Since the end of 2019, productivity has grown 2.3 percent a year. Since the end of 2022, it has grown 2.8 percent. Both are well above the 1.6 percent pace from 2004 to 2019, and the recent window is getting close to the 3.1 percent of the 1995 to 2004 IT boom. Start dates matter here. Productivity fell during 2022, so part of the growth since then is a rebound from a low base.",
+      "commentary": "Start dates matter, though. Productivity fell in 2022, so starting at the end of 2022 flatters the recent pace by measuring off a low base.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-eras.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-eras.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-eras.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-eras.csv"
     },
     "study-4": {
       "chartId": "prod-vs-pay",
@@ -85,10 +85,10 @@
       "unit": "index, 1973 Q4 = 100",
       "window": "max",
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Pay: hourly compensation. Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "Over the long run, the gains have split in two places. Since the end of 1973, productivity has risen 168 percent. Hourly compensation deflated by the price of what the sector produces is up 121 percent, and that gap is the falling labor share. Deflated by consumer prices, compensation is up 66 percent. That second gap comes from consumer prices rising faster than business output prices. Both pay lines are averages that include benefits and the highest earners. Versions built on median wages, such as EPI's, show a larger gap.",
+      "commentary": "Over the long run, productivity and pay pull apart in two separate places. Since the end of 1973, productivity is up 168%. Hourly compensation deflated by what businesses actually produce is up 121%, and the wedge between those two lines is the falling labor share. Deflate pay by consumer prices instead and it's up just 66%, because consumer prices have risen faster than business output prices. Both pay lines are averages that include benefits and top earners; median-wage versions like EPI's show an even bigger gap.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-vs-pay.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/prod-vs-pay.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-vs-pay.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/prod-vs-pay.csv"
     },
     "study-5": {
       "chartId": "ulc-vs-prices",
@@ -96,10 +96,10 @@
       "unit": "index, 2019 Q4 = 100",
       "window": "max",
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "This chart follows Jason Furman and Wilson Powell's 2022 comparison of unit labor costs and prices, both set to 100 at the end of 2019. Since then, nonfarm business unit labor costs have risen 2.7 percent a year and prices 3.7 percent. In the current data, labor costs ran ahead of prices through 2020 and most of 2021, and prices pulled ahead at the end of 2021. The gap has widened since. Because the labor share is unit labor costs divided by prices, the distance between these two lines is the drop in labor's share: 6.3 percent since 2019 Q4.",
+      "commentary": "Because the labor share is literally unit labor costs divided by output prices, that gap is the entire story: a 6.3% drop in labor's share of income since the end of 2019.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/ulc-vs-prices.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/ulc-vs-prices.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/ulc-vs-prices.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/ulc-vs-prices.csv"
     },
     "study-6": {
       "chartId": "nfc-price-decomposition",
@@ -107,10 +107,10 @@
       "unit": "percentage points",
       "window": "24q",
       "sourceNote": "BLS, Productivity and Costs, seasonally adjusted. Through 2026 Q3 (revised). Nonfinancial corporations. Mike Konczal. Retrieved 2026-12-13.",
-      "commentary": "BLS splits the price of nonfinancial corporate output into three parts per unit: labor costs, nonlabor costs (depreciation, interest and taxes on production) and profits. Over the past year, prices rose 2.6 percent. Unit profits added 3.2 points, while labor costs and nonlabor costs both subtracted a little. Since the end of 2022, profits account for about 41 percent of price growth, even though they were about 13 percent of the price in 2017. This is an accounting identity, not a causal story. Profits are whatever is left after costs, so the chart shows where the money from higher prices went, not why prices rose.",
+      "commentary": "Keep in mind this is accounting, not causation. Profits are the residual left after costs, so this tells us who captured the revenue from higher prices, not what drove prices up in the first place.",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/productivity/2026-09/",
-      "imageUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/nfc-price-decomposition.png",
-      "csvUrl": "./exhibits/study-2026-09-62734ec59a2b45ac/nfc-price-decomposition.csv"
+      "imageUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/nfc-price-decomposition.png",
+      "csvUrl": "./exhibits/study-2026-09-c4e03157795e9fcb/nfc-price-decomposition.csv"
     }
   }
 }

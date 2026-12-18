@@ -1,7 +1,7 @@
 {
   "edition": "2026-11",
-  "build": "build-20261211T004734Z-ca93",
-  "renderer": "696e77618c79b7b5a1194a939ea6f972b49fd71668a59e867830675081437d2f",
+  "build": "build-20261216T235526Z-b395",
+  "renderer": "80a0fb0157d32c0891dec8b37fdec441c649aea73eb7805128c1b9bb0c748969",
   "mounts": {
     "jobs-1": "jobs-payroll-revisions",
     "jobs-2": "jobs-unemployment-rate",

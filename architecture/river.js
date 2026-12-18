@@ -1,4 +1,5 @@
 import { lindens, walkY } from "./walk";
+import { profile } from "../profile";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { cloudNoise, dusk, duskSun } from "./sky";
@@ -238,7 +239,7 @@ function outlines(parent) {
 // a 2048 map that the facade shader samples. Nothing in the skyline moves
 // except the ferry, which is left out.
 function bakeShadows(renderer, city, skip) {
-  const size = 2048;
+  const size = profile.cityShadowSize;
   const target = new T.WebGLRenderTarget(size, size, {
     format: T.RedFormat,
     depthTexture: new T.DepthTexture(size, size, T.UnsignedIntType),
@@ -587,8 +588,8 @@ function ferry(parent) {
 
 function river(parent) {
   const water = new Reflector(new T.PlaneGeometry(11000, 11000), {
-    textureWidth: 768,
-    textureHeight: 448,
+    textureWidth: profile.riverSize[0],
+    textureHeight: profile.riverSize[1],
     multisample: 0,
     clipBias: 0.00001,
   });

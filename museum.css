@@ -70,6 +70,8 @@ strong {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 #where {
   display: flex;
@@ -79,6 +81,13 @@ strong {
   padding: 7px 10px 7px 12px;
   font: 15px Georgia, serif;
   white-space: nowrap;
+  max-width: 100%;
+}
+#whereLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 #where .chevron {
   flex-shrink: 0;
@@ -94,6 +103,7 @@ strong {
   bottom: calc(100% + 10px);
   min-width: 240px;
   max-height: min(68vh, 460px);
+  max-height: min(68dvh, 460px);
   overflow-y: auto;
   padding: 6px 0;
   background: #faf8f2f7;
@@ -145,6 +155,9 @@ nav button {
   color: #65523e;
   margin-top: 1px;
 }
+#zombiesButton {
+  white-space: nowrap;
+}
 nav kbd {
   margin: 0;
 }
@@ -165,6 +178,7 @@ nav button + button,
   bottom: calc(100% + 10px);
   width: min(350px, calc(100vw - 36px));
   max-height: min(72vh, 520px);
+  max-height: min(72dvh, 520px);
   overflow-y: auto;
   padding: 18px 20px 16px;
   background: #faf8f2f7;
@@ -172,7 +186,7 @@ nav button + button,
   box-shadow: 0 8px 28px #24130328;
   z-index: 6;
 }
-#helpPanel[hidden] {
+.help-touch {
   display: none;
 }
 #helpPanel h2 {
@@ -269,6 +283,7 @@ dialog {
   padding: 36px;
   max-width: 94vw;
   max-height: 94vh;
+  max-height: 94dvh;
   width: 500px;
 }
 dialog::backdrop {
@@ -376,15 +391,6 @@ figcaption {
   font-style: italic;
   font-weight: normal;
 }
-.extras {
-  margin-top: 12px;
-  display: flex;
-  flex-wrap: wrap;
-}
-.extras button {
-  font-size: 12px;
-  padding: 9px 7px;
-}
 .folio figure {
   margin: 0;
   display: grid;
@@ -402,12 +408,14 @@ figcaption {
 }
 #map,
 #map *,
-#mapButton {
+#mapButton,
+#zombiesButton {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 #map button:focus-visible,
-#mapButton:focus-visible {
+#mapButton:focus-visible,
+#zombiesButton:focus-visible {
   outline: 2px solid #765b34;
   outline-offset: 2px;
 }
@@ -485,6 +493,7 @@ article {
 #picture > * {
   width: 100%;
   max-height: 80vh;
+  max-height: 80dvh;
   object-fit: contain;
 }
 #source {
@@ -512,20 +521,24 @@ output {
 @media (max-width: 760px) {
   header,
   nav {
-    bottom: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
   header {
-    left: 8px;
+    left: calc(8px + env(safe-area-inset-left, 0px));
     display: block;
     padding: 6px 9px;
-    max-width: calc(100vw - 222px);
+    max-width: calc(
+      100vw - 222px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    );
   }
   header strong {
     font-size: 12px;
   }
   #where {
     font-size: 13px;
-    padding: 3px 4px 3px 0;
+    min-height: 36px;
+    padding: 6px 4px 6px 0;
     border: 0;
   }
   #locationMenu {
@@ -533,12 +546,17 @@ output {
     max-width: calc(100vw - 16px);
   }
   nav {
-    right: 8px;
+    right: calc(8px + env(safe-area-inset-right, 0px));
   }
   nav button {
     font-size: 12px;
     gap: 4px;
     padding: 12px 6px;
+    min-height: 44px;
+    min-width: 40px;
+  }
+  #mapButton {
+    min-height: 44px;
   }
   nav kbd {
     font-size: 11px;
@@ -552,7 +570,7 @@ output {
     padding: 14px 16px;
   }
   #moveHint {
-    bottom: 124px;
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
     padding: 8px 8px 8px 12px;
     gap: 8px;
     font-size: 12px;
@@ -567,6 +585,7 @@ output {
     padding: 28px 14px;
   }
   footer {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     font-size: 13px;
   }
   #read {
@@ -590,6 +609,7 @@ output {
 #picture {
   overflow: auto;
   max-height: 80vh;
+  max-height: 80dvh;
   cursor: zoom-in;
   padding: 0;
 }
@@ -606,21 +626,37 @@ output {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+  #picture,
+  #picture > * {
+    max-height: 55dvh;
+  }
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1420px) {
   body:not(.viewing) footer {
-    bottom: 78px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
     flex-wrap: wrap;
     justify-content: center;
     width: max-content;
     max-width: 96vw;
   }
   #moveHint {
-    bottom: 132px;
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
     width: max-content;
     max-width: calc(100vw - 24px);
     white-space: normal;
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  #helpButton span {
+    display: none;
+  }
+  header {
+    max-width: calc(100vw - 500px);
+  }
+  header strong {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 @media (max-width: 380px) {
@@ -850,7 +886,8 @@ output {
   color: #302a23;
 }
 @media (max-width: 760px), (hover: none) {
-  #lookButton {
+  #lookButton,
+  #zombiesButton {
     display: none;
   }
 }
@@ -871,10 +908,46 @@ output {
     max-width: 92vw;
   }
 }
+@media (hover: none) and (pointer: coarse) {
+  nav button:not(#helpButton) kbd,
+  footer kbd {
+    display: none;
+  }
+  .help-desktop {
+    display: none;
+  }
+  .help-touch {
+    display: block;
+  }
+}
 @media (max-width: 760px) and (hover: none) {
   .help-keyboard {
     display: none;
   }
+}
+#contextLost {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #faf8f2;
+  color: #302a23;
+  z-index: 10;
+  text-align: center;
+}
+#contextLost > div {
+  max-width: 340px;
+}
+#contextLost p {
+  margin: 12px 0 20px;
+  font: 17px/1.45 Georgia, serif;
+}
+#contextLost button {
+  background: #234b43;
+  color: #ffffff;
+  padding: 12px 20px;
+  min-height: 44px;
 }
 @media (prefers-reduced-motion: reduce) {
   #zombieDamage,

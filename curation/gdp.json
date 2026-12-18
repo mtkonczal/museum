@@ -1,8 +1,8 @@
 {
   "collection": "gdp",
   "edition": "2026-09",
-  "build": "build-20261125T144752Z-8593",
-  "renderer": "ae9a45496b38bb4c39c32e7e043eec9a39aada761e817ce99e6ce5623186637e",
+  "build": "build-20261216T235555Z-6dfe",
+  "renderer": "80a0fb0157d32c0891dec8b37fdec441c649aea73eb7805128c1b9bb0c748969",
   "mounts": {
     "gdp-3": "gdp-growth-overview",
     "gdp-2": "gdp-contributions",

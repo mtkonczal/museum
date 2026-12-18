@@ -1,4 +1,5 @@
 import * as T from "three";
+import { profile } from "./profile";
 export const loader = new T.TextureLoader();
 export const standard = (color, o = {}) =>
   new T.MeshStandardMaterial({ color, roughness: 0.7, ...o });
@@ -35,7 +36,10 @@ export function canvas(w, h) {
 export function ink(ctx, renderer) {
   const t = new T.CanvasTexture(ctx.canvas);
   t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.anisotropy = Math.min(
+    profile.maxAnisotropy,
+    renderer.capabilities.getMaxAnisotropy(),
+  );
   return t;
 }
 export async function surfaces() {
@@ -49,7 +53,8 @@ export async function surfaces() {
   ];
   await Promise.all(
     data.map(async ([key, file, rgb, w, h]) => {
-      const n = 1024,
+      const n = profile.surfaceSize,
+        scale = 1024 / n,
         c = canvas(n, n),
         b = canvas(n, n),
         r = canvas(n, n),
@@ -68,27 +73,34 @@ export async function surfaces() {
       const stone = key === "stone" || key === "floor",
         wood = ["walnut", "oak", "ash"].includes(key);
       for (let y = 0; y < n; y++) {
+        const sy = y * scale;
         const vein = stone
-          ? Math.sin(y * 0.32) * 1.7 + Math.sin(y * 0.054) * 2
+          ? Math.sin(sy * 0.32) * 1.7 + Math.sin(sy * 0.054) * 2
           : 0;
         for (let x = 0; x < n; x++) {
+          const sx = x * scale;
           const i = (y * n + x) * 4;
           let v =
             (p[i + 1] - avg) * (stone ? 0.52 : wood ? 0.66 : 0.62) +
             vein +
             (random() - 0.5) * 9;
           if (key === "ash") {
-            const board = Math.floor(x / 128);
+            const board = Math.floor(sx / 128);
             v += 8 * Math.sin(board * 3.69);
-            if (x % 128 < 2 || (y + board * 320) % 1024 < 2) v -= 58;
+            if (sx % 128 < 2 * scale || (sy + board * 320) % 1024 < 2 * scale)
+              v -= 58;
           }
           if (stone && random() < 0.013) v -= random() * 58;
           if (key === "cement") {
-            const d = Math.hypot((x % 256) - 128, (y % 256) - 128);
+            const d = Math.hypot((sx % 256) - 128, (sy % 256) - 128);
             if (d < 7) v -= d < 5 ? 90 : 28;
-            if (y % 64 < 1) v -= 24;
+            if (sy % 64 < scale) v -= 24;
           }
-          if (!wood && (x % 512 < 2 || y % (key === "floor" ? 256 : 512) < 2))
+          if (
+            !wood &&
+            (sx % 512 < 2 * scale ||
+              sy % (key === "floor" ? 256 : 512) < 2 * scale)
+          )
             v -= 44;
           for (let a = 0; a < 3; a++) {
             p[i + a] = rgb[a] + v;
@@ -105,7 +117,7 @@ export async function surfaces() {
         const t = new T.CanvasTexture(ctx.canvas);
         t.wrapS = t.wrapT = T.RepeatWrapping;
         t.repeat.set(1 / w, 1 / h);
-        t.anisotropy = 8;
+        t.anisotropy = Math.min(8, profile.maxAnisotropy);
         return t;
       }
       const map = tex(c);

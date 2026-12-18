@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <title>Working Macro Museum</title>
     <meta
       name="description"
@@ -116,39 +119,63 @@
           hidden
         >
           <h2>How to move</h2>
-          <h3>Mouse and touch</h3>
-          <dl>
-            <dt>Click the floor</dt>
-            <dd>Walk to that spot</dd>
-            <dt>Drag anywhere</dt>
-            <dd>Look around</dd>
-            <dt>Click a chart</dt>
-            <dd>Open full chart and data</dd>
-            <dt>Click a bench</dt>
-            <dd>Walk over and sit</dd>
-          </dl>
-          <div class="help-keyboard">
-            <h3>Keyboard</h3>
+          <div class="help-desktop">
+            <h3>Mouse and touch</h3>
             <dl>
-              <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
-              <dd>Walk (hold <kbd>Shift</kbd> for faster)</dd>
-              <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
-              <dd>Turn and look (<kbd>Q</kbd> / <kbd>E</kbd> also turn)</dd>
-              <dt><kbd>L</kbd></dt>
-              <dd>Free mouse look (<kbd>Esc</kbd> to exit)</dd>
+              <dt>Click the floor</dt>
+              <dd>Walk to that spot</dd>
+              <dt>Drag anywhere</dt>
+              <dd>Look around</dd>
+              <dt>Click a chart</dt>
+              <dd>Open full chart and data</dd>
+              <dt>Click a bench</dt>
+              <dd>Walk over and sit</dd>
+            </dl>
+            <div class="help-keyboard">
+              <h3>Keyboard</h3>
+              <dl>
+                <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
+                <dd>Walk (hold <kbd>Shift</kbd> for faster)</dd>
+                <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
+                <dd>Turn and look (<kbd>Q</kbd> / <kbd>E</kbd> also turn)</dd>
+                <dt><kbd>L</kbd></dt>
+                <dd>Free mouse look (<kbd>Esc</kbd> to exit)</dd>
+              </dl>
+            </div>
+            <h3>Rooms and exhibits</h3>
+            <dl>
+              <dt><kbd>V</kbd></dt>
+              <dd>Step through charts in this room</dd>
+              <dt><kbd>M</kbd></dt>
+              <dd>Open the floor map to fast travel</dd>
+              <dt><kbd>N</kbd></dt>
+              <dd>Switch between daylight and dusk</dd>
+              <dt><kbd>B</kbd></dt>
+              <dd>Sit on a nearby bench or stand up</dd>
             </dl>
           </div>
-          <h3>Rooms and exhibits</h3>
-          <dl>
-            <dt><kbd>V</kbd></dt>
-            <dd>Step through charts in this room</dd>
-            <dt><kbd>M</kbd></dt>
-            <dd>Open the floor map to fast travel</dd>
-            <dt><kbd>N</kbd></dt>
-            <dd>Switch between daylight and dusk</dd>
-            <dt><kbd>B</kbd></dt>
-            <dd>Sit on a nearby bench or stand up</dd>
-          </dl>
+          <div class="help-touch">
+            <h3>Touch navigation</h3>
+            <dl>
+              <dt>Tap the floor</dt>
+              <dd>Walk to that spot</dd>
+              <dt>Drag anywhere</dt>
+              <dd>Look around</dd>
+              <dt>Tap a chart</dt>
+              <dd>Open full chart and data</dd>
+              <dt>Tap a bench</dt>
+              <dd>Walk over and sit</dd>
+            </dl>
+            <h3>Controls</h3>
+            <dl>
+              <dt>Location or Floor map</dt>
+              <dd>Fast travel between galleries</dd>
+              <dt>View exhibits</dt>
+              <dd>Step through charts in this room</dd>
+              <dt>Dusk</dt>
+              <dd>Switch between daylight and dusk</dd>
+            </dl>
+          </div>
         </section>
       </div>
       <button id="lookButton" aria-keyshortcuts="L">
@@ -159,6 +186,9 @@
       </button>
       <button id="mapButton" aria-keyshortcuts="M" aria-haspopup="dialog">
         <kbd>M</kbd> <span>Floor map<span>(fast travel)</span></span>
+      </button>
+      <button id="zombiesButton" type="button" aria-keyshortcuts="Z">
+        <kbd>Z</kbd> <span>DOOM mode</span>
       </button>
     </nav>
     <aside id="moveHint" role="status" aria-live="polite" hidden>
@@ -248,9 +278,6 @@
           <h1 id="mapTitle">Floor map</h1>
           <p>Choose a destination to visit.</p>
           <div id="directory"></div>
-          <div class="extras">
-            <button id="zombiesButton" aria-keyshortcuts="Z">DOOM mode (Z)</button>
-          </div>
         </section>
         <figure>
           <svg

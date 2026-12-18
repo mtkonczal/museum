@@ -1,4 +1,5 @@
 import { original, printSource, onApproach } from "./detail";
+import { profile } from "./profile";
 import guide from "./curation/guide.json";
 import { dusk } from "./architecture/sky";
 import { setEmployment } from "./architecture/employment-layout";
@@ -85,8 +86,9 @@ function hang(room, { mounts, edition }) {
     .filter((a) => a && !a.vacant);
 }
 function identity() {
-  const g = canvas(3072, 2160);
-  g.scale(3, 3);
+  const s = profile.identityScale;
+  const g = canvas(1024 * s, 720 * s);
+  g.scale(s, s);
   g.fillStyle = "#123c3e";
   g.fillRect(0, 0, 1024, 720);
   function line(text, x, y, font, color = "#fff8e8") {
@@ -193,8 +195,12 @@ export async function exhibit(
     }
     return c;
   }
+  const previewSource = source;
   const preview = chart.imageUrl && !chart.full;
-  const c = drawPrint(source, preview ? 0.25 : chart.imageUrl ? 2 : 1);
+  const c = drawPrint(
+    source,
+    preview ? 0.25 : chart.imageUrl ? profile.chartScale : 1,
+  );
   const n = new T.Vector3(0, 0, 1).applyEuler(new T.Euler(tilt, yaw, 0, "YXZ"));
   const rightVec = new T.Vector3(1, 0, 0).applyEuler(
     new T.Euler(tilt, yaw, 0, "YXZ"),
@@ -307,12 +313,25 @@ export async function exhibit(
       );
   };
   if (preview)
-    onApproach(r.id, async () => {
-      const source = await original(chart);
-      const old = obj.material.map;
-      obj.material.map = ink(drawPrint(source, 2), renderer);
-      old.dispose();
-    });
+    onApproach(
+      r.id,
+      async () => {
+        const source = await original(chart);
+        const old = obj.material.map;
+        obj.material.map = ink(
+          drawPrint(source, profile.chartScale),
+          renderer,
+        );
+        old.dispose();
+      },
+      () => {
+        const old = obj.material.map;
+        obj.material.map = ink(drawPrint(previewSource, 0.25), renderer);
+        old.dispose();
+        chart.full = null;
+        chart.source = previewSource;
+      },
+    );
   obj.userData.chart = chart;
   Object.assign(chart, { obj, w, yaw, tilt, room: r });
 }
@@ -335,14 +354,19 @@ export async function exportChart(chart, action) {
     return;
   }
   if (chart.imageUrl) {
-    const res = await fetch(chart.imageUrl);
-    if (!res.ok) throw Error("PNG unavailable");
-    const blob = await res.blob();
-    if (action === "COPY")
+    if (action === "COPY") {
+      const blobPromise = fetch(chart.imageUrl).then((res) => {
+        if (!res.ok) throw Error("PNG unavailable");
+        return res.blob();
+      });
       await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob }),
+        new ClipboardItem({ "image/png": blobPromise }),
       ]);
-    else download(URL.createObjectURL(blob), "png");
+    } else {
+      const res = await fetch(chart.imageUrl);
+      if (!res.ok) throw Error("PNG unavailable");
+      download(URL.createObjectURL(await res.blob()), "png");
+    }
     return;
   }
   const img = chart.source,

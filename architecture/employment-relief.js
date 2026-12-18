@@ -1,4 +1,5 @@
 import * as T from "three";
+import { profile } from "../profile";
 import { canvas, ink, basic, standard, mats } from "../materials";
 import { latestPayroll, series } from "./employment-series";
 import { kit } from "./tools";
@@ -40,7 +41,8 @@ export async function relief(
   stone.emissive.setHex(0x9a876e);
   stone.emissiveIntensity = 0.64;
   k.box(stone, 0, 0.035, -0.055, 5.515, 3.57, 0.11);
-  const density = room.id === "jobs" && z === 3 ? 600 : 400;
+  const density =
+    (room.id === "jobs" && z === 3 ? 600 : 400) * profile.reliefDensityScale;
   const g = canvas(w * density, h * density);
   g.scale(density / 600, density / 600);
   const dark = "#261d16",

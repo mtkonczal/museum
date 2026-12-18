@@ -63,7 +63,14 @@ def load_edition(cfg):
 def hang_room(room, cfg, layout, browser, assets, hashes):
     coll, month = cfg['collection'], cfg['edition']
     ed, m, files, story, titles = load_edition(cfg)
-    mount_ids = [c['id'] for c in next(r for r in layout['rooms'] if r['id'] == room)['charts']]
+    room_entry = next((r for r in layout['rooms'] if r['id'] == room), None)
+    if room_entry is not None:
+        mount_ids = [c['id'] for c in room_entry['charts']]
+    elif room == 'pce':
+        # PCE shares GDP's right wall (mounts pce-1..pce-6, matching validate_release.py).
+        mount_ids = [f'pce-{j}' for j in range(1, 7)]
+    else:
+        raise ValueError(f'Unknown room in manifest: {room}')
     picks = cfg['mounts']
     require(set(picks) <= set(mount_ids), f'Unknown mount in {room}: {set(picks) - set(mount_ids)}')
     chosen = [k for k in picks.values() if k is not None]

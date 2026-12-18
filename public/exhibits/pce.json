@@ -5,21 +5,21 @@
     "state": "published",
     "reference_month": "2026-10",
     "first_published_at": "2026-11-25T13:58:47Z",
-    "published_at": "2026-11-25T19:56:15Z",
+    "published_at": "2026-12-16T23:59:00Z",
     "run_id": "run-20261125T134949Z-219e",
-    "build_id": "build-20261125T191632Z-c5a8",
+    "build_id": "build-20261216T235554Z-4710",
     "edition_id": null,
     "story_revision": "18110e92d3ae07d9",
-    "assets": "a95fcb2a10",
-    "content_hash": "d4daf01e80e3fec13b1d234a35ffc9edd50df921e5add0edcb803b7fb83752ea",
-    "built_at": "2026-11-25T19:16:34Z",
+    "assets": "250b813c92",
+    "content_hash": "217cd385ed4dfcea737d29a1397c4850ba20bef5d8037d750707a5cb63336e57",
+    "built_at": "2026-12-16T23:55:54Z",
     "retrieved_at": "2026-11-25T13:49:49Z"
   },
   "renderer": {
-    "theme.css": "aaca6720994c64b64e6f3fd3f49ff99a2d9233a20c9d5284ec7b5e03f48f6277",
-    "style.css": "4f99cef1952d100d30595e1c98f7b68ff22e712436e066eabc3237bcb7d584e3",
-    "renderer.js": "c5d9e7249090a4f137e56eed2f8235aab3210700d7a6e87c2bc6249bfe49d3b5",
-    "png-export.js": "7aa88757296b895e358ee4461d1d9bec5ae7a089800ad3a56753ea1fce8fc231",
+    "theme.css": "76cdeea7408a40be1418d01a3d8197214f2ef286168a1f74c05977789282f7bd",
+    "style.css": "19fb8e8bf02a5a584d24b646e63c6e6b6572424af069ce9cf3acade0f394ea12",
+    "renderer.js": "ca28d8326314f68f7319442d35ef0b396af878859d867629f576c72c82bc04bf",
+    "png-export.js": "870720d5ae62e617b15123375aaf3f41488a57876ccd16abc1ee71fa44c7f19e",
     "vendor/d3-7.9.0.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
     "vendor/plot-0.6.16.umd.min.js": "ee8e99124680704d3ea4878bdb786362c70a412b7b9eb988ae852827fd6e0711",
     "fonts/bodoni-moda-500.ttf": "69122757d51ca7707766ac549a6fdf59184d766a2fd006dfc4025832e946e546",
@@ -33,62 +33,62 @@
   },
   "checksums": {
     "pce-core-momentum.csv": "56977e97e703163147066fcec916fd03d32fe92b2cc8b6141933b2a6b5e64561",
-    "pce-core-momentum.png": "61150f9a648023cf5ab076275c5e2522cd58e35dbce4bb86459d59624f3d07e3",
+    "pce-core-momentum.png": "17e9e58c4d992a838a2667679c9fc01eae45828b0ebd47d09eb50b9326e43fb9",
     "pce-core-monthly.csv": "292dbab1d8483297d802b4ccf4b53468cf1efce353dca9dfae1a31e81fde3124",
-    "pce-core-monthly.png": "64e4ddea93a774e8be645df164183156a45ac9bce81282c94271d4de126df9a5",
+    "pce-core-monthly.png": "f19920c72fc053ab2848d76525a4718f113b42015370300e442a37e28913ab2d",
     "pce-nhs-momentum.csv": "40e2d9bbd74a638e0c3dbdb0c10a1804d5c3dfbb3186883a4c84cc285467295f",
-    "pce-nhs-momentum.png": "f410694f93f5ba4cdf7d9c9d392f73bae262071508b00fa9256e7f9b84824127",
+    "pce-nhs-momentum.png": "27090dcd77207779e533b10ca97c97e54f4b77fd5f08b2323557629faf21ed04",
     "pce-real-spending-categories.csv": "a90ce2680973e8518ddbc691a7930f91018645cecbc69c3c080cb62869681f2b",
-    "pce-real-spending-categories.png": "36e50dc45e0c115565b215dade7dbbcbc8f2535c63cb9b89d6b8ce049cb5352e",
+    "pce-real-spending-categories.png": "6bf8cd3cb71ceb5415eb1e08053a29f1e2298b5272b4157a9ea1d65af4163534",
     "pce-real-spending.csv": "478c8ed650c3fe662fda866a3be53f14c3e8c87c11e3908a9ed2e30c9548f5d9",
-    "pce-real-spending.png": "0492dd0a198bd41a6b3289168010e8bce5189d2b4fdf0162dc4f1ce31be0e34c",
+    "pce-real-spending.png": "5caee0f5bafa77c7089137438bdd7de2e16c903f8d0649720256a471cb2b6b27",
     "pce-three-categories.csv": "50d3c62548b58e1a606040a393ce42a14231db19bdfc3aaf3989cb1344aa47b5",
-    "pce-three-categories.png": "9f94673b943d9dffd5e09151adf018f2b8ca906f20745324388d918d71299bcb"
+    "pce-three-categories.png": "f9df4c0a39deaeec70011ab4263a5ac7b25b14c507d1a8aff18a5763acfcb0f5"
   },
   "mounts": {
     "pce-1": {
       "chartId": "pce-three-categories",
       "title": "Contributions to total PCE inflation from core goods, housing and core services excluding housing",
       "unit": "annualized percentage points",
-      "window": "max",
+      "window": "2023",
       "sourceNote": "BEA, seasonally adjusted. Contributions approximated with nominal spending shares. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-three-categories.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-three-categories.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-three-categories.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-three-categories.csv"
     },
     "pce-2": {
       "chartId": "pce-core-monthly",
       "title": "Core PCE inflation, month by month",
       "unit": "percent, annualized",
-      "window": "max",
-      "sourceNote": "BEA, seasonally adjusted. Mike Konczal. Retrieved 2026-11-25.",
+      "window": "2022",
+      "sourceNote": "BEA, seasonally adjusted. September 2001 1-month bar omitted as an outlier. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-core-monthly.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-core-monthly.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-core-monthly.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-core-monthly.csv"
     },
     "pce-3": {
       "chartId": "pce-core-momentum",
       "title": "Core PCE: 1-, 3- and 6-month change",
       "unit": "percent, annualized",
-      "window": "max",
-      "sourceNote": "BEA, seasonally adjusted. April 2020 1-month bar omitted as an outlier. Mike Konczal. Retrieved 2026-11-25.",
+      "window": "2019",
+      "sourceNote": "BEA, seasonally adjusted. 2 outlier 1-month bars omitted. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-core-momentum.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-core-momentum.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-core-momentum.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-core-momentum.csv"
     },
     "pce-4": {
       "chartId": "pce-nhs-momentum",
       "title": "Core services excluding housing: 1-, 3- and 6-month change",
       "unit": "percent, annualized",
-      "window": "max",
-      "sourceNote": "BEA, seasonally adjusted. Index built from BEA components. Mike Konczal. Retrieved 2026-11-25.",
+      "window": "2022",
+      "sourceNote": "BEA, seasonally adjusted. Index built from BEA components. 3 outlier 1-month bars omitted. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-nhs-momentum.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-nhs-momentum.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-nhs-momentum.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-nhs-momentum.csv"
     },
     "pce-5": {
       "chartId": "pce-real-spending",
@@ -98,8 +98,8 @@
       "sourceNote": "BEA, chained (2017) dollars, seasonally adjusted annual rate. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-real-spending.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-real-spending.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-real-spending.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-real-spending.csv"
     },
     "pce-6": {
       "chartId": "pce-real-spending-categories",
@@ -109,8 +109,8 @@
       "sourceNote": "BEA, chained (2017) dollars, seasonally adjusted annual rate. Mike Konczal. Retrieved 2026-11-25.",
       "commentary": "",
       "briefing": "https://mtkonczal.github.io/working_questions/releases/pce/2026-10/",
-      "imageUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-real-spending-categories.png",
-      "csvUrl": "./exhibits/pce-2026-10-924800ae8da7d491/pce-real-spending-categories.csv"
+      "imageUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-real-spending-categories.png",
+      "csvUrl": "./exhibits/pce-2026-10-a9a30783736f98ae/pce-real-spending-categories.csv"
     }
   }
 }
