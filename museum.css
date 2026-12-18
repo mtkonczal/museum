@@ -228,6 +228,29 @@ nav button + button,
 #helpPanel dd kbd {
   margin-right: 0;
 }
+.help-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 0;
+  padding: 2px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #302a23;
+  cursor: pointer;
+  user-select: none;
+}
+.help-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #234b43;
+  cursor: pointer;
+}
+.help-option input:focus-visible {
+  outline: 2px solid #234b43;
+  outline-offset: 2px;
+}
 #moveHint {
   position: fixed;
   bottom: 76px;

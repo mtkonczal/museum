@@ -545,6 +545,21 @@ export function navigate(layout, camera, renderer, scene, initial) {
   const locationItems = new Map();
   const helpButton = $("helpButton");
   const helpPanel = $("helpPanel");
+  const invertYInput = $("invertY");
+  const invertYKey = "museum-invert-y";
+  let invertY = false;
+  try {
+    invertY = localStorage.getItem(invertYKey) === "1";
+  } catch {}
+  if (invertYInput) {
+    invertYInput.checked = invertY;
+    invertYInput.onchange = () => {
+      invertY = invertYInput.checked;
+      try {
+        localStorage.setItem(invertYKey, invertY ? "1" : "0");
+      } catch {}
+    };
+  }
   const moveHint = $("moveHint");
   const moveHintMore = $("moveHintMore");
   let moveHintDismissed = false;
@@ -566,6 +581,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   function closeHelpPanel() {
     if (helpPanel.hidden) return;
+    if (helpPanel.contains(document.activeElement))
+      document.activeElement.blur();
     helpPanel.hidden = true;
     helpButton.setAttribute("aria-expanded", "false");
   }
@@ -801,9 +818,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
         dismissMoveHint();
         stop();
       }
+      const ySign = invertY ? -1 : 1;
       camera.rotation.y -= e.movementX * 0.0022;
       camera.rotation.x = T.MathUtils.clamp(
-        camera.rotation.x - e.movementY * 0.0022,
+        camera.rotation.x - e.movementY * 0.0022 * ySign,
         -1.48,
         1.48,
       );
@@ -816,11 +834,12 @@ export function navigate(layout, camera, renderer, scene, initial) {
       !document.querySelector("dialog[open]")
     ) {
       if (lastFreeMouse) {
+        const ySign = invertY ? -1 : 1;
         const dx = e.clientX - lastFreeMouse[0];
         const dy = e.clientY - lastFreeMouse[1];
         camera.rotation.y -= dx * 0.0032;
         camera.rotation.x = T.MathUtils.clamp(
-          camera.rotation.x - dy * 0.0026,
+          camera.rotation.x - dy * 0.0026 * ySign,
           -1.48,
           1.48,
         );
@@ -1013,9 +1032,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
       return;
     dismissMoveHint();
     stop();
+    const ySign = invertY ? -1 : 1;
     camera.rotation.y -= (e.clientX - drag.x) * 0.004;
     camera.rotation.x = T.MathUtils.clamp(
-      camera.rotation.x - (e.clientY - drag.y) * 0.004,
+      camera.rotation.x - (e.clientY - drag.y) * 0.004 * ySign,
       -1.48,
       1.48,
     );
