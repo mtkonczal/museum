@@ -132,13 +132,6 @@ export function geography({ rooms, court: c, opening }) {
         Math.abs(u + 5.35) < 0.36
       )
         return null;
-      if (
-        height < 1 &&
-        r.id === "gdp" &&
-        Math.abs(v - 5) < 0.57 &&
-        Math.abs(u - 7.48) < 0.53
-      )
-        return null;
       const [x, z, w, d] = r.flights[0];
       if (height > 1.2) {
         for (const [y, L, R, F, B] of r.decks) {

@@ -6,6 +6,7 @@ import {
   WINTER,
   createSnow,
   createCourtHolidayLights,
+  createCourtChristmasTree,
 } from "./architecture/winter";
 import { cloudNoise, dusk, skyGLSL, skyMap, skyReady, loadSky } from "./architecture/sky";
 import * as T from "three";
@@ -153,6 +154,7 @@ async function open() {
   const water = court(layout, scene, renderer);
   const snow = createSnow(scene, dusk, exteriorLayer);
   const courtLights = createCourtHolidayLights(scene, dusk);
+  const courtTree = createCourtChristmasTree(scene, dusk);
   const initial =
     rooms.find((r) => r.id === location.hash.slice(1)) ??
     rooms.find((r) => r.id === "entry");
@@ -425,6 +427,7 @@ async function open() {
     const vh = innerHeight * renderer.getPixelRatio();
     snow.update(animT, vh);
     courtLights.update(animT, vh);
+    courtTree.update(animT, vh);
     rooms.find((room) => room.id === "gdp")?.holidayLights?.update(animT, vh);
     renderer.render(scene, camera);
     if (document.body.dataset.ready && !document.hidden && !contextLost)

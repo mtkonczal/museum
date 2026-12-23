@@ -1,0 +1,47 @@
+{
+  "edition": "2026-10",
+  "title": "Breakdown of weighted contribution to October 2026 PCE inflation",
+  "subtitle": "Contribution to total PCE inflation by category, annualized percentage points.",
+  "columns": [
+    "Past 1 Month",
+    "Past 3 Months",
+    "Past 6 Months",
+    "2026 (So far)",
+    "2024",
+    "2018–2019"
+  ],
+  "sections": [
+    {
+      "label": "Total",
+      "rows": [
+        {
+          "category": "Total PCE Inflation",
+          "emphasis": true,
+          "values": ["3.88%", "4.71%", "3.13%", "3.98%", "2.65%", "1.71%"]
+        }
+      ]
+    },
+    {
+      "label": "Components",
+      "rows": [
+        {
+          "category": "Food and Energy",
+          "values": ["0.72%", "1.55%", "0.48%", "1.04%", "0.07%", "0.13%"]
+        },
+        {
+          "category": "Core Goods",
+          "values": ["0.93%", "0.52%", "0.33%", "0.53%", "−0.07%", "−0.08%"]
+        },
+        {
+          "category": "Core Non-Housing Services",
+          "values": ["1.70%", "2.20%", "1.83%", "1.90%", "1.93%", "1.16%"]
+        },
+        {
+          "category": "Housing",
+          "values": ["0.54%", "0.50%", "0.50%", "0.53%", "0.74%", "0.51%"]
+        }
+      ]
+    }
+  ],
+  "source": "BEA, seasonally adjusted. Weights are nominal spending shares; rows may not sum to the total. Mike Konczal."
+}

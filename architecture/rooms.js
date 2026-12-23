@@ -253,8 +253,14 @@ export async function build(r, renderer, layout, deferLegacy = false) {
   await Promise.all(faces);
   if (pbr) {
     finishes(k, r, pbr);
-    const { installGDP } = await import("./history.js");
-    await installGDP(r, k);
+    const [{ installGDP }, { installPceInflationWall }] = await Promise.all([
+      import("./history.js"),
+      import("./pce-wall.js"),
+    ]);
+    await Promise.all([
+      installGDP(r, k),
+      installPceInflationWall(r, k, renderer),
+    ]);
     r.holidayLights = createGdpHolidayLights(r, dusk);
   }
   k.finish();

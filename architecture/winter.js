@@ -369,6 +369,26 @@ function buildLightStrings(parent, strands, dusk, opts = {}) {
           phase: rng() * Math.PI * 2,
         });
       }
+    } else if (strand.type === "polyline") {
+      const { pts, count } = strand;
+      for (let i = 0; i < pts.length - 1; i++) {
+        wireVerts.push(...pts[i], ...pts[i + 1]);
+      }
+      for (let i = 0; i < count; i++) {
+        const u = (i + 0.5) / count;
+        const f = u * (pts.length - 1);
+        const idx = Math.min(pts.length - 2, Math.floor(f));
+        const t = f - idx;
+        const p0 = pts[idx];
+        const p1 = pts[idx + 1];
+        bulbs.push({
+          x: p0[0] + (p1[0] - p0[0]) * t,
+          y: p0[1] + (p1[1] - p0[1]) * t - bulbRadius * 0.55,
+          z: p0[2] + (p1[2] - p0[2]) * t,
+          color: BULB_PALETTE[colorIdx++ % BULB_PALETTE.length],
+          phase: rng() * Math.PI * 2,
+        });
+      }
     }
   }
 
@@ -561,4 +581,325 @@ export function createGdpHolidayLights(room, dusk) {
     seed: 20261224,
     name: "gdpHolidayLights",
   });
+}
+
+// Sculptural snow-dusted spruce on a low travertine-and-bronze island plinth
+// in the center of the Water Court reflecting pool (x = 0, z = 0).
+export function createCourtChristmasTree(scene, dusk) {
+  if (!HOLIDAY_LIGHTS) return { update() {} };
+
+  const group = new T.Group();
+  group.name = "courtChristmasTree";
+  group.userData.previewOnly = true;
+  const noRay = () => {};
+  const rng = makeRng(20261225);
+
+  const addMesh = (geo, mat, x = 0, y = 0, z = 0) => {
+    const mesh = new T.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.raycast = noRay;
+    mesh.userData.previewOnly = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+
+  // 1. Low travertine-and-bronze island plinth rising from pool floor (-0.52)
+  const plinthMat = new T.MeshStandardMaterial({ color: 0xd8c6ad, roughness: 0.78 });
+  if (WINTER) patchWinterSnow(plinthMat, 0.75, "tree-plinth");
+  const bronzeTrim = new T.MeshStandardMaterial({
+    color: 0x4b382b,
+    metalness: 0.68,
+    roughness: 0.36,
+  });
+  addMesh(new T.BoxGeometry(2.6, 0.28, 2.6), plinthMat, 0, -0.38, 0);
+  addMesh(new T.BoxGeometry(2.68, 0.06, 2.68), bronzeTrim, 0, -0.45, 0);
+  addMesh(new T.BoxGeometry(2.42, 0.08, 2.42), plinthMat, 0, -0.2, 0);
+  addMesh(new T.BoxGeometry(0.96, 0.24, 0.96), bronzeTrim, 0, -0.04, 0);
+  const snowMoundMat = new T.MeshStandardMaterial({ color: 0xc2ccd8, roughness: 0.92 });
+  addMesh(new T.CylinderGeometry(0.42, 0.48, 0.1, 14), snowMoundMat, 0, 0.09, 0);
+
+  // 2. Tapered dark cedar trunk
+  const barkMat = new T.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.95 });
+  addMesh(new T.CylinderGeometry(0.04, 0.14, 5.5, 10), barkMat, 0, 2.75, 0);
+
+  // 3. Sculptural layered conifer boughs (1 merged BufferGeometry, irregular whorls)
+  const pos = [];
+  const norm = [];
+  const col = [];
+  const idx = [];
+  const palette = [0x1b3c2a, 0x214632, 0x163122, 0x284e38, 0x1d402c];
+  const tmpCol = new T.Color();
+  const a = new T.Vector3();
+  const b = new T.Vector3();
+  const c = new T.Vector3();
+  const ab = new T.Vector3();
+  const ac = new T.Vector3();
+  const fn = new T.Vector3();
+
+  const pushTri = (p0, p1, p2, c0, c1, c2) => {
+    const start = pos.length / 3;
+    a.set(p0[0], p0[1], p0[2]);
+    b.set(p1[0], p1[1], p1[2]);
+    c.set(p2[0], p2[1], p2[2]);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    fn.crossVectors(ab, ac).normalize();
+    if (fn.lengthSq() < 1e-6) fn.set(0, 1, 0);
+    pos.push(...p0, ...p1, ...p2);
+    norm.push(fn.x, fn.y, fn.z, fn.x, fn.y, fn.z, fn.x, fn.y, fn.z);
+    col.push(c0.r, c0.g, c0.b, c1.r, c1.g, c1.b, c2.r, c2.g, c2.b);
+    idx.push(start, start + 1, start + 2);
+  };
+
+  // Build one angled drooping 3D scalloped frond wedge
+  const addFrond = (y0, yaw, len, halfW, rise, droop, baseHex, ao) => {
+    const ca = Math.cos(yaw);
+    const sa = Math.sin(yaw);
+    const toW = (r, y, w) => [ca * r - sa * w, y, sa * r + ca * w];
+
+    const cInner = new T.Color(baseHex).multiplyScalar(0.58 * ao);
+    const cMid = new T.Color(baseHex).multiplyScalar(0.95 * ao);
+    const cTip = new T.Color(baseHex).multiplyScalar(1.12 * ao);
+
+    const r0 = 0.04;
+    const r1 = len * 0.44;
+    const r2 = len * 0.78;
+    const r3 = len;
+    const ridgeH = Math.max(0.06, halfW * 0.44);
+
+    // Spine ridge + left/right drooping skirts
+    const s0 = toW(r0, y0 + ridgeH * 0.7, 0);
+    const s1 = toW(r1, y0 + rise * 0.45 + ridgeH, 0);
+    const s2 = toW(r2, y0 + rise * 0.75 - droop * 0.45 + ridgeH * 0.65, 0);
+    const tip = toW(r3, y0 + rise - droop, 0);
+
+    const l0 = toW(r0 + 0.04, y0, -halfW * 0.42);
+    const l1 = toW(r1, y0 + rise * 0.35 - droop * 0.16, -halfW);
+    const l2 = toW(r2, y0 + rise * 0.62 - droop * 0.6, -halfW * 0.68);
+
+    const rSide0 = toW(r0 + 0.04, y0, halfW * 0.42);
+    const rSide1 = toW(r1, y0 + rise * 0.35 - droop * 0.16, halfW);
+    const rSide2 = toW(r2, y0 + rise * 0.62 - droop * 0.6, halfW * 0.68);
+
+    // Top facets (normal upward -> catches snow!)
+    pushTri(s0, l1, s1, cInner, cMid, cMid);
+    pushTri(s0, l0, l1, cInner, cInner, cMid);
+    pushTri(s1, l2, s2, cMid, cMid, cTip);
+    pushTri(s1, l1, l2, cMid, cMid, cMid);
+    pushTri(s2, tip, l2, cTip, cTip, cMid);
+
+    pushTri(s0, s1, rSide1, cInner, cMid, cMid);
+    pushTri(s0, rSide1, rSide0, cInner, cMid, cInner);
+    pushTri(s1, s2, rSide2, cMid, cTip, cMid);
+    pushTri(s1, rSide2, rSide1, cMid, cMid, cMid);
+    pushTri(s2, rSide2, tip, cTip, cMid, cTip);
+
+    // Closed dark underside so looking up from the cloister feels full & solid
+    const cUnder = new T.Color(baseHex).multiplyScalar(0.36 * ao);
+    const u0 = toW(r0, y0 - 0.04, 0);
+    const u1 = toW(r1, y0 + rise * 0.32 - droop * 0.12 - 0.05, 0);
+    pushTri(l1, u0, l0, cUnder, cUnder, cUnder);
+    pushTri(u1, u0, l1, cUnder, cUnder, cUnder);
+    pushTri(l2, u1, l1, cUnder, cUnder, cUnder);
+    pushTri(tip, u1, l2, cUnder, cUnder, cUnder);
+    pushTri(rSide0, u0, rSide1, cUnder, cUnder, cUnder);
+    pushTri(rSide1, u0, u1, cUnder, cUnder, cUnder);
+    pushTri(rSide1, u1, rSide2, cUnder, cUnder, cUnder);
+    pushTri(rSide2, u1, tip, cUnder, cUnder, cUnder);
+  };
+
+  const whorls = 11;
+  for (let w = 0; w < whorls; w++) {
+    const t = w / (whorls - 1);
+    const yBase = 0.62 + t * 5.03; // 0.62 .. 5.65
+    const outerR = 1.34 * Math.pow(1 - t * 0.87, 1.06);
+    const nFronds = Math.round(11 - t * 4);
+    const tierOffset = w * 1.18 + (rng() - 0.5) * 0.25;
+    for (let i = 0; i < nFronds; i++) {
+      const yaw = tierOffset + (i / nFronds) * Math.PI * 2 + (rng() - 0.5) * 0.22;
+      const len = outerR * (0.86 + rng() * 0.26);
+      const halfW = len * (0.34 + rng() * 0.08);
+      const rise = 0.12 * (1 - t * 0.4) + (rng() - 0.5) * 0.05;
+      const droop = (0.34 - t * 0.14) * (0.85 + rng() * 0.3);
+      const y = yBase + (rng() - 0.5) * 0.12;
+      const baseHex = palette[Math.floor(rng() * palette.length)];
+      addFrond(y, yaw, len, halfW, rise, droop, baseHex, 0.85 + 0.2 * t);
+      // Secondary slightly higher offset sub-frond on lower/mid whorls for dense silhouette
+      if (w < 8) {
+        addFrond(
+          y + 0.18 + rng() * 0.08,
+          yaw + Math.PI / nFronds + (rng() - 0.5) * 0.16,
+          len * 0.78,
+          halfW * 0.82,
+          rise + 0.06,
+          droop * 0.8,
+          palette[Math.floor(rng() * palette.length)],
+          0.92 + 0.15 * t,
+        );
+      }
+    }
+  }
+  // Dense crown leader tuft reaching y = 5.90
+  for (let i = 0; i < 6; i++) {
+    const yaw = (i / 6) * Math.PI * 2;
+    addFrond(5.6, yaw, 0.26, 0.1, 0.24, 0.05, palette[i % palette.length], 1.05);
+  }
+
+  const foliageGeo = new T.BufferGeometry();
+  foliageGeo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  foliageGeo.setAttribute("normal", new T.Float32BufferAttribute(norm, 3));
+  foliageGeo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+  foliageGeo.setIndex(idx);
+  foliageGeo.computeBoundingSphere();
+
+  const foliageMat = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    uniforms: { dusk },
+    vertexShader: /* glsl */ `
+      attribute vec3 color;
+      varying vec3 vColor;
+      varying vec3 vNormal;
+      varying vec3 vWorld;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        vColor = color;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float dusk;
+      varying vec3 vColor;
+      varying vec3 vNormal;
+      varying vec3 vWorld;
+      ${openAirGLSL}
+      void main() {
+        vec3 nn = normalize(vNormal);
+        if (!gl_FrontFacing) nn = -nn;
+        vec3 L = normalize(vec3(0.45, 0.78, -0.44));
+        float wrap = max(0.0, (dot(nn, L) + 0.28) / 1.28);
+        vec3 skyAmb = mix(vec3(0.62, 0.69, 0.77), vec3(0.24, 0.30, 0.48), dusk);
+        vec3 gndAmb = mix(vec3(0.32, 0.34, 0.36), vec3(0.10, 0.11, 0.16), dusk);
+        vec3 amb = mix(gndAmb, skyAmb, nn.y * 0.5 + 0.5);
+        vec3 dir = mix(vec3(0.95, 0.98, 1.02), vec3(0.55, 0.45, 0.42), dusk) * wrap * (1.0 - 0.55 * dusk);
+        vec3 base = vColor * (amb * 0.9 + dir * 0.65);
+
+        float n = snowNoise(vWorld.xz * 3.8 + vec2(vWorld.y * 1.4, 2.7));
+        float snowAmt = smoothstep(0.42, 0.84, nn.y) * smoothstep(0.28, 0.80, n);
+        vec3 snowCol = mix(vec3(0.84, 0.88, 0.93), vec3(0.32, 0.41, 0.56), dusk);
+        vec3 finalCol = mix(base, snowCol, snowAmt * 0.62);
+
+        // Subtle warm inner glow from the tree's Christmas lights at dusk.
+        float r = length(vWorld.xz);
+        finalCol += vec3(0.16, 0.095, 0.028) * dusk * exp(-r * 0.72) * smoothstep(0.4, 1.8, vWorld.y);
+
+        gl_FragColor = vec4(finalCol, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  addMesh(foliageGeo, foliageMat, 0, 0, 0);
+
+  // 4. Spiral Christmas lights hugging the bough tips (~6.5 turns, 132 bulbs)
+  const turns = 6.5;
+  const spiralSegs = 220;
+  const spiralPts = [];
+  for (let i = 0; i <= spiralSegs; i++) {
+    const u = i / spiralSegs;
+    const ang = u * turns * Math.PI * 2;
+    const y = 0.72 + u * 4.78;
+    const r = 1.37 * Math.pow(1 - u * 0.88, 1.04);
+    spiralPts.push([Math.cos(ang) * r, y, Math.sin(ang) * r]);
+  }
+  const treeLights = buildLightStrings(
+    group,
+    [{ type: "polyline", pts: spiralPts, count: 132 }],
+    dusk,
+    {
+      bulbRadius: 0.036,
+      haloScale: 0.31,
+      seed: 20261226,
+      name: "courtTreeLights",
+    },
+  );
+
+  // 5. Minimal sculptural brushed-brass 8-point starburst finial at y = 6.02
+  const starMat = new T.MeshStandardMaterial({
+    color: 0xe8c472,
+    metalness: 0.78,
+    roughness: 0.24,
+    emissive: 0x6b4b16,
+    emissiveIntensity: 0.55,
+  });
+  const starGroup = new T.Group();
+  starGroup.position.set(0, 6.02, 0);
+  const spikeGeo = new T.OctahedronGeometry(0.055, 0);
+  spikeGeo.scale(1, 3.8, 1);
+  for (const rotZ of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+    const spike = new T.Mesh(spikeGeo, starMat);
+    spike.rotation.z = rotZ;
+    if (Math.abs(rotZ) === Math.PI / 4) spike.scale.setScalar(0.68);
+    spike.raycast = noRay;
+    spike.userData.previewOnly = true;
+    starGroup.add(spike);
+  }
+  // Crossed depth spikes so the star reads cleanly from all 360 degrees
+  for (const rotX of [Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+    const spike = new T.Mesh(spikeGeo, starMat);
+    spike.rotation.x = rotX;
+    spike.scale.setScalar(rotX === Math.PI / 2 ? 0.72 : 0.55);
+    spike.raycast = noRay;
+    spike.userData.previewOnly = true;
+    starGroup.add(spike);
+  }
+  group.add(starGroup);
+
+  // Soft warm golden additive halo at the star center
+  const starHaloGeo = new T.BufferGeometry();
+  starHaloGeo.setAttribute("position", new T.Float32BufferAttribute([0, 6.02, 0], 3));
+  const uStarVH = { value: typeof innerHeight === "number" ? innerHeight : 800 };
+  const starHalo = new T.Points(
+    starHaloGeo,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      uniforms: { dusk, uViewportH: uStarVH },
+      vertexShader: /* glsl */ `
+        uniform float uViewportH;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(0.85 * (uViewportH * 0.42) / max(1.0, -mv.z), 10.0, 48.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float dusk;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
+          if (d > 1.0) discard;
+          float g = exp(-d * d * 4.0) * mix(0.45, 0.85, dusk);
+          gl_FragColor = vec4(vec3(1.0, 0.84, 0.48) * g, g);
+        }
+      `,
+    }),
+  );
+  starHalo.raycast = noRay;
+  starHalo.renderOrder = 23;
+  starHalo.userData.previewOnly = true;
+  group.add(starHalo);
+
+  // Default layer 0 so the tree & lights reflect in the Water Court pool.
+  scene.add(group);
+
+  return {
+    update(t, viewportHeight) {
+      treeLights.update(t, viewportHeight);
+      if (viewportHeight > 0) uStarVH.value = viewportHeight;
+    },
+  };
 }

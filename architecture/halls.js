@@ -181,7 +181,7 @@ export function modernHall(r, k, art, plinth, opening) {
         out = s < 0 ? -5 : 6;
       pane(k, (edge + out) / 2, 0, Math.abs(edge - out), 4);
       box(m.bronze, edge, 2, 0, 0.09, 4, 0.14);
-      box(wall, s < 0 ? -4.76 : 7.48, 1.83, 5, 0.55, 3.66, 0.62);
+      if (s < 0) box(wall, -4.76, 1.83, 5, 0.55, 3.66, 0.62);
     }
     box(m.glass, r.door, 3.8, 0, opening, 0.8, 0.055);
     for (let j = 0; j <= 6; j++)
