@@ -33,7 +33,7 @@ The museum sits on a fictional widening of the southern tip of Roosevelt Island,
 | **Employment Situation** (`#jobs`) | Sunken two-level hall (household survey on the left balcony, payroll survey on the right), CPS gross-flow district model, entrance reliefs, and a bronze unemployment wall (`UNRATE`, 1948–present) |
 | **Job Openings & Labor Turnover** (`#jolts`) | JOLTS gallery and Beveridge curve installation |
 | **Consumer Price Index** (`#cpi`) | CPI gallery and *The Cost of Living* rear wall tracing 12-month CPI-U inflation (`CUUR0000SA0`) |
-| **Gross Domestic Product** (`#gdp`) | Three-level atrium shared by GDP and PCE charts, an expenditure-identity tablet, and a logarithmic bronze real GDP wall (`GDPC1`) with 2002–2007 and 2014–2019 trend lines |
+| **Gross Domestic Product** (`#gdp`) | Three-level atrium shared by GDP and PCE charts, an expenditure-identity tablet, and a logarithmic bronze real GDP wall (BEA NIPA Table 1.1.6) with 2002–2007 and 2014–2019 trend lines |
 | **Employment Cost Index** (`#eci`) | Reading room with table seating and compensation exhibits |
 | **Prices & Productivity** (`#study`) | Prices, productivity, and labor share wall, opening onto the riverfront |
 | **River Terrace, East Loggia & River Walk** | Open-air circuit overlooking the East River and Midtown skyline, featuring visiting **Yield Curve** and **Phillips Curve** sculptures and waterside benches |
@@ -76,7 +76,8 @@ Exhibits are frozen static exports (PNG + CSV + metadata) under `public/exhibits
 - **CPI rear wall:** Run `python3 scripts/update_cpi.py --edition YYYY-MM --check`, then without `--check`, and verify with `node scripts/test_cpi.mjs`.
 - **Employment (`#jobs`):** Edit `curation/jobs.json` and run `python3 scripts/import_jobs.py`.
 - **GDP (`#gdp`):** Edit `curation/gdp.json` and run `python3 scripts/import_gdp.py` (or `--rehang` to reorder existing mounts without re-exporting).
-- **Long-run bronze walls (`GDPC1`, `UNRATE`):** Rebuild offline from archived FRED vintages with `python3 scripts/history.py --vintage YYYY-MM-DD`, or fetch a fresh archive with `--download`.
+- **Real GDP bronze wall:** `python3 scripts/update_release.py` writes it from the BEA run behind the pinned GDP edition and archives the input in `history/<retrieval date>/A191RX.csv`.
+- **Unemployment and CPI bronze walls (`UNRATE`, `CPIAUCNS`):** Rebuild offline from archived FRED vintages with `python3 scripts/history.py --vintage YYYY-MM-DD`, or fetch a fresh archive with `--download`.
 - **Midtown skyline:** `public/midtown.json` is packed from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue) and rendered client-side by `architecture/river.js`. Refresh it with `python3 scripts/river_buildings.py`.
 
 The room importers read from a sibling `../working_questions` checkout (pass `--source PATH` if located elsewhere), verify `SHA256SUMS`, and require Python 3, Playwright, Pillow, and local Chrome.

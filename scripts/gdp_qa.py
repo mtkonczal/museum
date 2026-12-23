@@ -24,8 +24,10 @@ with sync_playwright() as p:
             return edges.length;
         });
     }''')
-    if json.loads(Path('public/history.json').read_text())['vintage']=='2026-12-12':
-        assert counts==[318,1350,944],counts
+    history=json.loads(Path('public/history.json').read_text())
+    assert counts[0]==len(history['GDPC1']['values'])-1,counts
+    if history['vintage']=='2026-12-12':
+        assert counts[1:]==[1350,944],counts
     audit=page.evaluate('audit()')
     print(audit,flush=True)
     assert not audit['errors'],audit

@@ -15,7 +15,7 @@ export function segments(values) {
 export async function installGDP(room, k) {
   const response = await fetch("./history.json", { cache: "no-cache" });
   if (!response.ok) throw Error("GDP history unavailable");
-  const { GDPC1: series, vintage } = await response.json();
+  const { GDPC1: series } = await response.json();
   const { step } = series;
   const start = 1980;
   const values = series.values.slice((start - series.start) * 4);
@@ -51,7 +51,8 @@ export async function installGDP(room, k) {
   text("Trillions of chained 2017 dollars, SAAR", 0, height - 1.24, 0.238);
   text("Logarithmic scale", width, height - 1.24, 0.238, 1);
   text(
-    "U.S. Bureau of Economic Analysis   /   GDPC1 via FRED   /   " + vintage,
+    "U.S. Bureau of Economic Analysis   /   NIPA Table 1.1.6   /   " +
+      series.vintage,
     0,
     0,
     0.19,

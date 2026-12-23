@@ -9,7 +9,7 @@ for (const [year, expected] of [
 ]) {
   const fit = fitTrend(values, start, year, year + 5);
   assert.equal(fit.through - fit.from + 1, 24);
-  if (history.vintage === "2026-12-12")
+  if (history.GDPC1.vintage === "2026-12-23")
     assert.ok(Math.abs(fit.annual - expected) < 1e-8);
   const trimmed = fitTrend(
     values.slice((1980 - start) * 4),

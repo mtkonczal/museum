@@ -1,4 +1,8 @@
-"""Archive dated FRED extracts, then build all three installations together."""
+"""Archive dated FRED extracts and rebuild the unemployment and CPI walls.
+
+The GDP wall comes from BEA data and is written by scripts/update_release.py.
+This script keeps that series as it is.
+"""
 import argparse
 import csv
 from datetime import date
@@ -35,7 +39,7 @@ def read(series, start, step):
             if stamp != date(start + year, month + 1, 1).isoformat():
                 raise ValueError(f'Unexpected calendar interval at {stamp}')
             if value in ('', '.'):
-                if stamp != '2025-10-01' or series == 'GDPC1':
+                if stamp != '2025-10-01':
                     raise ValueError(f'Check missing observation for {series} at {stamp}')
                 values.append(None)
                 continue
@@ -52,13 +56,13 @@ def read(series, start, step):
 cpi = read('CPIAUCNS', 1913, 1)
 inflation = [None if a is None or b is None else 100*(b/a-1)
              for a,b in zip(cpi,cpi[12:])]
-data = {}
+out = Path('public/history.json')
+data = {'GDPC1': json.loads(out.read_text())['GDPC1']}
 for series, start, step, values in [
-    ('GDPC1',1947,3,[x/1000 for x in read('GDPC1',1947,3)]),
     ('UNRATE',1948,1,read('UNRATE',1948,1)),
     ('CPIAUCNS',1914,1,inflation)]:
     valid = [v for v in values if v is not None]
     print(series, len(valid), 'range', min(valid), max(valid), 'latest', values[-1])
     data[series] = dict(start=start, step=step, values=values)
 data['vintage'] = args.vintage.isoformat()
-Path('public/history.json').write_text(json.dumps(data, allow_nan=False, indent=2)+'\n')
+out.write_text(json.dumps(data, allow_nan=False, indent=2)+'\n')

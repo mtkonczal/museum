@@ -13,7 +13,9 @@ If any step fails, the data paths go back to the last commit.
 import argparse
 import csv
 import gzip
+import io
 import json
+import math
 import subprocess
 import sys
 from datetime import date
@@ -22,7 +24,6 @@ from import_gdp import ROOT, SITE, digest, encode, require
 
 DATA = ['curation/gdp.json', 'curation/rooms.json', 'public/exhibits', 'public/history.json', 'history']
 TABLE = 'pce-contribution-table'
-FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1'
 warnings = []
 
 
@@ -94,19 +95,36 @@ def table_wall(month, ed):
 
 
 def history(manifest):
-    """Rebuild the bronze history walls, but only once FRED carries this GDP estimate."""
-    tables = SITE/'collections/gdp/data/runs'/manifest['run_id']/'gdp_tables.csv.gz'
-    with gzip.open(tables, 'rt') as f:
-        bea = [r for r in csv.DictReader(f) if r['TableId'] == 'T10106' and r['SeriesCode'] == 'A191RX'][-1]
-    reply = subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '60', FRED], capture_output=True, text=True)
-    if reply.returncode or not reply.stdout.startswith('observation_date,GDPC1'):
-        return warn('FRED did not answer. The bronze GDP wall was left alone. Rerun later')
-    stamp, level = reply.stdout.split()[-1].split(',')
-    quarter = f"{stamp[:4]}Q{(int(stamp[5:7])+2)//3}"
-    if (quarter, round(float(level)*1000)) != (bea['Period'], round(float(bea['Value']))):
-        return warn(f"FRED has {quarter} {level}; BEA has {bea['Period']} {float(bea['Value'])/1000}. "
-                    'The bronze GDP wall was left alone. Rerun later')
-    run(sys.executable, 'scripts/history.py', '--download')
+    """Write the bronze GDP wall's series from the BEA run behind this GDP edition.
+
+    Unemployment and CPI in public/history.json are BLS series and are not touched.
+    """
+    folder = SITE/'collections/gdp/data/runs'/manifest['run_id']
+    sums = dict(reversed(line.split()) for line in (folder/'SHA256SUMS').read_text().splitlines())
+    raw = (folder/'gdp_tables.csv.gz').read_bytes()
+    require(digest(raw) == sums['gdp_tables.csv.gz'], 'Checksum mismatch gdp_tables.csv.gz')
+    run_info = json.loads((folder/'manifest.json').read_bytes())
+    require(run_info['reference_month'] == manifest['reference_month'], 'BEA run and GDP edition differ')
+    retrieved = date.fromisoformat(run_info['retrieved_date_local']).isoformat()
+    # NIPA Table 1.1.6, real GDP in millions of chained dollars, SAAR.
+    rows = [r for r in csv.DictReader(io.StringIO(gzip.decompress(raw).decode()))
+            if r['TableId'] == 'T10106' and r['SeriesCode'] == 'A191RX']
+    year, month = map(int, manifest['reference_month'].split('-'))
+    quarters = [f'{y}Q{q}' for y in range(1947, year+1) for q in range(1, 5) if (y, q*3) <= (year, month)]
+    require([r['Period'] for r in rows] == quarters,
+            f'BEA real GDP is not one row per quarter from 1947Q1 to {quarters[-1]}')
+    millions = [float(r['Value']) for r in rows]
+    require(all(math.isfinite(v) and v > 0 for v in millions), 'BEA real GDP has a bad value')
+    archive = ROOT/'history'/retrieved
+    archive.mkdir(parents=True, exist_ok=True)
+    (archive/'A191RX.csv').write_text('Period,date,Value\n' +
+                                      ''.join(f"{r['Period']},{r['date']},{r['Value']}\n" for r in rows))
+    path = ROOT/'public/history.json'
+    data = json.loads(path.read_bytes())
+    # The wall reads trillions. The key stays GDPC1, which the room manifest names.
+    data['GDPC1'] = dict(start=1947, step=3, values=[v/1000/1000 for v in millions], vintage=retrieved)
+    path.write_text(json.dumps(data, allow_nan=False, indent=2)+'\n')
+    print('Bronze GDP', quarters[-1], data['GDPC1']['values'][-1], 'retrieved', retrieved, flush=True)
 
 
 def main():
