@@ -83,7 +83,7 @@ The room importers read from a sibling `../working_questions` checkout (pass `--
 
 ## Architecture, lightmaps, and QA
 
-Building shells, stairs, and diffuse lightmaps are pre-baked in Blender Cycles (`scripts/bake.py`) and denoised with Open Image Denoise (`scripts/lights.py`). Three.js adds the frames, glazing, furniture, dynamic reflections, water, and data sculptures at runtime. Surface textures come from CC0 sources on [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://ambientcg.com/view?id=Travertine009).
+Building shells, stairs, and diffuse lightmaps are pre-baked in Blender Cycles (`scripts/bake.py`) and denoised with Open Image Denoise (`scripts/lights.py`). Three.js adds the frames, glazing, furniture, dynamic reflections, water, and data sculptures at runtime. Surface textures come from CC0 sources on [Poly Haven](https://polyhaven.com/license) (including the daylight sky `kloofendal_48d_partly_cloudy_puresky`) and [ambientCG](https://ambientcg.com/view?id=Travertine009) (`Travertine009`, `Bark007`, and `LeafSet015`, packed via `scripts/exterior_assets.py`).
 
 To rebuild geometry and lightmaps after an architectural change (requires Blender, Node, Python Pillow, NumPy, and OIDN):
 

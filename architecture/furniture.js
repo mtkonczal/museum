@@ -83,7 +83,7 @@ export function seating(k, r) {
 // Entry-local coordinates. The open pair of doors looks south down the
 // garden axis. The west opening in River Terrace is at world z 38..41.
 function garden({ box, label, plane, rod }) {
-  const leaves = standard(0x526538, { roughness: 1 });
+  const soil = standard(0x34281e, { roughness: 0.96 });
   box(m.stone, 0, 3.97, 7, 7, 1.06, 0.28);
   box(m.bronze, 0, 3.4, 7, 7, 0.1, 0.32);
   box(m.bronze, 0, 3.05, 7, 3.4, 0.54, 0.19);
@@ -108,7 +108,13 @@ function garden({ box, label, plane, rod }) {
       const x = s * 2.82,
         z = 10 + 4 * i;
       box(m.stone, x, 0.31, z, 1.75, 0.62, 3.85);
-      box(leaves, x, 0.69, z, 1.6, 0.2, 3.7);
+      // Dark soil/mulch bed sits visibly above the stone base (top y = 0.645)
+      // framed inside a thin perimeter coping lip so every trunk reads as planted.
+      box(soil, x, 0.63, z, 1.56, 0.03, 3.66);
+      for (const side of [-1, 1]) {
+        box(m.stone, x + side * 0.825, 0.65, z, 0.1, 0.06, 3.85);
+        box(m.stone, x, 0.65, z + side * 1.875, 1.75, 0.06, 0.1);
+      }
     }
   }
   box(m.stone, -3.96, 2.6, 13.5, 0.08, 5.2, 13);

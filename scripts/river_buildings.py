@@ -127,12 +127,30 @@ for b in rows:
         nx, nz = (z1-z0)/length, -(x1-x0)/length
         mx, mz = (x0+x1)/2+1.5*nx, (z0+z1)/2+1.5*nz
         sky += [round(100*s) for s in openness(mx, mz, nx, nz, [y+h*f for f in (.08, .45, .85)], index[b["bin"]])]
-    buildings.append([int(b["bin"]), *[round(n) for n in (x, z, w, d, h, y)], ring, sky])
-assert {1083875, 1036156, 1015862}.issubset({r[0] for r in buildings})
+    # Classify building era for realistic material/facade assignment offline.
+    # 0 = pre-war masonry (<1940), 1 = post-war brick/limestone (1940-1964),
+    # 2 = mid-century modern glass/steel (1965-1999), 3 = contemporary glass/supertall (2000+).
+    yr = int(b.get("construction_year") or 0)
+    if yr >= 2000:
+        era = 3
+    elif yr >= 1965:
+        era = 2
+    elif yr >= 1940:
+        era = 1
+    elif yr > 1800:
+        era = 0
+    elif h >= 210:
+        era = 3
+    elif h >= 120 and min(w, d) >= 28:
+        era = 2
+    else:
+        era = 0
+    buildings.append([int(b["bin"]), *[round(n) for n in (x, z, w, d, h, y)], ring, sky, era])
+assert {1083875, 1036156, 1015862, 1090825, 1036474, 1088817, 1038909}.issubset({r[0] for r in buildings})
 data = {"source": URL, "sha256": hashlib.sha256(raw).hexdigest(),
         "fields": "BIN,south_m,west_m,width_m,depth_m,roof_height_m,ground_m,"
                   "outline_dm[x,z...] counter-clockwise from the box centre,"
-                  "openness_pct[low,mid,high per wall]",
+                  "openness_pct[low,mid,high per wall],era(0=prewar,1=postwar,2=midcentury,3=modern)",
         "buildings": sorted(buildings)}
 Path("public/midtown.json").write_text(json.dumps(data, separators=(",", ":"))+"\n")
 print(len(buildings), "NYC buildings", data["sha256"])

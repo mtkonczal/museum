@@ -2,7 +2,7 @@ import { profile } from "./profile";
 import { approach, retreat } from "./detail";
 import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
-import { cloudNoise, dusk, skyGLSL } from "./architecture/sky";
+import { cloudNoise, dusk, skyGLSL, skyMap, skyReady, loadSky } from "./architecture/sky";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
@@ -81,7 +81,7 @@ async function open() {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { cloudNoise, dusk },
+      uniforms: { cloudNoise, dusk, skyMap, skyReady },
       vertexShader: `varying vec3 direction;
     void main(){
       direction=position;
@@ -126,7 +126,7 @@ async function open() {
   const skyLight = new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34);
   scene.add(sun, sun.target, skyLight);
   progress(12, "Loading materials");
-  const [layout] = await Promise.all([manifest(), surfaces()]);
+  const [layout] = await Promise.all([manifest(), surfaces(), loadSky()]);
   const rooms = layout.rooms;
   for (const r of rooms) {
     r.group = new T.Group();
@@ -403,7 +403,7 @@ async function open() {
     scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
     scene.fog.color.lerpColors(dayFog, duskFog, d);
     r?.animate?.(now / 1000, camera);
-    if (r?.id === "eci" || (riverView && r?.id === "entry"))
+    if (r?.id === "eci" || (riverView && r?.id !== "study"))
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
     water.value = reduced.matches ? 0 : now * 0.00015;
     renderer.render(scene, camera);
