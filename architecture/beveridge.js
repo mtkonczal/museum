@@ -21,11 +21,14 @@ export async function joltsGallery(k, r, renderer, art, vaultFn, opening) {
 
   const stoneMat = pbr.floor.clone();
   stoneMat.color.setHex(0xf5e9d7);
+  stoneMat.userData.shellFinish = "stone";
   const floorMat = pbr.floor.clone();
   floorMat.color.setHex(0xffffff);
+  floorMat.userData.shellFinish = "floor";
   const concreteMat = pbr.cement.clone();
   concreteMat.color.setHex(0xe5dfd4);
   concreteMat.side = T.DoubleSide;
+  concreteMat.userData.shellFinish = "cement";
 
   // Honed warm travertine floor + three perimeter walls
   box(floorMat, 0, -0.1, D / 2, r.w + 0.2, 0.2, D + 0.2);
