@@ -1,5 +1,6 @@
 import { lindens, walkY } from "./walk";
 import { profile, capImage } from "../profile";
+import { WINTER } from "./winter";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import {
@@ -168,11 +169,17 @@ const facade = new T.ShaderMaterial({
    vec3 direct=mix(vec3(1.06,1.01,.92),vec3(1.,.5,.26),dusk)*(1.-.6*dusk)*.92*sun;
    col=col*(ambient+direct);
    col*=.76+.24*smoothstep(0.,85.,world.y);
+   ${
+     WINTER
+       ? `float roofSnow = smoothstep(0.62, 0.88, nn.y);
+   col = mix(col, vec3(0.82, 0.86, 0.90) * mix(1.0, 0.48, dusk), roofSnow * 0.82);`
+       : ""
+   }
    float dist=length(world-cameraPosition);
-   float haze=1.-exp(-max(0.,dist-95.)*.00050);
+   float haze=1.-exp(-max(0.,dist-95.)*${WINTER ? ".00072" : ".00050"});
    vec2 view=normalize(world.xz-cameraPosition.xz);
    float toward=pow(max(0.,dot(view,normalize(sunDusk.xz))),3.);
-   vec3 mist=mix(vec3(.74,.82,.89),mix(vec3(.24,.26,.39),vec3(.62,.42,.38),toward),dusk);
+   vec3 mist=mix(${WINTER ? "vec3(.82,.86,.90)" : "vec3(.74,.82,.89)"},mix(vec3(.24,.26,.39),vec3(.62,.42,.38),toward),dusk);
    gl_FragColor=vec4(mix(col,mist,haze*(1.-.28*dusk)),1.);
    #include <colorspace_fragment>
  }`,
@@ -941,9 +948,13 @@ function river(parent) {
      vec2 uv=uvMirror.xy/uvMirror.w;
      uv+=vec2(.014*(a+c),.063*waves);
      vec3 reflected=texture2D(tDiffuse,clamp(uv,.002,.998)).rgb;
-     vec3 deep=mix(vec3(.045,.135,.165),vec3(.12,.27,.33),waves+.45)*(1.-.58*dusk);
+     vec3 deep=${
+       WINTER
+         ? "mix(vec3(.04,.10,.14),vec3(.10,.19,.25),waves+.45)*(1.-.58*dusk)"
+         : "mix(vec3(.045,.135,.165),vec3(.12,.27,.33),waves+.45)*(1.-.58*dusk)"
+     };
      float f=.30+.48*pow(1.-max(0.,eye.y),5.);
-     vec3 color=mix(deep,reflected,f)+.42*(1.-.7*dusk)*pow(max(waves,0.),6.);
+     vec3 color=mix(deep,reflected,f)+${WINTER ? ".22" : ".42"}*(1.-.7*dusk)*pow(max(waves,0.),6.);
      gl_FragColor=vec4(color,1.);
      #include <colorspace_fragment>
    }`;
@@ -1047,9 +1058,16 @@ function makeBarkMaterial(barkColor, barkNormal, windTime) {
         vec3 amb = mix(gndAmb, skyAmb, nn.y * 0.5 + 0.5) * 0.72 * vAo;
         vec3 dir = mix(vec3(1.05, 0.98, 0.86), vec3(0.95, 0.48, 0.24), dusk) * wrap * (1.0 - 0.62 * dusk);
         vec3 col = base * (amb + dir * (0.45 + 0.55 * vAo));
+        ${
+          WINTER
+            ? `float branchSnow = smoothstep(0.46, 0.86, nn.y) * (0.45 + 0.55 * vAo);
+        vec3 snowCol = mix(vec3(0.82, 0.87, 0.92), vec3(0.36, 0.42, 0.56), dusk);
+        col = mix(col, snowCol, branchSnow * 0.82);`
+            : ""
+        }
         float dist = length(vWorld - cameraPosition);
         float haze = 1.0 - exp(-max(0.0, dist - 80.0) * 0.0005);
-        vec3 mist = mix(vec3(0.585, 0.727, 0.839), vec3(0.28, 0.29, 0.42), dusk);
+        vec3 mist = mix(${WINTER ? "vec3(0.82, 0.86, 0.90)" : "vec3(0.585, 0.727, 0.839)"}, vec3(0.28, 0.29, 0.42), dusk);
         gl_FragColor = vec4(mix(col, mist, haze * 0.6), 1.0);
         #include <colorspace_fragment>
       }
@@ -1209,14 +1227,23 @@ async function esplanade(parent, rand) {
   parts.finish();
 
   const rendererRef = parent.userData.renderer;
-  const [barkColor, barkNormal, leafColor, leafNormal, shadowTex] =
-    await Promise.all([
-      loadTreeTexture("./exterior/bark-color.webp", rendererRef, true, true),
-      loadTreeTexture("./exterior/bark-normal.webp", rendererRef, false, true),
-      loadTreeTexture("./exterior/leaves-color.webp", rendererRef, true, false),
-      loadTreeTexture("./exterior/leaves-normal.webp", rendererRef, false, false),
-      loadTreeTexture("./exterior/dappled-shadow.webp", rendererRef, true, false),
-    ]);
+  const [barkColor, barkNormal, leafColor, leafNormal, shadowTex] = WINTER
+    ? [
+        ...(await Promise.all([
+          loadTreeTexture("./exterior/bark-color.webp", rendererRef, true, true),
+          loadTreeTexture("./exterior/bark-normal.webp", rendererRef, false, true),
+        ])),
+        null,
+        null,
+        null,
+      ]
+    : await Promise.all([
+        loadTreeTexture("./exterior/bark-color.webp", rendererRef, true, true),
+        loadTreeTexture("./exterior/bark-normal.webp", rendererRef, false, true),
+        loadTreeTexture("./exterior/leaves-color.webp", rendererRef, true, false),
+        loadTreeTexture("./exterior/leaves-normal.webp", rendererRef, false, false),
+        loadTreeTexture("./exterior/dappled-shadow.webp", rendererRef, true, false),
+      ]);
 
   // Buffers for 1 merged wood mesh + 1 merged foliage mesh + 1 dappled shadow mesh.
   const wPos = [],
@@ -1524,62 +1551,67 @@ async function esplanade(parent, rand) {
         addTube(sPts, sRad, 5, sAo, sSw, phase + b + k * 0.2, cx, cz, limits);
         twigTips.push(sPts[1], sPts[2], sPts[3]);
 
-        // Order 3: short fine terminal twig visible through gaps
-        const tip = sPts[3].clone();
-        const tAz = sAz + (rand() - 0.5) * 0.9;
-        const tipEnd = new T.Vector3(
-          tip.x + Math.cos(tAz) * 0.42,
-          tip.y + 0.24 + rand() * 0.26,
-          tip.z + Math.sin(tAz) * 0.42,
-        );
-        addTube([tip, tipEnd], [0.017, 0.008], 4, [0.9, 1.0], [0.9, 1.0], phase + k, cx, cz, limits);
-        twigTips.push(tipEnd);
+        // Order 3: fine terminal twig(s) visible through gaps (extra twig in winter)
+        const twigCount = WINTER ? 2 : 1;
+        for (let tw = 0; tw < twigCount; tw++) {
+          const tip = sPts[tw === 0 ? 3 : 2].clone();
+          const tAz = sAz + (tw === 0 ? 1 : -1) * (0.35 + rand() * 0.55);
+          const tipEnd = new T.Vector3(
+            tip.x + Math.cos(tAz) * (tw === 0 ? 0.42 : 0.34),
+            tip.y + 0.24 + rand() * 0.26,
+            tip.z + Math.sin(tAz) * (tw === 0 ? 0.42 : 0.34),
+          );
+          addTube([tip, tipEnd], [0.017, 0.008], 4, [0.9, 1.0], [0.9, 1.0], phase + k + tw * 0.3, cx, cz, limits);
+          twigTips.push(tipEnd);
+        }
       }
 
-      // Distribute folded V-shaped alpha-tested leaf sprigs across mid-limbs and twig tips
-      // leaving natural sky pockets between bough clusters.
-      for (let i = 0; i < sprigsPerBough; i++) {
-        const tip = twigTips[Math.floor(rand() * twigTips.length)];
-        const jitterAz = rand() * Math.PI * 2;
-        const jitterR = 0.06 + rand() * 0.52;
-        const jitterY = (rand() - 0.42) * 0.52;
-        const origin = softenWallEdge(
-          new T.Vector3(
-            tip.x + Math.cos(jitterAz) * jitterR,
-            tip.y + jitterY,
-            tip.z + Math.sin(jitterAz) * jitterR,
-          ),
-          cx,
-          cz,
-          limits,
-        );
-        const out = new T.Vector3(
-          origin.x - cx + (rand() - 0.5) * 0.72,
-          (origin.y - crownCenterY) * 0.65 + (rand() - 0.2) * 0.8,
-          origin.z - cz + (rand() - 0.5) * 0.72,
-        );
-        if (out.lengthSq() < 0.01) out.set(Math.cos(jitterAz), 0.5, Math.sin(jitterAz));
-        const distFromCenter = Math.hypot(origin.x - cx, (origin.y - crownCenterY) * 0.85, origin.z - cz);
-        const ao = T.MathUtils.clamp(
-          0.34 + 0.58 * (distFromCenter / Math.max(spread, 1)) + 0.16 * ((origin.y - crownCenterY) / Math.max(height * 0.35, 1)),
-          0.32,
-          1.0,
-        );
-        const cardSize = (0.72 + rand() * 0.34) * (ao > 0.76 ? 0.94 : 1.06);
-        const colHex = leafPalette[Math.floor(rand() * leafPalette.length)];
-        addSprig(
-          origin,
-          out,
-          cardSize,
-          Math.floor(rand() * 4),
-          rand() < 0.5,
-          ao,
-          colHex,
-          phase + i * 0.07,
-          cx,
-          cz,
-          limits,
-        );
+      if (!WINTER) {
+        // Distribute folded V-shaped alpha-tested leaf sprigs across mid-limbs and twig tips
+        // leaving natural sky pockets between bough clusters.
+        for (let i = 0; i < sprigsPerBough; i++) {
+          const tip = twigTips[Math.floor(rand() * twigTips.length)];
+          const jitterAz = rand() * Math.PI * 2;
+          const jitterR = 0.06 + rand() * 0.52;
+          const jitterY = (rand() - 0.42) * 0.52;
+          const origin = softenWallEdge(
+            new T.Vector3(
+              tip.x + Math.cos(jitterAz) * jitterR,
+              tip.y + jitterY,
+              tip.z + Math.sin(jitterAz) * jitterR,
+            ),
+            cx,
+            cz,
+            limits,
+          );
+          const out = new T.Vector3(
+            origin.x - cx + (rand() - 0.5) * 0.72,
+            (origin.y - crownCenterY) * 0.65 + (rand() - 0.2) * 0.8,
+            origin.z - cz + (rand() - 0.5) * 0.72,
+          );
+          if (out.lengthSq() < 0.01) out.set(Math.cos(jitterAz), 0.5, Math.sin(jitterAz));
+          const distFromCenter = Math.hypot(origin.x - cx, (origin.y - crownCenterY) * 0.85, origin.z - cz);
+          const ao = T.MathUtils.clamp(
+            0.34 + 0.58 * (distFromCenter / Math.max(spread, 1)) + 0.16 * ((origin.y - crownCenterY) / Math.max(height * 0.35, 1)),
+            0.32,
+            1.0,
+          );
+          const cardSize = (0.72 + rand() * 0.34) * (ao > 0.76 ? 0.94 : 1.06);
+          const colHex = leafPalette[Math.floor(rand() * leafPalette.length)];
+          addSprig(
+            origin,
+            out,
+            cardSize,
+            Math.floor(rand() * 4),
+            rand() < 0.5,
+            ao,
+            colHex,
+            phase + i * 0.07,
+            cx,
+            cz,
+            limits,
+          );
+        }
       }
     }
 
@@ -1596,41 +1628,43 @@ async function esplanade(parent, rand) {
     leaderMid.z += (rand() - 0.5) * 0.12;
     addTube([apex, leaderMid, leaderEnd], [0.024, 0.016, 0.006], 5, [0.85, 0.94, 1.0], [0.65, 0.82, 1.0], phase + 1.7, cx, cz, limits);
 
-    // Crown apex filler sprigs so the top dome reads lush and continuous.
-    const apexCount = profile.mobile ? 12 : 18;
-    for (let i = 0; i < apexCount; i++) {
-      const a = rand() * Math.PI * 2;
-      const r = rand() * spread * 0.56;
-      const origin = softenWallEdge(
-        new T.Vector3(
-          apex.x + Math.cos(a) * r,
-          apex.y + 0.75 + rand() * 1.15,
-          apex.z + Math.sin(a) * r,
-        ),
-        cx,
-        cz,
-        limits,
-      );
-      const out = new T.Vector3(Math.cos(a) * 0.7, 0.75 + rand() * 0.4, Math.sin(a) * 0.7);
-      const colHex = leafPalette[Math.floor(rand() * leafPalette.length)];
-      addSprig(
-        origin,
-        out,
-        0.74 + rand() * 0.28,
-        Math.floor(rand() * 4),
-        rand() < 0.5,
-        0.74 + rand() * 0.26,
-        colHex,
-        phase + 3.1 + i * 0.09,
-        cx,
-        cz,
-        limits,
-      );
-    }
+    if (!WINTER) {
+      // Crown apex filler sprigs so the top dome reads lush and continuous.
+      const apexCount = profile.mobile ? 12 : 18;
+      for (let i = 0; i < apexCount; i++) {
+        const a = rand() * Math.PI * 2;
+        const r = rand() * spread * 0.56;
+        const origin = softenWallEdge(
+          new T.Vector3(
+            apex.x + Math.cos(a) * r,
+            apex.y + 0.75 + rand() * 1.15,
+            apex.z + Math.sin(a) * r,
+          ),
+          cx,
+          cz,
+          limits,
+        );
+        const out = new T.Vector3(Math.cos(a) * 0.7, 0.75 + rand() * 0.4, Math.sin(a) * 0.7);
+        const colHex = leafPalette[Math.floor(rand() * leafPalette.length)];
+        addSprig(
+          origin,
+          out,
+          0.74 + rand() * 0.28,
+          Math.floor(rand() * 4),
+          rand() < 0.5,
+          0.74 + rand() * 0.26,
+          colHex,
+          phase + 3.1 + i * 0.09,
+          cx,
+          cz,
+          limits,
+        );
+      }
 
-    // Soft dappled shadow offset along daylight sun vector (sun is at +26, +52, -80).
-    if (shadowBounds) {
-      addClippedShadow(cx - 0.85, cz + 2.55, deckY + 0.044, spread * 1.48, shadowBounds);
+      // Soft dappled shadow offset along daylight sun vector (sun is at +26, +52, -80).
+      if (shadowBounds) {
+        addClippedShadow(cx - 0.85, cz + 2.55, deckY + 0.044, spread * 1.48, shadowBounds);
+      }
     }
   }
 
@@ -1681,28 +1715,30 @@ async function esplanade(parent, rand) {
         gardenWalkBounds,
         0,
       );
-      // Low textured alpha-cutout groundcover sprigs matching the tree foliage above
-      // (strictly y <= 0.92 m and on exteriorLayer=15, raycast = () => {}).
-      const bedSprigs = profile.mobile ? 12 : 20;
-      for (let g = 0; g < bedSprigs; g++) {
-        const gz = z - 1.5 + (g / Math.max(bedSprigs - 1, 1)) * 3.0 + (rand() - 0.5) * 0.16;
-        if (Math.abs(gz - gzTree) < 0.24) continue;
-        const ox = gx + (rand() - 0.5) * 0.96;
-        const az = rand() * Math.PI * 2;
-        const out = new T.Vector3(Math.cos(az) * 0.85, 0.52 + rand() * 0.35, Math.sin(az) * 0.85);
-        addSprig(
-          new T.Vector3(ox, 0.625, gz),
-          out,
-          0.32 + rand() * 0.16,
-          Math.floor(rand() * 4),
-          rand() < 0.5,
-          0.62 + rand() * 0.28,
-          groundcoverPalette[Math.floor(rand() * groundcoverPalette.length)],
-          rand() * Math.PI * 2,
-          gx,
-          z,
-          groundcoverLimits,
-        );
+      if (!WINTER) {
+        // Low textured alpha-cutout groundcover sprigs matching the tree foliage above
+        // (strictly y <= 0.92 m and on exteriorLayer=15, raycast = () => {}).
+        const bedSprigs = profile.mobile ? 12 : 20;
+        for (let g = 0; g < bedSprigs; g++) {
+          const gz = z - 1.5 + (g / Math.max(bedSprigs - 1, 1)) * 3.0 + (rand() - 0.5) * 0.16;
+          if (Math.abs(gz - gzTree) < 0.24) continue;
+          const ox = gx + (rand() - 0.5) * 0.96;
+          const az = rand() * Math.PI * 2;
+          const out = new T.Vector3(Math.cos(az) * 0.85, 0.52 + rand() * 0.35, Math.sin(az) * 0.85);
+          addSprig(
+            new T.Vector3(ox, 0.625, gz),
+            out,
+            0.32 + rand() * 0.16,
+            Math.floor(rand() * 4),
+            rand() < 0.5,
+            0.62 + rand() * 0.28,
+            groundcoverPalette[Math.floor(rand() * groundcoverPalette.length)],
+            rand() * Math.PI * 2,
+            gx,
+            z,
+            groundcoverLimits,
+          );
+        }
       }
     }
   }
@@ -1721,26 +1757,28 @@ async function esplanade(parent, rand) {
   woodGeo.computeBoundingSphere();
   parent.add(new T.Mesh(woodGeo, makeBarkMaterial(barkColor, barkNormal, windTime)));
 
-  const leafGeo = new T.BufferGeometry();
-  leafGeo.setAttribute("position", new T.Float32BufferAttribute(fPos, 3));
-  leafGeo.setAttribute("normal", new T.Float32BufferAttribute(fNorm, 3));
-  leafGeo.setAttribute("uv", new T.Float32BufferAttribute(fUv, 2));
-  leafGeo.setAttribute("color", new T.Float32BufferAttribute(fCol, 3));
-  leafGeo.setAttribute("aAo", new T.Float32BufferAttribute(fAo, 1));
-  leafGeo.setAttribute("aTip", new T.Float32BufferAttribute(fTip, 1));
-  leafGeo.setAttribute("aPhase", new T.Float32BufferAttribute(fPhase, 1));
-  leafGeo.setIndex(fIdx);
-  leafGeo.computeBoundingSphere();
-  parent.add(new T.Mesh(leafGeo, makeFoliageMaterial(leafColor, leafNormal, windTime)));
+  if (!WINTER) {
+    const leafGeo = new T.BufferGeometry();
+    leafGeo.setAttribute("position", new T.Float32BufferAttribute(fPos, 3));
+    leafGeo.setAttribute("normal", new T.Float32BufferAttribute(fNorm, 3));
+    leafGeo.setAttribute("uv", new T.Float32BufferAttribute(fUv, 2));
+    leafGeo.setAttribute("color", new T.Float32BufferAttribute(fCol, 3));
+    leafGeo.setAttribute("aAo", new T.Float32BufferAttribute(fAo, 1));
+    leafGeo.setAttribute("aTip", new T.Float32BufferAttribute(fTip, 1));
+    leafGeo.setAttribute("aPhase", new T.Float32BufferAttribute(fPhase, 1));
+    leafGeo.setIndex(fIdx);
+    leafGeo.computeBoundingSphere();
+    parent.add(new T.Mesh(leafGeo, makeFoliageMaterial(leafColor, leafNormal, windTime)));
 
-  const shadGeo = new T.BufferGeometry();
-  shadGeo.setAttribute("position", new T.Float32BufferAttribute(sPos, 3));
-  shadGeo.setAttribute("uv", new T.Float32BufferAttribute(sUv, 2));
-  shadGeo.setIndex(sIdx);
-  shadGeo.computeBoundingSphere();
-  const shadMesh = new T.Mesh(shadGeo, makeShadowMaterial(shadowTex));
-  shadMesh.renderOrder = 1;
-  parent.add(shadMesh);
+    const shadGeo = new T.BufferGeometry();
+    shadGeo.setAttribute("position", new T.Float32BufferAttribute(sPos, 3));
+    shadGeo.setAttribute("uv", new T.Float32BufferAttribute(sUv, 2));
+    shadGeo.setIndex(sIdx);
+    shadGeo.computeBoundingSphere();
+    const shadMesh = new T.Mesh(shadGeo, makeShadowMaterial(shadowTex));
+    shadMesh.renderOrder = 1;
+    parent.add(shadMesh);
+  }
 
   return (t) => {
     windTime.value = t;

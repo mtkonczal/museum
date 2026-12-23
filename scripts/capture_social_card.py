@@ -1,4 +1,4 @@
-"""Capture Water Court view and composite the 1200x630 social card."""
+"""Capture a museum hero view and composite the 1200x630 social card."""
 import argparse
 import base64
 import os
@@ -18,10 +18,13 @@ SCRATCH = Path(
 )
 OUTPUT = ROOT / "public" / "social-card.jpg"
 
-PRIMARY_POSE = ([0, 1.85, 8.8], [0, 2.35, -14])
+# World poses for each scene. GDP (turn=2, origin x=10, z=-14) transforms
+# local [0.25, 1.72, 4.6] -> [9.75, 1.72, -18.6], looking at [0.45, 6.3, 25] -> [9.55, 6.3, -39.0].
+GDP_POSE = ([9.75, 1.72, -18.6], [9.55, 6.3, -39.0])
+COURT_POSE = ([0, 1.85, 8.8], [0, 2.35, -14])
 
 CANDIDATES = {
-    "court-center": PRIMARY_POSE,
+    "court-center": COURT_POSE,
     "court-diagonal": ([11.5, 1.95, 8.8], [-7.5, 2.35, -9.5]),
     "court-stones": ([-6.2, 1.85, 9.2], [4.5, 2.35, -12]),
 }
@@ -104,7 +107,7 @@ CARD_HTML = """<!doctype html>
   </head>
   <body>
     <main class="card">
-      <img class="hero" src="__HERO_SRC__" alt="Water Court" />
+      <img class="hero" src="__HERO_SRC__" alt="__HERO_ALT__" />
       <div class="rule"></div>
       <div class="strip">
         <div class="titles">
@@ -166,6 +169,7 @@ def capture_poses(
     poses: dict[str, tuple[list[float], list[float]]],
     out_dir: Path,
     port: int = 5173,
+    hash_frag: str = "",
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     proc = ensure_vite(port)
@@ -183,7 +187,8 @@ def capture_poses(
                 "console",
                 lambda msg: errors.append(msg.text) if msg.type == "error" else None,
             )
-            page.goto(f"http://localhost:{port}/?audit", wait_until="domcontentloaded")
+            frag = f"#{hash_frag}" if hash_frag else ""
+            page.goto(f"http://localhost:{port}/?audit{frag}", wait_until="domcontentloaded")
             page.wait_for_function(
                 "document.body.dataset.ready === 'true' && document.body.dataset.warm === 'true'",
                 timeout=90000,
@@ -214,11 +219,14 @@ def capture_poses(
         stop_vite(proc)
 
 
-def build_social_card(output: Path = OUTPUT, port: int = 5173):
+def build_social_card(output: Path = OUTPUT, port: int = 5173, scene: str = "gdp"):
+    pose = GDP_POSE if scene == "gdp" else COURT_POSE
+    hash_frag = "gdp" if scene == "gdp" else ""
+    alt = "GDP & PCE Gallery" if scene == "gdp" else "Water Court"
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        capture_poses({"water-court": PRIMARY_POSE}, tmp_dir, port=port)
-        hero_bytes = (tmp_dir / "water-court.png").read_bytes()
+        capture_poses({scene: pose}, tmp_dir, port=port, hash_frag=hash_frag)
+        hero_bytes = (tmp_dir / f"{scene}.png").read_bytes()
         hero_data_uri = "data:image/png;base64," + base64.b64encode(hero_bytes).decode(
             "ascii"
         )
@@ -230,7 +238,11 @@ def build_social_card(output: Path = OUTPUT, port: int = 5173):
                 viewport={"width": 1200, "height": 630},
                 device_scale_factor=1,
             )
-            page.set_content(CARD_HTML.replace("__HERO_SRC__", hero_data_uri))
+            page.set_content(
+                CARD_HTML.replace("__HERO_SRC__", hero_data_uri).replace(
+                    "__HERO_ALT__", alt
+                )
+            )
             page.wait_for_load_state("load")
             page.screenshot(path=str(card_png))
             browser.close()
@@ -262,6 +274,12 @@ def main():
         action="store_true",
         help="Capture 3 candidate poses to scratch",
     )
+    parser.add_argument(
+        "--scene",
+        choices=("gdp", "court"),
+        default="gdp",
+        help="Scene to capture for the social card (default: gdp)",
+    )
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--port", type=int, default=5173)
     args = parser.parse_args()
@@ -269,7 +287,7 @@ def main():
     if args.candidates:
         capture_poses(CANDIDATES, SCRATCH, port=args.port)
     else:
-        build_social_card(output=args.output, port=args.port)
+        build_social_card(output=args.output, port=args.port, scene=args.scene)
 
 
 if __name__ == "__main__":

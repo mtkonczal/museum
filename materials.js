@@ -1,5 +1,6 @@
 import * as T from "three";
 import { profile } from "./profile";
+import { WINTER, patchWinterSnow } from "./architecture/winter";
 export const loader = new T.TextureLoader();
 export const standard = (color, o = {}) =>
   new T.MeshStandardMaterial({ color, roughness: 0.7, ...o });
@@ -22,6 +23,7 @@ export const mats = {
   glow: basic(0xffdb98),
   dark: standard(0x30271f),
 };
+if (WINTER) patchWinterSnow(mats.iron, 0.72, "iron");
 let seed = 318;
 export function random() {
   seed = (seed * 16807) % 2147483647;
@@ -142,6 +144,15 @@ export async function surfaces() {
  #endif`,
         );
       };
+      if (WINTER) {
+        const snowStrength = {
+          floor: 0.50,
+          stone: 0.74,
+          cement: 0.64,
+          oak: 0.55,
+        }[key];
+        if (snowStrength) patchWinterSnow(mats[key], snowStrength, key);
+      }
     }),
   );
 }

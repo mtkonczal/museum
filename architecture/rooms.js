@@ -10,6 +10,8 @@ import { exhibit } from "../charts";
 import { atriumMaterials, litShell, finishes, stairStone } from "./atrium";
 import { special } from "./special";
 import { modernHall, concourse, ceiling } from "./halls";
+import { dusk } from "./sky.js";
+import { createGdpHolidayLights } from "./winter.js";
 const pi = Math.PI;
 export function vault(k, r, opening) {
   const { box, rod, add, light } = k,
@@ -253,6 +255,7 @@ export async function build(r, renderer, layout, deferLegacy = false) {
     finishes(k, r, pbr);
     const { installGDP } = await import("./history.js");
     await installGDP(r, k);
+    r.holidayLights = createGdpHolidayLights(r, dusk);
   }
   k.finish();
 }

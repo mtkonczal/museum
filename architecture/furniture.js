@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { basic, loader, mats as m, standard } from "../materials";
+import { WINTER, patchWinterSnow } from "./winter";
 
 const hide = standard(0x76442d, { roughness: 0.54 }),
   stone = standard(0xcabea7);
@@ -84,6 +85,7 @@ export function seating(k, r) {
 // garden axis. The west opening in River Terrace is at world z 38..41.
 function garden({ box, label, plane, rod }) {
   const soil = standard(0x34281e, { roughness: 0.96 });
+  if (WINTER) patchWinterSnow(soil, 0.94, "soil");
   box(m.stone, 0, 3.97, 7, 7, 1.06, 0.28);
   box(m.bronze, 0, 3.4, 7, 7, 0.1, 0.32);
   box(m.bronze, 0, 3.05, 7, 3.4, 0.54, 0.19);

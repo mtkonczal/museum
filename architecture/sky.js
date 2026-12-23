@@ -1,5 +1,6 @@
 import * as T from "three";
 import { profile, capImage } from "../profile";
+import { WINTER } from "./winter";
 
 // A shared, stationary cloud field (still drives East River wave normals and
 // serves as the procedural sky fallback if sky-day.webp fails to load).
@@ -87,16 +88,29 @@ vec3 sampleDayPhotoSky(vec3 d){
   vec3 photo = texture2D(skyMap, vec2(u, v)).rgb;
   // Brighten and soften heavy blue saturation so daylight reads crisp and sunlit.
   float luma = dot(photo, vec3(0.299, 0.587, 0.114));
-  photo = clamp(mix(vec3(luma), photo, 0.86) * 1.16 + vec3(0.03, 0.04, 0.05), 0.0, 1.0);
+  ${
+    WINTER
+      ? `photo = clamp(mix(vec3(luma), photo, 0.34) * 1.04 + vec3(0.06, 0.08, 0.10), 0.0, 1.0);
+  // Shift toward luminous overcast winter silver-blue zenith and snowy horizon mist.
+  vec3 winterZenith = vec3(0.69, 0.75, 0.81);
+  photo = mix(photo, winterZenith, 0.42);
+  float mist = smoothstep(0.24, 0.0, dir.y);
+  return mix(photo, vec3(0.84, 0.88, 0.91), mist * 0.84);`
+      : `photo = clamp(mix(vec3(luma), photo, 0.86) * 1.16 + vec3(0.03, 0.04, 0.05), 0.0, 1.0);
   // Blend the lower band smoothly into luminous pale coastal NYC horizon haze.
   float mist = smoothstep(0.16, 0.0, dir.y);
-  return mix(photo, vec3(0.76, 0.84, 0.91), mist * 0.72);
+  return mix(photo, vec3(0.76, 0.84, 0.91), mist * 0.72);`
+  }
 }
 vec3 lakeSkyFast(vec3 d){
   vec3 dir = normalize(d);
   vec3 day = skyReady > 0.5
     ? sampleDayPhotoSky(dir)
-    : mix(vec3(0.62, 0.79, 0.94), vec3(0.05, 0.27, 0.72), smoothstep(-0.08, 0.56, dir.y));
+    : ${
+      WINTER
+        ? `mix(vec3(0.84, 0.88, 0.91), vec3(0.66, 0.73, 0.80), smoothstep(-0.08, 0.56, dir.y))`
+        : `mix(vec3(0.62, 0.79, 0.94), vec3(0.05, 0.27, 0.72), smoothstep(-0.08, 0.56, dir.y))`
+    };
   if(dusk <= 0.0) return day;
   vec2 level = normalize(dir.xz + 1e-5);
   float toward = max(0.0, dot(level, normalize(duskSunSky.xz)));
@@ -117,7 +131,11 @@ vec3 lakeSky(vec3 d){
   if(skyReady > 0.5){
     day = sampleDayPhotoSky(dir);
   } else {
-    vec3 blue = mix(vec3(0.62, 0.79, 0.94), vec3(0.022, 0.223, 0.72), smoothstep(-0.09, 0.57, dir.y));
+    ${
+      WINTER
+        ? `vec3 blue = mix(vec3(0.84, 0.88, 0.91), vec3(0.66, 0.73, 0.80), smoothstep(-0.09, 0.57, dir.y));`
+        : `vec3 blue = mix(vec3(0.62, 0.79, 0.94), vec3(0.022, 0.223, 0.72), smoothstep(-0.09, 0.57, dir.y));`
+    }
     vec2 p = dir.xz * vec2(2.6, 3.8) / max(0.065, dir.y) + vec2(115.0, 73.0);
     float f = 0.0;
     float weight = 0.52;
@@ -127,7 +145,11 @@ vec3 lakeSky(vec3 d){
       weight *= 0.51;
     }
     float cover = smoothstep(0.49, 0.71, f) * smoothstep(0.04, 0.26, dir.y);
-    vec3 cloud = mix(vec3(0.65, 0.77, 0.89), vec3(1.0, 0.995, 0.96), smoothstep(0.51, 0.65, f));
+    vec3 cloud = ${
+      WINTER
+        ? `mix(vec3(0.76, 0.81, 0.86), vec3(0.90, 0.93, 0.95), smoothstep(0.51, 0.65, f))`
+        : `mix(vec3(0.65, 0.77, 0.89), vec3(1.0, 0.995, 0.96), smoothstep(0.51, 0.65, f))`
+    };
     day = mix(blue, cloud, cover * 0.92);
   }
   if(dusk <= 0.0) return day;

@@ -2,6 +2,11 @@ import { profile } from "./profile";
 import { approach, retreat } from "./detail";
 import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
+import {
+  WINTER,
+  createSnow,
+  createCourtHolidayLights,
+} from "./architecture/winter";
 import { cloudNoise, dusk, skyGLSL, skyMap, skyReady, loadSky } from "./architecture/sky";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -103,9 +108,12 @@ async function open() {
   sky.raycast = () => {};
   sky.renderOrder = 100;
   scene.add(sky);
-  scene.fog = new T.FogExp2(0xf7f2df, 0.008);
+  scene.fog = new T.FogExp2(WINTER ? 0xdce4ec : 0xf7f2df, 0.008);
   RectAreaLightUniformsLib.init();
-  const sun = new T.DirectionalLight(0xffebce, 3.15);
+  const sun = new T.DirectionalLight(
+    WINTER ? 0xedf3fa : 0xffebce,
+    WINTER ? 2.15 : 3.15,
+  );
   sun.castShadow = true;
   // One shadow projection covers the court and all galleries. Moving the
   // sun with the visitor used to relight distant rooms at every doorway.
@@ -123,7 +131,11 @@ async function open() {
   sun.shadow.bias = -0.00015;
   sun.target.position.set(-12, 0, -2);
   sun.position.set(26, 52, -80).add(sun.target.position);
-  const skyLight = new T.HemisphereLight(0xfffafa, 0xd7b693, 0.34);
+  const skyLight = new T.HemisphereLight(
+    WINTER ? 0xeef4fb : 0xfffafa,
+    WINTER ? 0xcad2dc : 0xd7b693,
+    WINTER ? 0.56 : 0.34,
+  );
   scene.add(sun, sun.target, skyLight);
   progress(12, "Loading materials");
   const [layout] = await Promise.all([manifest(), surfaces(), loadSky()]);
@@ -139,6 +151,8 @@ async function open() {
   }
   progress(25, "Building Water Court");
   const water = court(layout, scene, renderer);
+  const snow = createSnow(scene, dusk, exteriorLayer);
+  const courtLights = createCourtHolidayLights(scene, dusk);
   const initial =
     rooms.find((r) => r.id === location.hash.slice(1)) ??
     rooms.find((r) => r.id === "entry");
@@ -241,6 +255,7 @@ async function open() {
   if (evening) await prepareEvening();
   dusk.value = Number(evening);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (WINTER) mats.sky.color.setHex(0xeef4fa);
   const skyPanel = mats.sky.color.clone(),
     eveningPanel = new T.Color(0x9399bb);
   const nightLamp = new T.Color(0xffbf86);
@@ -396,9 +411,9 @@ async function open() {
     const hall = r?.hall ? T.MathUtils.smoothstep(depth, 0, 10) : 0;
     renderer.toneMappingExposure =
       (0.95 - 0.17 * hall) * (1 - 0.21 * dusk.value);
-    skyLight.intensity = (0.34 - 0.12 * hall) * (1 - 0.6 * d);
+    skyLight.intensity = ((WINTER ? 0.56 : 0.34) - 0.12 * hall) * (1 - 0.6 * d);
     skyLight.color.lerpColors(daySky, nightSky, d);
-    sun.intensity = 3.15 * (1 - d);
+    sun.intensity = (WINTER ? 2.15 : 3.15) * (1 - d);
     sun.color.lerpColors(noon, sunset, d);
     scene.environmentIntensity = 0.4 * (1 - 0.75 * d);
     scene.fog.color.lerpColors(dayFog, duskFog, d);
@@ -406,6 +421,11 @@ async function open() {
     if (r?.id === "eci" || (riverView && r?.id !== "study"))
       rooms.find((room) => room.id === "study").animate?.(now / 1000);
     water.value = reduced.matches ? 0 : now * 0.00015;
+    const animT = reduced.matches ? 0 : now / 1000;
+    const vh = innerHeight * renderer.getPixelRatio();
+    snow.update(animT, vh);
+    courtLights.update(animT, vh);
+    rooms.find((room) => room.id === "gdp")?.holidayLights?.update(animT, vh);
     renderer.render(scene, camera);
     if (document.body.dataset.ready && !document.hidden && !contextLost)
       rafId = requestAnimationFrame(draw);

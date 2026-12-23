@@ -6,6 +6,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mats as m, standard } from "../materials";
 import { kit } from "./tools";
+import { WINTER, patchWinterSnow } from "./winter";
 
 // Legacy helper kept as a no-op for rebuilt procedural galleries.
 export function openRearWall() {}
@@ -220,6 +221,7 @@ export async function terrace(room, renderer) {
   wall(2.6, S - 0.2, 14.4, 0.4, 0.78, m.stone);
   box(m.stone, 2.6, 0.81, S - 0.2, 14.4, 0.06, 0.48);
   const granite = standard(0xbbae99, { roughness: 0.75 });
+  if (WINTER) patchWinterSnow(granite, 0.72, "granite");
   for (const x of [-3.15, 3.15]) {
     const z = 34.4;
     const seat = k.seat(x, z, 3.5, 0.72, 0, 0, true);

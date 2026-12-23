@@ -1,4 +1,5 @@
 import { dusk } from "./sky";
+import { WINTER } from "./winter";
 import { profile } from "../profile";
 import { courtSeat } from "./furniture";
 import { pane, threshold } from "./glazing";
@@ -435,10 +436,10 @@ export function court(layout, scene, renderer) {
     textureWidth: profile.waterSize[0],
     textureHeight: profile.waterSize[1],
     waterNormals: normal,
-    waterColor: 0x4b888c,
-    sunColor: 0x9eaea9,
+    waterColor: WINTER ? 0x3b6472 : 0x4b888c,
+    sunColor: WINTER ? 0xc2d0da : 0x9eaea9,
     sunDirection: new T.Vector3(13, 26, -40).normalize(),
-    distortionScale: 0.19,
+    distortionScale: WINTER ? 0.15 : 0.19,
     fog: true,
   });
   pool.material.uniforms.size.value = 10;
