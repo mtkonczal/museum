@@ -17,15 +17,19 @@ export async function eciLibrary(k, r, renderer, art, opening) {
 
   const stoneMat = pbr.floor.clone();
   stoneMat.color.setHex(0xf5e9d7);
+  stoneMat.userData.shellFinish = "stone";
   const floorMat = pbr.floor.clone();
   floorMat.color.setHex(0xeadac5);
+  floorMat.userData.shellFinish = "floor";
   const concreteMat = pbr.cement.clone();
   concreteMat.color.setHex(0xcab69b);
+  concreteMat.userData.shellFinish = "cement";
   const walnutMat = pbr.oak.clone();
   walnutMat.color.setHex(0x563622);
   walnutMat.roughness = 0.62;
   const leatherMat = standard(0x503127, { roughness: 0.55 });
   const plasterMat = standard(0xeee1ce, { roughness: 0.9 });
+  plasterMat.userData.shellFinish = "plaster";
 
   // Honed warm travertine floor slab
   box(floorMat, 0, -0.1, D / 2, r.w + 0.2, 0.2, D + 0.2);

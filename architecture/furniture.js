@@ -119,7 +119,7 @@ function garden({ box, label, plane, rod }) {
       }
     }
   }
-  box(m.stone, -3.96, 2.6, 13.5, 0.08, 5.2, 13);
+  box(m.stone, -3.9, 2.6, 13.5, 0.08, 5.2, 13);
   // West spur: walk-through portal back to www.workingmacro.org.
   for (const side of [-1, 1]) {
     box(m.stone, -3.85, 0.61, 25.5 + side * 3.75, 0.3, 1.22, 3.5);
@@ -205,7 +205,7 @@ export function welcome(k, layout) {
   // sight line from the north. Give it a floor, and face the study's west
   // side, which has no outer skin and showed the reading room through it.
   garden(k);
-  k.box(m.stone, 3.96, 2.6, 13.03, 0.08, 5.2, 11.94);
+  k.box(m.stone, 3.9, 2.6, 13.03, 0.08, 5.2, 11.94);
   // Line the short lobby independently of the old demo chart shadows.
   for (const s of [-1, 1]) {
     k.box(m.oak, s * 3.455, 2.12, 3.5, 0.08, 4.24, 7);

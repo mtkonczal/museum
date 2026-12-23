@@ -18,11 +18,15 @@ export async function riverGallery(k, r, renderer, art, opening) {
 
   const stoneMat = pbr.floor.clone();
   stoneMat.color.setHex(0xf6ead8);
+  stoneMat.userData.shellFinish = "stone";
   const floorMat = pbr.floor.clone();
   floorMat.color.setHex(0xffffff);
+  floorMat.userData.shellFinish = "floor";
   const concreteMat = pbr.cement.clone();
   concreteMat.color.setHex(0xe8e2d8);
+  concreteMat.userData.shellFinish = "cement";
   const plasterMat = standard(0xf7f3eb, { roughness: 0.9 });
+  plasterMat.userData.shellFinish = "plaster";
 
   // Honed warm travertine floor slab with subtle bronze shadow reveals
   box(floorMat, 0, -0.1, D / 2, r.w + 0.2, 0.2, D + 0.2);

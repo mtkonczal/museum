@@ -8,15 +8,42 @@ import { mats } from "../materials.js";
 // Only replace opaque architectural surfaces. Keep the live exhibits, water,
 // curved moldings, vault mural, reflections and all interactive objects.
 export function surface(id, mesh, root) {
+  if (mesh.userData.seats || mesh.userData.seat || mesh.userData.previewOnly)
+    return;
   if (mesh.userData.shellFinish) return mesh.userData.shellFinish;
-  if (mesh.parent !== root || !["jobs", "court"].includes(id)) return;
-  if (!["BoxGeometry", "ShapeGeometry"].includes(mesh.geometry.type)) return;
-  return ["stone", "cement", "floor"].find((k) => mats[k] === mesh.material);
+  if (mesh.material?.userData?.shellFinish)
+    return mesh.material.userData.shellFinish;
+  if (id === "court") {
+    if (mesh.parent !== root) return;
+    if (!["BoxGeometry", "ShapeGeometry", "ExtrudeGeometry"].includes(mesh.geometry.type))
+      return;
+    return ["stone", "cement", "floor"].find((k) => mats[k] === mesh.material);
+  }
+  if (id === "jobs") {
+    if (mesh.parent !== root) return;
+    if (!["BoxGeometry", "ShapeGeometry"].includes(mesh.geometry.type)) return;
+    return ["stone", "cement", "floor"].find((k) => mats[k] === mesh.material);
+  }
+  if (id === "study") {
+    if (!["BoxGeometry", "ShapeGeometry"].includes(mesh.geometry.type)) return;
+    return ["stone", "cement", "floor"].find((k) => mats[k] === mesh.material);
+  }
+  if (id === "jolts") {
+    if (!["BoxGeometry", "ShapeGeometry"].includes(mesh.geometry.type)) return;
+    return ["stone", "cement"].find((k) => mats[k] === mesh.material);
+  }
 }
 
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { atriumMaterials, litShell, floorMirror } from "./atrium.js";
+import {
+  atriumMaterials,
+  litShell,
+  floorMirror,
+  PHASE2,
+  PHASE2_ROOMS,
+} from "./atrium.js";
+import { WINTER, patchWinterSnow } from "./winter.js";
 
 const finishes = {
   cement: ["cement", 0xffffff],
@@ -59,17 +86,15 @@ export async function installShell(
   const { id, group } = room;
   if (
     id === "gdp" ||
-    id === "court" ||
-    id === "eci" ||
-    id === "study" ||
-    id === "jolts" ||
     (id === "jobs" &&
       new URLSearchParams(location.search).get("windows") === "full")
   )
     return;
   try {
+    const roomEdition =
+      edition === SHIPPED && PHASE2_ROOMS.has(id) ? PHASE2 : edition;
     const url =
-      (edition === SHIPPED ? "./shell/" : "/.bakes/") + edition + "/" + id;
+      (edition === SHIPPED ? "./shell/" : "/.bakes/") + roomEdition + "/" + id;
     if (edition !== SHIPPED) {
       const check = await fetch(url + ".ready", {
         cache: "no-store",
@@ -80,9 +105,12 @@ export async function installShell(
       const record = await check.json();
       if (!record[".glb"] || !record[".jpg"]) return;
     }
+    const deferred =
+      edition === SHIPPED &&
+      ["jobs", "cpi", "study", "eci", "jolts"].includes(id);
     const [model, map, pbr] = await Promise.all([
       new GLTFLoader().loadAsync(url + ".glb"),
-      edition === SHIPPED && (id === "jobs" || id === "cpi")
+      deferred
         ? distantTexture(url + ".jpg", [id])
         : new T.TextureLoader().loadAsync(url + ".jpg"),
       (pbrLoad ??= atriumMaterials(renderer)),
@@ -90,11 +118,7 @@ export async function installShell(
     map.flipY = false;
     map.channel = 1;
     map.colorSpace = T.SRGBColorSpace;
-    if (
-      !(edition === SHIPPED && (id === "jobs" || id === "cpi")) &&
-      Number.isFinite(profile.maxTextureDim) &&
-      map.image
-    ) {
+    if (!deferred && Number.isFinite(profile.maxTextureDim) && map.image) {
       const capped = capImage(map.image, profile.maxTextureDim);
       if (capped !== map.image) {
         map.image = capped;
@@ -109,7 +133,7 @@ export async function installShell(
       const name = o.material.name;
       // Move just the old soffit ends in memory, retaining both UV sets.
       // The north slab and future captures already have this setback.
-      if (id === "court" && name === "cement") {
+      if (id === "court" && name === "cement" && roomEdition === SHIPPED) {
         const pos = o.geometry.attributes.position,
           point = new T.Vector3();
         const inverse = o.matrixWorld.clone().invert();
@@ -143,6 +167,11 @@ export async function installShell(
         id === "cpi" && edition === "20261213-014043" ? room.z - room.d : null,
         edition === SHIPPED ? id : null,
       );
+      if (WINTER && (id === "court" || id === "study")) {
+        const snowStrength =
+          name === "floor" ? 0.50 : name === "stone" ? 0.74 : 0.64;
+        patchWinterSnow(material, snowStrength, `shell-${id}-${name}`);
+      }
       o.material = material;
       o.receiveShadow = o.castShadow = true;
     });
@@ -161,7 +190,7 @@ export async function installShell(
       o.removeFromParent();
       // Legacy GLB meshes own their geometry and lightmap. Procedural court
       // and Employment boxes may share geometry, so leave those alone.
-      if (o.userData.shellFinish) {
+      if (o.userData.shellFinish && !o.isInstancedMesh) {
         o.geometry.dispose();
         if (o.material.lightMap) legacy.add(o.material.lightMap);
       }

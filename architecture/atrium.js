@@ -67,16 +67,31 @@ async function loadFinishes(renderer) {
   return sets;
 }
 // All finishes in a room use the same UV1 atlas, including split stairs.
+export const PHASE2 = "20261223-003500";
+export const PHASE2_ROOMS = new Set(["court", "study", "eci", "jolts"]);
 const passes = Object.fromEntries(
-  ["gdp", "jobs", "cpi", "entry"].map((id) => [id, { value: null }]),
+  ["gdp", "jobs", "cpi", "entry", ...PHASE2_ROOMS].map((id) => [
+    id,
+    { value: null },
+  ]),
 );
 let loading;
 export function eveningMaps() {
   return (loading ??= Promise.all(
     Object.entries(passes).map(async ([id, uniform]) => {
-      const map = await loader.loadAsync("./dusk/" + id + ".jpg");
+      const url = PHASE2_ROOMS.has(id)
+        ? "./shell/" + PHASE2 + "/" + id + "-dusk.jpg"
+        : "./dusk/" + id + ".jpg";
+      const map = await loader.loadAsync(url);
       map.colorSpace = T.SRGBColorSpace;
       map.flipY = false;
+      if (Number.isFinite(profile.maxTextureDim) && map.image) {
+        const capped = capImage(map.image, profile.maxTextureDim);
+        if (capped !== map.image) {
+          map.image = capped;
+          map.needsUpdate = true;
+        }
+      }
       uniform.value = map;
     }),
   ).catch((error) => {

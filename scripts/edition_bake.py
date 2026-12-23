@@ -12,6 +12,15 @@ op = b.ops
 op.wm.read_factory_settings(use_empty=True)
 scene = b.context.scene
 scene.render.engine = 'CYCLES'
+prefs = b.context.preferences.addons['cycles'].preferences
+prefs.compute_device_type = 'METAL'
+prefs.refresh_devices()
+gpu = [d for d in prefs.devices if d.type == 'METAL']
+for d in prefs.devices:
+    d.use = (d.type == 'METAL') if gpu else (d.type == 'CPU')
+if gpu:
+    scene.cycles.device = 'GPU'
+print('Cycles device:', scene.cycles.device, [(d.name, d.type, d.use) for d in prefs.devices], flush=True)
 scene.cycles.samples = 128
 scene.cycles.seed = 42
 scene.cycles.max_bounces = 7
@@ -21,7 +30,7 @@ scene.world.use_nodes = True
 bg = scene.world.node_tree.nodes.get('Background')
 bg.inputs[0].default_value = (.87,.92,1,1)
 bg.inputs[1].default_value = .34
-size = 4096 if name in ('jobs','court') else 3072
+size = 4096 if name in ('jobs','court','study') else 3072
 img = b.data.images.new('irradiance',size,size,float_buffer=True)
 
 def geometry(shell):
@@ -97,7 +106,7 @@ def source(kind,pos,direction,power,width=1,depth=1,color=(1,.84,.68)):
     light.rotation_euler = Vector(direction).to_track_quat('-Z','Y').to_euler()
 
 direction = {'jobs':(38,-8,-23),'cpi':(21,10,-42),'court':(-13,-40,-26),
-             'jolts':(40,-13,-26),'pce':(-40,13,-26),'eci':(-40,13,-26)}
+             'study':(-13,-40,-26),'jolts':(-13,-40,-26),'pce':(-40,13,-26),'eci':(-40,13,-26)}
 source('SUN',(0,0,24),direction.get(name,(-13,-40,-26)),2.2)
 for x,y,z,w,h,intensity in data['lights']:
     source('AREA',(x,-z,y),(0,0,-1),w*h*min(9,intensity*1.5),w,h)
@@ -110,7 +119,10 @@ elif name == 'cpi':
     for x in (-7,7):
         source('AREA',(x,-10,3.7),(0,0,-1),230,3,18)
 elif name == 'study':
-    source('AREA',(0,-9,4.25),(0,0,-1),550,11,14)
+    # Soft recessed coffer fill inside the 6.8m Visiting Exhibits L-wings.
+    source('AREA',(24,-31.5,6.4),(0,0,-1),420,18,6)
+    source('AREA',(33,-4,6.4),(0,0,-1),420,8,22)
+    source('AREA',(33,12,6.4),(0,0,-1),220,8,12)
 mesh.uv_layers[1].active_render = True
 print('Starting Cycles diffuse bake',flush=True)
 op.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=6)
