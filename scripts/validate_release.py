@@ -7,6 +7,7 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, help='Also compare the data with a local Working Questions checkout')
+parser.add_argument('--only', help='With --source, compare just this room. The others may be a release behind')
 args = parser.parse_args()
 public = Path(__file__).resolve().parents[1] / 'public'
 exhibits = public / 'exhibits'
@@ -51,7 +52,7 @@ for key, spec in rooms.items():
             require(asset.name == cid + ext and asset.is_relative_to(exhibits)
                     and hashlib.sha256(asset.read_bytes()).hexdigest() == catalog['checksums'][asset.name],
                     f'{mount}: invalid asset {asset}')
-        if args.source:
+        if args.source and args.only in (None, key):
             # The renderer may export a shorter window. Compare parsed rows,
             # preserving blanks, dates and exact numeric strings.
             source_file = (args.source / 'content/releases' / edition['collection'] /
@@ -80,7 +81,7 @@ for row, point in zip(rows, curve['points']):
         value = None if row[column] in ('', 'NA') else round(float(row[column]), 2)
         require(value == point[field] and (value is None or lo <= value <= hi), f'Check Beveridge {field} axis at {previous}')
 share = read_json(exhibits / 'labor-share-wall.json')
-if args.source:
+if args.source and args.only in (None, 'study'):
     raw = args.source / 'content/lab/labor-share/data/bls-share.json'
     require(hashlib.sha256(raw.read_bytes()).hexdigest() == share['sourceSha256']
             and share['quarterly'] == [[y,q,round(v,2)] for y,q,v in read_json(raw)['quarterly']],

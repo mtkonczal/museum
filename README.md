@@ -72,6 +72,10 @@ scripts/            Data importers, Blender bake pipeline, and Playwright visual
 
 Exhibits are frozen static exports (PNG + CSV + metadata) under `public/exhibits/`. Updating chart data or adding a new monthly release does **not** require re-exporting 3D models or rebaking lighting.
 
+**On a release day, run `scripts/release.sh museum <release>` in `working_questions`.** It calls `scripts/update_release.py` here, which updates the room, its bronze wall and sculptures from the live edition, runs the tests and build, and commits. It pushes only rooms marked true in `curation/auto-push.json`; `--approve` marks one after its first reviewed run.
+
+The individual importers it uses, for changing what hangs where:
+
 - **CPI, JOLTS, PCE, ECI, and Prices & Productivity:** Edit release pins in `curation/rooms.json` and run `python3 scripts/hang.py` (or `python3 scripts/hang.py <room>`).
 - **CPI rear wall:** Run `python3 scripts/update_cpi.py --edition YYYY-MM --check`, then without `--check`, and verify with `node scripts/test_cpi.mjs`.
 - **Employment (`#jobs`):** Edit `curation/jobs.json` and run `python3 scripts/import_jobs.py`.

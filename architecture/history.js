@@ -193,7 +193,7 @@ export async function installUnemployment(room, k) {
   const response = await fetch("./history.json", { cache: "no-cache" });
   if (!response.ok) throw Error("Unemployment history unavailable");
   const {
-    UNRATE: { values, start, step },
+    UNRATE: { values, start, step, vintage: blsVintage },
     vintage,
   } = await response.json();
   if (
@@ -232,7 +232,10 @@ export async function installUnemployment(room, k) {
     0.263,
   );
   text(
-    "Bureau of Labor Statistics   /   UNRATE via FRED   /   " + vintage,
+    "Bureau of Labor Statistics   /   " +
+      (blsVintage
+        ? "LNS14000000   /   " + blsVintage
+        : "UNRATE via FRED   /   " + vintage),
     0,
     0,
     0.221,

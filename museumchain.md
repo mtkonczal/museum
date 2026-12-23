@@ -10,7 +10,7 @@ BLS and BEA releases do not land at 8:30:00 sharp. `working_questions/scripts/re
 
 ## Current Baseline
 
-Updating `museum` today takes four separate manual paths plus a build:
+**Phase 1 below is done:** `scripts/update_release.py <release>` is the single entry point. The four paths it replaced:
 
 | Target | Curation / Config | Script | Upstream Source in `../working_questions` |
 | --- | --- | --- | --- |

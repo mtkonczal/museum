@@ -1,0 +1,9 @@
+{
+  "jobs": false,
+  "cpi": false,
+  "jolts": false,
+  "pce": true,
+  "gdp": true,
+  "eci": false,
+  "study": false
+}
