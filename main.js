@@ -44,7 +44,7 @@ async function open() {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const camera = new T.PerspectiveCamera(64, 1, 0.055, 5200);
+  const camera = new T.PerspectiveCamera(64, 1, 0.055, 8000);
   camera.layers.enable(exteriorLayer);
   function baseFov() {
     if (camera.aspect >= 1) return 64;

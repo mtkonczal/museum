@@ -19,16 +19,6 @@ export const exteriorLayer = 15;
 const waterY = -4.5;
 const grid = -Math.atan2(0.486, 0.874);
 
-// Era-matched NYC palettes (from construction_year packed in midtown.json):
-// 0 = pre-war masonry, 1 = post-war brick/limestone,
-// 2 = mid-century glass/steel, 3 = contemporary glass/supertall.
-const eraPalettes = [
-  [0xb8a38d, 0x9c7b67, 0xc9b99f, 0x8e6e60, 0xa8927f, 0xd4c6ae],
-  [0xc7baa4, 0xab9784, 0xd7cbb6, 0x988878, 0xb9aa96],
-  [0x7d8a8e, 0x627885, 0x706c68, 0x5c7380, 0x89847c],
-  [0x5caeb5, 0x7aa6bd, 0x9ec0cf, 0x4b879e, 0xa8c3ce],
-];
-
 const sunDay = daySun;
 // Filled once by bakeShadows: a depth map of the city seen from the day sun.
 const shadow = {
@@ -59,7 +49,7 @@ const facade = new T.ShaderMaterial({
  #endif
  varying vec3 tint, n, world, openness;
  varying vec2 face;
- varying float kind, roof;
+ varying float kind, roof, seed;
  void main(){
  #ifdef USE_INSTANCING
    mat4 m=modelMatrix*instanceMatrix;
@@ -68,12 +58,14 @@ const facade = new T.ShaderMaterial({
    openness=vec3(1.);
    roof=1e5;
    kind=style;
+   seed=.5;
  #else
    mat4 m=modelMatrix;
    tint=paint;
    face=wall;
    openness=open;
    kind=info.x;
+   seed=info.y;
    roof=info.z;
  #endif
    vec4 p=m*vec4(position,1.);
@@ -88,7 +80,7 @@ const facade = new T.ShaderMaterial({
  uniform vec3 sunDay, sunDusk;
  varying vec3 tint, n, world, openness;
  varying vec2 face;
- varying float kind, roof;
+ varying float kind, roof, seed;
  ${skySampleGLSL}
  float hash(vec2 a){return fract(52.982*fract(dot(a,vec2(.06711,.005837))));}
  float sunlit(vec3 nn){
@@ -112,14 +104,14 @@ const facade = new T.ShaderMaterial({
    if(kind>.5 && abs(nn.y)<.1){
      bool glass=kind>1.5;
      bool park432=kind>3.5;
-     vec2 pitch=park432?vec2(3.6,4.2):vec2(glass?1.55:2.75,kind>2.5?3.9:3.5);
+     vec2 pitch=park432?vec2(3.6,4.2):vec2((glass?1.55:2.5)*(.85+.6*seed),(kind>2.5?3.9:3.3)+.4*fract(seed*7.));
      vec2 p=face/pitch;
      vec2 fw=max(fwidth(p),vec2(.002));
-     vec2 fill=park432?vec2(.35,.35):glass?vec2(.465,.41):vec2(.29,.32);
+     vec2 fill=park432?vec2(.35,.35):glass?vec2(.465,.41):vec2(fract(seed*13.)>.78?.5:.22+.13*fract(seed*5.),.25+.08*fract(seed*3.));
      vec2 mask=1.-smoothstep(fill-fw*.5,fill+fw*.5,abs(fract(p)-.5));
      mask=mix(mask,2.*fill,smoothstep(.45,1.,fw));
      float windowMask=mask.x*mask.y;
-     float variation=(hash(floor(p))-.5)*(1.-smoothstep(.3,1.,fw.y));
+     float variation=(hash(floor(p)+floor(seed*400.))-.5)*(1.-smoothstep(.3,1.,fw.y));
      // Periodic dark mechanical floors on tall towers (~every 24 stories).
      float story=floor(p.y);
      bool mech=!park432 && roof>120. && roof<5e4 && story>4. && mod(story,24.)<1.0;
@@ -155,7 +147,7 @@ const facade = new T.ShaderMaterial({
        vec3 refl=reflect(-V,nn);
        refl.y=abs(refl.y)*.75+.1;
        pane+=lakeSkyFast(refl)*.18*(1.-.6*dusk);
-       col=mix(col,pane,windowMask);
+       col=mix(col,pane,windowMask*.86);
      }
    }
    // Sky openness from the packed data at 8%, 45% and 85% of roof height.
@@ -171,12 +163,12 @@ const facade = new T.ShaderMaterial({
    col*=.76+.24*smoothstep(0.,85.,world.y);
    ${
      WINTER
-       ? `float roofSnow = smoothstep(0.62, 0.88, nn.y);
+       ? `float roofSnow = smoothstep(0.75, 0.92, nn.y);
    col = mix(col, vec3(0.82, 0.86, 0.90) * mix(1.0, 0.48, dusk), roofSnow * 0.82);`
        : ""
    }
    float dist=length(world-cameraPosition);
-   float haze=1.-exp(-max(0.,dist-95.)*${WINTER ? ".00072" : ".00050"});
+   float haze=1.-exp(-max(0.,dist-95.)*${WINTER ? ".00034" : ".00024"});
    vec2 view=normalize(world.xz-cameraPosition.xz);
    float toward=pow(max(0.,dot(view,normalize(sunDusk.xz))),3.);
    vec3 mist=mix(${WINTER ? "vec3(.82,.86,.90)" : "vec3(.74,.82,.89)"},mix(vec3(.24,.26,.39),vec3(.62,.42,.38),toward),dusk);
@@ -250,7 +242,8 @@ function outlines(parent) {
       info.push(...extra);
     }
     wall.push(u0, v0, u1, v0, u1, v1, u0, v1);
-    index.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    // Both windings: the crown is seen from every side.
+    index.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 2, k + 1, k, k + 3, k + 2);
   }
   // Slanted 45° prism crown for Citigroup Center (slopes down toward south +x in grid space).
   function slantCrown(cx, cz, base, bottom, top, w, d, angle, hex) {
@@ -296,7 +289,7 @@ function outlines(parent) {
         info.push(...infoWall);
       }
       wall.push(0, bottom, w, bottom, 0, top);
-      index.push(k, k + 1, k + 2);
+      index.push(k, k + 1, k + 2, k, k + 2, k + 1);
     }
   }
   function extrude(ring, sky, cx, cz, base, bottom, top, scale, hex, extra) {
@@ -364,6 +357,8 @@ function bakeShadows(renderer, city, skip) {
   city.traverse((o) => {
     if (o.isMesh && !skip.includes(o)) box.expandByObject(o);
   });
+  // Beyond this the haze hides shadows, and a wider map would blur Midtown.
+  box.intersect(new T.Box3(new T.Vector3(-2600, -20, -1600), new T.Vector3(2600, 500, 2600)));
   const centre = box.getCenter(new T.Vector3()),
     reach = box.getSize(new T.Vector3()).length() / 2;
   const camera = new T.OrthographicCamera();
@@ -448,53 +443,102 @@ function batch(parent, geo = new T.BoxGeometry()) {
   return { add, finish };
 }
 
-// Merged 4-lobe irregular canopy cluster for distant shorelines (1 draw call via batch()).
-function crownCluster() {
-  const lobes = [
-    [0, 0.05, 0, 0.72, 0.62, 0.68],
-    [-0.44, -0.06, 0.16, 0.54, 0.48, 0.52],
-    [0.46, -0.03, -0.14, 0.52, 0.50, 0.50],
-    [0.08, 0.34, 0.18, 0.44, 0.42, 0.44],
-  ];
-  const base = new T.IcosahedronGeometry(1, 1);
-  const nonIndexed = base.index ? base.toNonIndexed() : base;
-  const bPos = nonIndexed.attributes.position.array;
-  const bNorm = nonIndexed.attributes.normal.array;
-  const pos = new Float32Array(bPos.length * lobes.length);
-  const norm = new Float32Array(bNorm.length * lobes.length);
-  const uvs = new Float32Array((pos.length / 3) * 2);
-  let offset = 0;
-  for (const [ox, oy, oz, sx, sy, sz] of lobes) {
-    for (let i = 0; i < bPos.length; i += 3) {
-      pos[offset + i] = bPos[i] * sx + ox;
-      pos[offset + i + 1] = bPos[i + 1] * sy + oy;
-      pos[offset + i + 2] = bPos[i + 2] * sz + oz;
-      const nx = bNorm[i] / sx,
-        ny = bNorm[i + 1] / sy,
-        nz = bNorm[i + 2] / sz;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      norm[offset + i] = nx / nl;
-      norm[offset + i + 1] = ny / nl;
-      norm[offset + i + 2] = nz / nl;
+// Shoreline trees: upright cards that turn to face the camera, drawn from four
+// small painted crowns. Bare branches in winter, leaves the rest of the year.
+function shoreTrees(parent, grove) {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size * 4;
+  canvas.height = size;
+  const g = canvas.getContext("2d");
+  let s = 77;
+  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const limb = (x, y, angle, length, width) => {
+    const x1 = x + Math.cos(angle) * length,
+      y1 = y - Math.sin(angle) * length;
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x1, y1);
+    g.stroke();
+    if (length < 5) {
+      if (WINTER) return;
+      g.beginPath();
+      g.arc(x1, y1, 5 + rand() * 5, 0, 7);
+      g.fill();
+      return;
     }
-    offset += bPos.length;
+    const n = length > 14 ? 3 : 2;
+    for (let i = 0; i < n; i++)
+      limb(x1, y1, angle + (i - (n - 1) / 2) * 0.62 + (rand() - 0.5) * 0.4, length * (0.66 + rand() * 0.16), Math.max(0.9, width * 0.66));
+  };
+  g.strokeStyle = g.fillStyle = "#fff";
+  g.lineCap = "round";
+  for (let i = 0; i < 4; i++) {
+    g.save();
+    g.beginPath();
+    g.rect(i * size + 1, 0, size - 2, size);
+    g.clip();
+    limb((i + 0.5) * size, size, Math.PI / 2 + (rand() - 0.5) * 0.1, 30, 5);
+    g.restore();
   }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute("position", new T.BufferAttribute(pos, 3));
-  geo.setAttribute("normal", new T.BufferAttribute(norm, 3));
-  geo.setAttribute("uv", new T.BufferAttribute(uvs, 2));
-  base.dispose();
-  if (nonIndexed !== base) nonIndexed.dispose();
-  return geo;
+  const crowns = new T.CanvasTexture(canvas);
+  const card = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const geo = new T.InstancedBufferGeometry();
+  geo.index = card.index;
+  geo.setAttribute("position", card.getAttribute("position"));
+  geo.setAttribute("place", new T.InstancedBufferAttribute(new Float32Array(grove.flatMap((t) => t.slice(0, 4))), 4));
+  geo.setAttribute("pick", new T.InstancedBufferAttribute(new Float32Array(grove.map((t) => t[4])), 1));
+  const mesh = new T.Mesh(
+    geo,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { crowns: { value: crowns }, dusk },
+      vertexShader: `
+ attribute vec4 place;
+ attribute float pick;
+ varying vec2 at;
+ varying vec3 world;
+ varying float seed;
+ void main(){
+   vec3 root=(modelMatrix*vec4(place.xyz,1.)).xyz;
+   vec2 to=normalize(cameraPosition.xz-root.xz);
+   world=root+vec3(to.y,0.,-to.x)*position.x*place.w+vec3(0.,position.y*place.w,0.);
+   at=vec2((floor(pick*4.)+position.x+.5)*.25,position.y);
+   seed=fract(pick*17.);
+   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+ }`,
+      fragmentShader: `
+ uniform sampler2D crowns;
+ uniform float dusk;
+ varying vec2 at;
+ varying vec3 world;
+ varying float seed;
+ void main(){
+   float a=texture2D(crowns,at).a;
+   if(a<.02)discard;
+   vec3 col=${WINTER ? "mix(vec3(.20,.16,.13),vec3(.30,.25,.21),seed)" : "mix(vec3(.07,.11,.04),vec3(.13,.18,.07),seed)*(.7+.6*at.y)"};
+   col*=.62-.4*dusk;
+   float haze=1.-exp(-max(0.,length(world-cameraPosition)-95.)*.00034);
+   col=mix(col,mix(vec3(.82,.86,.90),vec3(.40,.34,.40),dusk),haze);
+   gl_FragColor=vec4(col,min(1.,a*1.25));
+   #include <colorspace_fragment>
+ }`,
+    }),
+  );
+  mesh.frustumCulled = false;
+  parent.add(mesh);
+  return mesh;
 }
 
 // Queensboro / Ed Koch Bridge (59th St) cantilever truss span, anchored cleanly
-// to Manhattan bank (-942, 22) and Queens bank (-631, -537) along cross-street axis.
+// to both banks along the cross-street axis, at its mapped position and spans.
 function queensboro(box) {
-  const ox = -942,
-    oz = 22;
-  const ux = 0.486,
-    uz = -0.874; // direction from Manhattan to Queens
+  const ox = -1017,
+    oz = -204;
+  const ux = 0.51,
+    uz = -0.86; // direction from Manhattan to Queens
   const bridgeAngle = -Math.atan2(uz, ux);
   const steel = 0x5c6266,
     darkSteel = 0x3b4044,
@@ -505,8 +549,8 @@ function queensboro(box) {
     oz + s * uz + lateral * ux,
   ];
   const deckY = 39;
-  const sAnchorM = -115; // Manhattan inland anchor (York Ave / behind FDR)
-  const sAnchorQ = 745;  // Queens inland anchor
+  const sAnchorM = -142; // Manhattan inland anchor (York Ave / behind FDR)
+  const sAnchorQ = 992;  // Queens inland anchor
   const spanLen = sAnchorQ - sAnchorM;
   const spanMid = (sAnchorM + sAnchorQ) / 2;
 
@@ -555,15 +599,15 @@ function queensboro(box) {
       box(bx, topY - 1.5, bz, 4.0, 2.8, 22, darkSteel, bridgeAngle);
     }
   }
-  approachViaduct(-440, 4, sAnchorM, deckY, 52);
-  approachViaduct(sAnchorQ, deckY, 1070, 4, 52);
+  approachViaduct(-415, 4, sAnchorM, deckY, 52);
+  approachViaduct(sAnchorQ, deckY, 1660, 4, 52);
 
   // 4 signature cantilevered towers: Manhattan anchor, RI West, RI East, Queens anchor
   const towers = [
     { s: 0, h: 106 },
-    { s: 340, h: 98 },
-    { s: 470, h: 98 },
-    { s: 640, h: 86 },
+    { s: 360, h: 106 },
+    { s: 552, h: 106 },
+    { s: 852, h: 106 },
   ];
   for (const { s, h } of towers) {
     // Granite masonry pier base sunk below waterY
@@ -588,7 +632,7 @@ function queensboro(box) {
     for (const { s: ts, h } of towers) {
       const d = Math.abs(s - ts);
       const reach =
-        ts === 0 && s < 0 ? 115 : ts === 640 && s > 640 ? 105 : 220;
+        ts === 0 && s < 0 ? 142 : ts === 852 && s > 852 ? 140 : 180;
       if (d < reach) {
         const t = d / reach;
         const arch = deckY + 8 + (h - deckY - 8) * Math.pow(1 - t, 1.85);
@@ -618,28 +662,32 @@ function queensboro(box) {
   }
 }
 
-function city(parent, buildings, rand) {
+function city(parent, { shores, heroes, buildings }, rand) {
   const blocks = batch(parent),
     box = blocks.add;
   const round = batch(parent, new T.CylinderGeometry(1, 1, 1, 24));
   const shell = outlines(parent);
   const silver = 0xdbe1dc,
     limestone = 0xe7dac2;
-  for (const entry of buildings) {
-    const [bin, x, z, w, d, h, elev, ring, sky, era = 0] = entry;
+  // Real outlines from scripts/skyline.py, most prominent first.
+  const shown = profile.mobile ? buildings.slice(0, 700) : buildings;
+  for (const [x, z, h, elev, style, color, ring, sky] of shown) {
     const base = waterY + elev;
-    const pal = eraPalettes[era] ?? eraPalettes[0];
-    const color = pal[Math.floor(rand() * pal.length)];
-    const style = era >= 2 ? 2 : 1;
-    function tier(
-      bottom,
-      top,
-      width,
-      depth,
-      col = color,
-      st = style,
-      offset = 0,
-    ) {
+    const top = h > 85;
+    const podium = top ? Math.min(42, h * 0.3) : h;
+    const extra = [style, rand(), h];
+    shell.extrude(ring, sky, x, z, base, waterY, base + podium, 1, color, extra);
+    if (!top) continue;
+    const s = 0.8,
+      fits = seated(ring, s);
+    shell.extrude(ring, sky, x, z, base, base + podium, base + h, fits ? s : 1, color, extra);
+    if (fits)
+      shell.extrude(ring, sky, x, z, base, base + h, base + h + Math.min(7, h * 0.04), s * 0.48, 0x77756f, [0, 0, h]);
+  }
+  for (const { id, x, z, w, d, h, g } of heroes) {
+    const base = waterY + g;
+    // Grid-aligned tier: width runs along the avenues, depth along the streets.
+    const tier = (bottom, top, width, depth, col, st = 2, offset = 0, angle = grid) =>
       box(
         x + 0.874 * offset,
         base + (top + bottom) / 2,
@@ -648,20 +696,18 @@ function city(parent, buildings, rand) {
         top - bottom,
         depth,
         col,
-        grid,
+        angle,
         st,
       );
-    }
-    if (bin === 1083875) {
-      // UN Secretariat: luminous seafoam-teal curtain wall framed by pale limestone end walls.
+    const spire = (from, to, r) => round.add(x, base + (from + to) / 2, z, r, to - from, r, silver);
+    if (id === "un") {
+      // UN Secretariat: seafoam-teal curtain wall framed by pale limestone end walls.
       tier(0, h, w, d, 0x4ca7aa, 3);
-      for (const side of [-1, 1])
-        tier(0, h, 2, d + 1, 0xeee4d2, 0, (side * w) / 2);
-      for (const y of [1, 38, 77, 116, h - 2])
-        tier(y, y + 2, w, d + 1, 0x2a4e58, 0);
+      for (const side of [-1, 1]) tier(0, h, 2, d + 1, 0xeee4d2, 0, (side * w) / 2);
+      for (const y of [1, 38, 77, 116, h - 2]) tier(y, y + 2, w, d + 1, 0x2a4e58, 0);
       tier(h, h + 2, w + 2, d + 1, silver, 0);
-    } else if (bin === 1036156) {
-      // Chrysler Building: Art Deco limestone base + terraced stainless sunburst arches.
+    } else if (id === "chrysler") {
+      // Limestone base and terraced stainless sunburst crown.
       tier(0, 57, w, d, limestone, 1);
       tier(57, 145, 42, 44, 0xcfc6b3, 1);
       tier(145, 215, 33, 35, limestone, 1);
@@ -669,9 +715,8 @@ function city(parent, buildings, rand) {
         const radius = 17 - i * 2.1;
         round.add(x, base + 219 + i * 9.5, z, radius, 10.5, radius, 0xe4e8e6);
       }
-      round.add(x, base + 296, z, 1.35, 48, 1.35, silver);
-    } else if (bin === 1015862) {
-      // Empire State Building.
+      spire(272, 320, 1.35);
+    } else if (id === "empire") {
       for (const [a, b, s] of [
         [0, 0.2, 1],
         [0.2, 0.7, 0.64],
@@ -679,74 +724,71 @@ function city(parent, buildings, rand) {
         [0.83, 0.93, 0.34],
         [0.93, 1, 0.12],
       ])
-        tier(h * a, h * b, w * s, d * s, limestone, 1);
-      tier(h, h + 65, 3, 3, silver, 0);
-    } else if (bin === 1090825) {
-      // One Vanderbilt: distinct tapering diagrid-glass crown + illuminated lantern + spire.
-      tier(0, h * 0.26, w, d, 0x8ea9ba, 2);
-      tier(h * 0.26, h * 0.54, w * 0.86, d * 0.86, 0x9ab3c2, 2);
-      tier(h * 0.54, h * 0.72, w * 0.72, d * 0.72, 0xa8bfcc, 2);
-      tier(h * 0.72, h * 0.84, w * 0.54, d * 0.54, 0xbed0db, 2);
-      tier(h * 0.84, h * 0.92, w * 0.38, d * 0.38, 0xd8e4ea, 0);
-      tier(h * 0.92, h, w * 0.20, d * 0.20, 0xe2ebef, 0);
-      round.add(x, base + h + 28, z, 1.1, 56, 1.1, 0xe4ecef);
-    } else if (bin === 1036474) {
-      // Citigroup Center (601 Lexington): stilted plaza base, 48x48m aluminum shaft, 45° slanted crown.
-      const shaft = 48;
-      // Low plaza podium
-      tier(0, 14, w, d * 0.45, 0xc7c4bd, 1);
-      // 4 massive perimeter stilts lifting the shaft
-      for (const ox of [-shaft * 0.38, shaft * 0.38]) {
-        for (const oz of [-shaft * 0.38, shaft * 0.38]) {
-          box(
-            x + ox * Math.cos(grid) + oz * Math.sin(grid),
-            base + 18,
-            z - ox * Math.sin(grid) + oz * Math.cos(grid),
-            9.5,
-            36,
-            9.5,
-            0xd7dad9,
-            grid,
-            0,
-          );
-        }
-      }
-      // Pale aluminum tower shaft
+        tier(h * a, h * b, d * s, w * s, limestone, 1);
+      spire(h, h + 65, 1.5);
+    } else if (id === "vanderbilt") {
+      // Tapering glass crown, lantern and spire.
+      for (const [a, b, s, col, st] of [
+        [0, 0.26, 1, 0x8ea9ba, 2],
+        [0.26, 0.54, 0.86, 0x9ab3c2, 2],
+        [0.54, 0.72, 0.72, 0xa8bfcc, 2],
+        [0.72, 0.84, 0.54, 0xbed0db, 2],
+        [0.84, 0.92, 0.38, 0xd8e4ea, 0],
+        [0.92, 1, 0.2, 0xe2ebef, 0],
+      ])
+        tier(h * a, h * b, w * s, d * s, col, st);
+      spire(h, h + 56, 1.1);
+    } else if (id === "citigroup") {
+      // 601 Lexington: stilts, 48 m aluminium shaft and the 45° crown, sloping south.
+      const shaft = 48,
+        c = Math.cos(grid),
+        s = Math.sin(grid);
+      tier(0, 14, d, w * 0.45, 0xc7c4bd, 1);
+      for (const ox of [-18, 18])
+        for (const oz of [-18, 18])
+          box(x + ox * c + oz * s, base + 18, z - ox * s + oz * c, 9.5, 36, 9.5, 0xd7dad9, grid, 0);
       tier(34, h - 48, shaft, shaft, 0xdce1e2, 2);
-      // Iconic 45° slanted roof facing south (+x in grid coords)
       shell.slantCrown(x, z, base, h - 48, h, shaft, shaft, grid, 0xe1e5e6);
-    } else if (bin === 1088817) {
-      // 432 Park Avenue: ultra-slender 28.5m square pale concrete pencil tower with open wind floors.
-      tier(0, 32, w * 0.72, d * 0.62, 0xcfc9bd, 1);
+    } else if (id === "park432") {
+      // Slender concrete grid with open wind floors.
+      tier(0, 32, 45, 29, 0xcfc9bd, 1);
       tier(32, h, 28.5, 28.5, 0xe8e2d7, 4);
       tier(h, h + 3, 29, 29, 0xdcd5c9, 0);
-    } else if (bin === 1038909) {
-      // Trump World Tower (845 UN Plaza): sleek dark bronze-black glass monolith beside the UN.
-      tier(0, h, w, d, 0x1c2026, 2);
-      tier(h, h + 2.5, w + 0.4, d + 0.4, 0x33302c, 0);
-    } else {
-      const top = h > 75 && w > 20 && d > 20;
-      const podium = top ? Math.min(48, h * 0.32) : h;
-      const extra = [style, 0, h];
-      shell.extrude(ring, sky, x, z, base, waterY, base + podium, 1, color, extra);
-      if (top) {
-        const s = 0.66 + rand() * 0.27,
-          lift = 3 + rand() * 5,
-          fits = seated(ring, s);
-        shell.extrude(
-          ring,
-          sky,
-          x,
-          z,
-          base,
-          base + podium,
-          base + h,
-          fits ? s : 1,
-          color,
-          extra,
-        );
-        if (fits) tier(h, h + lift, w * 0.39, d * 0.38, 0x757b79, 0);
-      }
+    } else if (id === "trump_world") {
+      tier(0, h, d, w, 0x1c2026, 2);
+      tier(h, h + 2.5, d + 0.4, w + 0.4, 0x33302c, 0);
+    } else if (id === "cpt") {
+      tier(0, 415, 38, 42, 0x6ea0be, 3);
+      tier(415, h, 36, 30, 0x7cb0ce, 3);
+    } else if (id === "steinway") {
+      tier(0, 120, 26, 22, 0xa88f76, 1);
+      tier(120, 260, 22, 18, 0xb89f85, 1);
+      tier(260, 370, 18, 14, 0xc6ae94, 1);
+      tier(370, h, 12, 9, 0xd4be9f, 0);
+    } else if (id === "jp270") {
+      tier(0, 110, 48, 56, 0x5c4c40);
+      tier(110, 260, 40, 46, 0x6e5c4e);
+      tier(260, 370, 32, 36, 0x826d5d);
+      tier(370, h, 24, 28, 0x947d6b);
+    } else if (id === "hy30") {
+      tier(0, 280, 46, 52, 0x5f8ea8, 3);
+      tier(280, h, 38, 40, 0x76a6c0, 3);
+    } else if (id === "bofa") {
+      tier(0, 290, 50, 48, 0x9db8c4, 3);
+      spire(290, h, 2);
+    } else if (id === "rock30") {
+      tier(0, 88, 108, 46, 0xc9bfb0, 1);
+      tier(88, 175, 74, 42, 0xd0c6b6, 1);
+      tier(175, h, 48, 34, 0xd6ccbc, 1);
+    } else if (id === "metlife") {
+      tier(0, h, 88, 36, 0xc4bfb5, 1);
+    } else if (id === "bk_tower") {
+      tier(0, h, 34, 34, 0x2b2c30, 2, 0, 0.25);
+    } else if (id === "owtc") {
+      // One World Trade Center: solid base and a tapering shaft.
+      tier(0, 56, 61, 61, 0xb9c4ca, 0, 0, 0.5);
+      for (let i = 0; i < 6; i++) tier(56 + i * 60.2, 116.2 + i * 60.2, 60 - i * 3.4, 60 - i * 3.4, 0x8fb0c4, 2, 0, 0.5);
+      spire(h, h + 124, 1.8);
     }
   }
   // Low UN campus volumes and the General Assembly dome.
@@ -773,26 +815,18 @@ function city(parent, buildings, rand) {
 
   queensboro(box);
 
-  // Simplified river edge, FDR Drive, natural clustered treetops and service piers.
-  const bank = [
-    [-2300, -200],
-    [-1000, 0],
-    [-270, 275],
-    [-185, 349],
-    [190, 555],
-    [570, 750],
-    [1100, 870],
-    [1750, 990],
-    [2700, 890],
-    [4500, 1490],
-  ];
-  const trees = batch(parent, crownCluster());
-  const shoreGreens = [0x445934, 0x556c3c, 0x3b4e2f, 0x627746];
-  for (let i = 1; i < bank.length; i++) {
-    const [a, b] = bank[i - 1],
-      [c, d] = bank[i],
-      len = Math.hypot(c - a, d - b),
-      angle = -Math.atan2(d - b, c - a);
+  // Seawall, FDR Drive and promenade along the mapped Manhattan bank.
+  const grove = [];
+  const plant = (x, z, y, size) => grove.push([x, y, z, size, rand()]);
+  const { manhattan, queens } = shores;
+  const along = (bank, visit) => {
+    for (let i = 1; i < bank.length; i++) {
+      const [a, b] = bank[i - 1],
+        [c, d] = bank[i];
+      visit(a, b, c, d, Math.hypot(c - a, d - b), -Math.atan2(d - b, c - a));
+    }
+  };
+  along(manhattan, (a, b, c, d, len, angle) => {
     const edge = (y, offset, w, h, color) =>
       box(
         (a + c) / 2 + Math.sin(angle) * offset,
@@ -814,73 +848,31 @@ function city(parent, buildings, rand) {
         x = a + t * (c - a),
         z = b + t * (d - b);
       box(x, 0.5, z, 1.4, 6, 2, 0xaca59c);
-      if (k % 30 === 0)
-        box(
-          x,
-          6.5,
-          z + 2,
-          4.4,
-          1.7,
-          2,
-          k % 90 === 0 ? 0xffc14a : 0xe1e1da,
-          angle,
-        );
+      if (k % 30 === 0) box(x, 6.5, z + 2, 4.4, 1.7, 2, k % 90 === 0 ? 0xffc14a : 0xe1e1da, angle);
       if (Math.abs(x) < 102) continue;
-      trees.add(
-        x + (rand() - 0.5) * 4,
-        8.5 + rand() * 3.5,
-        z + 15 + (rand() - 0.5) * 5,
-        6.5 + rand() * 5.5,
-        6 + rand() * 6,
-        7 + rand() * 3.5,
-        shoreGreens[Math.floor(rand() * shoreGreens.length)],
-        rand() * Math.PI * 2,
-        -1,
-      );
+      plant(x + (rand() - 0.5) * 6, z + 14 + rand() * 9, 5, 9 + rand() * 7);
       if (k % 40 === 0) box(x, 10, z, 0.45, 10, 0.45, 0x514b42);
     }
-  }
-  // Low piers and irregular clustered tree belt along Queens and Brooklyn.
-  for (let i = -86; i < 254; i++) {
-    const x = 120 + i * 18,
-      z =
-        Math.min(-300 + 0.375 * x, 0.12 * x - 70) + Math.max(0, x - 3200) * 0.4;
-    box(x, -1, z - 70, 20, 9, 140, 0x857967);
-    box(x, 4, z, 20, 2.3, 4, 0xae9e85);
-    trees.add(
-      x + (rand() - 0.5) * 6,
-      9 + rand() * 3.5,
-      z - 5 - rand() * 6,
-      11 + rand() * 7,
-      6.5 + rand() * 7,
-      9 + rand() * 4.5,
-      shoreGreens[Math.floor(rand() * shoreGreens.length)],
-      rand() * Math.PI * 2,
-      -1,
-    );
-    if (i % 7 === 0) box(x, -2, z + 10, 34, 5, 24, 0x726962);
-  }
-  // Low waterfront blocks fill in the gaps below the roof-height cutoff.
-  for (let i = 0; i < 92; i++) {
-    const x = 1050 + i * 37;
-    const z = 0.12 * x - 70 + Math.max(0, x - 3200) * 0.4;
-    const height = 10 + rand() * 18;
-    box(
-      x,
-      height / 2,
-      z - 48 - rand() * 55,
-      24 + rand() * 14,
-      height,
-      34,
-      eraPalettes[0][i % eraPalettes[0].length],
-      grid,
-      1,
-    );
-  }
-  trees.finish();
+  });
+  // Low bulkhead, piers and trees along Queens and Brooklyn.
+  along(queens, (a, b, c, d, len, angle) => {
+    const mx = (a + c) / 2,
+      mz = (b + d) / 2;
+    const edge = (y, offset, w, h, color) =>
+      box(mx - Math.sin(angle) * offset, y, mz - Math.cos(angle) * offset, len + 4, h, w, color, angle);
+    edge(-1, 70, 140, 9, 0x857967);
+    edge(4, 0, 4, 2.3, 0xae9e85);
+    box(mx, -2, mz + 10, 30, 5, 24, 0x726962, angle);
+    for (let k = 0; k < len; k += 13) {
+      const t = k / len;
+      plant(a + t * (c - a) + rand() * 6, b + t * (d - b) - 6 - rand() * 14, 3.5, 9 + rand() * 8);
+    }
+  });
+  const trees = shoreTrees(parent, grove);
   blocks.finish();
   round.finish();
   shell.finish();
+  return trees;
 }
 
 function ferry(parent) {
@@ -911,7 +903,7 @@ function ferry(parent) {
 }
 
 function river(parent) {
-  const water = new Reflector(new T.PlaneGeometry(11000, 11000), {
+  const water = new Reflector(new T.PlaneGeometry(16000, 16000), {
     textureWidth: profile.riverSize[0],
     textureHeight: profile.riverSize[1],
     multisample: 0,
@@ -1786,9 +1778,9 @@ async function esplanade(parent, rand) {
 }
 
 export async function waterfront(room, renderer) {
-  const response = await fetch("./midtown.json");
-  if (!response.ok) throw Error("Unable to load Midtown building geometry");
-  const { buildings } = await response.json();
+  const response = await fetch("./skyline.json");
+  if (!response.ok) throw Error("Unable to load the skyline");
+  const skyline = await response.json();
   const group = new T.Group();
   group.userData.previewOnly = true;
   group.userData.renderer = renderer;
@@ -1798,7 +1790,7 @@ export async function waterfront(room, renderer) {
   const distant = new T.Group();
   distant.position.set(0, 0, 31);
   group.add(distant);
-  city(distant, buildings, rand);
+  const trees = city(distant, skyline, rand);
   const swayTrees = await esplanade(group, rand);
   const move = ferry(distant);
   group.traverse((o) => {
@@ -1807,7 +1799,7 @@ export async function waterfront(room, renderer) {
   });
   const boat = [];
   move.boat.traverse((o) => o.isMesh && boat.push(o));
-  bakeShadows(renderer, distant, boat);
+  bakeShadows(renderer, distant, [...boat, trees]);
   const ripple = river(group);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   room.animate = (t) => {
