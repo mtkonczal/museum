@@ -994,8 +994,12 @@ output {
   position: fixed;
   top: 14px;
   left: 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 326px;
-  max-width: calc(100vw - 28px);
+  max-width: calc(100vw - 20px);
+  height: 218px;
   padding: 13px 16px;
   background: rgba(255, 255, 255, 0.95);
   color: #16191d;
@@ -1011,18 +1015,35 @@ output {
 #ridePanel p {
   margin: 2px 0 0;
 }
+/* The box never changes size. At the top 10%, 1% and 0.1% its numbers do */
 .ride-now {
-  white-space: nowrap;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
-  justify-content: space-between;
+  white-space: nowrap;
 }
 #rideDollars {
-  font: 600 36px/1.1 Georgia, serif;
+  grid-column: 1 / -1;
+  font: 600 38px/64px Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
-#rideHeight {
-  font-size: 18px;
+#rideHeight,
+#ridePlace {
+  font-size: 17px;
+  line-height: 26px;
+}
+.big #rideDollars {
+  font-size: 64px;
+  color: #0f5c66;
+}
+.big :is(#rideHeight, #ridePlace) {
+  font-weight: 700;
+}
+.big #rideHeight {
+  font-size: 22px;
+}
+#rideNote:empty {
+  display: none;
 }
 #rideMarks {
   display: grid;
@@ -1032,6 +1053,7 @@ output {
   padding: 0;
   list-style: none;
   font-size: 13px;
+  color: #4e5c5e;
 }
 #rideMarks:empty {
   display: none;
@@ -1039,11 +1061,19 @@ output {
 #rideMarks li {
   display: contents;
 }
+#rideMarks .own {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 #rideMarks span:not(:first-child) {
   text-align: right;
 }
 #ridePanel #rideHint {
-  margin-top: 10px;
+  margin-top: auto;
   font-size: 12px;
   color: #4e5c5e;
 }
@@ -1051,14 +1081,25 @@ output {
 [data-riding] :is(#helpWrap, #mapButton, #zombiesButton, #locationPicker, #view, #sit) {
   display: none;
 }
+/* The museum's own buttons are gone, so these drop clear of the floor lettering */
+@media (min-width: 900px) {
+  body[data-riding]:not(.viewing) footer {
+    bottom: 18px;
+  }
+}
 @media (max-width: 640px) {
   #ridePanel {
     top: 10px;
     left: 10px;
     padding: 10px 12px;
   }
-  #rideDollars {
-    font-size: 32px;
+}
+@media (max-width: 380px) {
+  .big #rideDollars {
+    font-size: 60px;
+  }
+  [data-riding] header {
+    display: none;
   }
 }
 #ride {

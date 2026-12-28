@@ -366,7 +366,10 @@ export async function wealthCoaster(k, renderer, room) {
     ctx.font = `600 ${size}px Helvetica, Arial, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 512, ctx.canvas.height / 2, 1000);
+    const lines = text.split("\n");
+    lines.forEach((line, i) =>
+      ctx.fillText(line, 512, (ctx.canvas.height * (i + 0.5)) / lines.length, 1000),
+    );
     plane(
       basic(0xffffff, {
         map: ink(ctx, renderer),
@@ -392,12 +395,12 @@ export async function wealthCoaster(k, renderer, room) {
       0.42,
       110,
     ]),
-    ["50%  MEDIAN", 0.5, 3.8, 0.48, 86],
+    ["MEDIAN\nONE PERSON TALL", 0.6, 2.75, 0.74, 104],
     ["TOP 1%", -49.5, 2.3, 0.48, 92],
   ])
     flat(
       text,
-      ...at(text === "TOP 1%" ? 3.2 : 2.32, z),
+      ...at(text === "TOP 1%" ? 3.2 : text.includes("\n") ? 2.08 : 2.32, z),
       w,
       h,
       size,
@@ -419,7 +422,7 @@ export async function wealthCoaster(k, renderer, room) {
     if (s) part.scale.set(...s);
     figure.add(part);
   }
-  const [fx, fz] = at(2.75, 2.35);
+  const [fx, fz] = at(2.75, 2.75);
   figure.position.set(fx, y, fz);
   k.addMesh(figure);
   block(fx, fz, 0.4, 0.4);

@@ -196,7 +196,10 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       offPitch: ride.look ? camera.rotation.x - pose.pitch : 0,
     });
   }
-  function show(h, dollars, where) {
+  // At the top 10%, 1% and 0.1% the numbers are set large
+  function show(h, dollars, where, note = "", big = false) {
+    panel.classList.toggle("big", big);
+    $("rideNote").textContent = note;
     $("rideDollars").textContent = dollars;
     $("rideHeight").textContent = formatHeight(h);
     $("ridePlace").textContent = where;
@@ -204,7 +207,9 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
   function addMarks(at) {
     while (ride.marks.length && ride.marks[0].k <= at + 0.05) {
       const li = document.createElement("li");
-      for (const text of ride.marks.shift().cells) {
+      const { cells, own } = ride.marks.shift();
+      li.classList.toggle("own", own);
+      for (const text of cells) {
         const cell = document.createElement("span");
         cell.textContent = text;
         li.append(cell);
@@ -235,7 +240,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     easeFrom(plan.stopPose(at));
     Object.assign(ride, { phase: "hold", at });
     const stop = plan.stops[at];
-    show(stop.h, stop.money, stop.place);
+    show(stop.h, stop.money, stop.place, stop.note, stop.big);
     row.change({ lit: [0, 50, 90][at] ?? 0 });
   }
   function goHome() {

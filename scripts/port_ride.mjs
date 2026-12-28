@@ -34,6 +34,7 @@ writeFileSync(
     median: summary.median_networth,
     p90: summary.p90,
     top10Share: summary.top10_share_pct,
+    bottom50Share: summary.bottom50_share_pct,
     dollarsPerMetre: scale.dollars_per_meter,
     meanHeight: scale.mean_height_m,
     top1From: tail_modes.summits.top1.cutoff_lo,

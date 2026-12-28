@@ -83,18 +83,27 @@ export function course(data) {
   const OUT = { x: 50, z: -75 };
   const stops = [
     { h: worthAt(1) / dollarsPerMetre, money: money(worthAt(1)), place: "Percentile 1" },
-    { h: EYE, money: money(median), place: "Median" },
+    {
+      h: EYE,
+      money: money(median),
+      place: "Median",
+      note: `The bottom half hold ${Math.round(data.bottom50Share)}% of all wealth.`,
+    },
     {
       h: p90 / dollarsPerMetre,
       money: short(p90),
-      place: `90th percentile. The top 10% of families hold ${Math.round(data.top10Share)}% of all wealth.`,
+      place: "Entry to the top 10%",
+      note: `The top 10% of families hold ${Math.round(data.top10Share)}% of all wealth.`,
+      big: true,
     },
     {
       h: top1,
       money: short(worth[99]),
-      place: `Top 1% average. Split into tenths, it runs from ${short(slices[0].worth)} to ${short(slices.at(-1).worth)}.`
+      place: "Top 1% average",
+      note: `Split into tenths: ${short(slices[0].worth)} to ${short(slices.at(-1).worth)}.`,
+      big: true,
     },
-    { h: top01, money: short(slices.at(-1).worth), place: "Top 0.1% average" },
+    { h: top01, money: short(slices.at(-1).worth), place: "Top 0.1% average", big: true },
   ];
   // One shared ramp gives the two long legs the same cruise speed, so the longer
   // wait comes only from the larger dollar gap.
@@ -161,7 +170,8 @@ export function course(data) {
     return spot;
   }
   // Marks passed on each leg: percentiles on the slide, metres on the climbs.
-  // Buildings carry their published heights.
+  // Buildings carry their published heights. Each leg ends on its own stop, which
+  // the headline already shows, so that row is only for screen readers.
   const marks = [
     [
       { k: 10, name: "First bar above zero", money: money(worthAt(10)), height: "" },
@@ -183,8 +193,9 @@ export function course(data) {
       { k: top01, name: "Top 0.1% average" },
     ],
   ].map((leg) =>
-    leg.map((m) => ({
+    leg.map((m, i) => ({
       k: m.k,
+      own: i === leg.length - 1,
       cells: [m.name, m.money ?? short(dollarsAt(m.k)), m.height ?? formatHeight(m.k)],
     })),
   );
