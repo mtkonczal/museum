@@ -1012,6 +1012,7 @@ output {
   margin: 2px 0 0;
 }
 .ride-now {
+  white-space: nowrap;
   display: flex;
   align-items: baseline;
   justify-content: space-between;

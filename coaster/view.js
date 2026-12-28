@@ -1,6 +1,6 @@
 import * as T from "three";
 import { cloudNoise, dusk, skyGLSL, skyMap, skyReady } from "../architecture/sky";
-import { SUN_DAY, buildCity, hazeGLSL, toMuseumGLSL, uFogDensity } from "./city";
+import { SUN_DAY, SUN_DUSK, buildCity, hazeGLSL, toMuseumGLSL, uFogDensity } from "./city";
 export { loadCity } from "./city";
 
 // The city keeps its own axes, a quarter turn from the museum's and 31 m along
@@ -33,13 +33,14 @@ export async function cityView(renderer, environment, data, visitor, pause) {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { cloudNoise, dusk, skyMap, skyReady, altitude },
+      uniforms: { cloudNoise, dusk, skyMap, skyReady, altitude, sunDusk: { value: SUN_DUSK } },
       vertexShader: `varying vec3 direction;
  void main(){ direction=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }`,
       fragmentShader: `${skyGLSL}
  ${toMuseumGLSL}
  ${hazeGLSL}
  uniform float altitude;
+ uniform vec3 sunDusk;
  varying vec3 direction;
  void main(){
    vec3 d=normalize(direction);
@@ -48,6 +49,10 @@ export async function cityView(renderer, environment, data, visitor, pause) {
    float up=max(d.y,0.);
    vec3 clear=mix(HAZE,vec3(.36,.55,.78),smoothstep(.05,.55,up));
    col=mix(col,clear,mix(.72,1.,exp(-up*9.))*smoothstep(20.,260.,altitude)*(1.-dusk));
+   // At dusk the same haze that hides the far city climbs a little way up the sky
+   float toward=pow(max(0.,dot(normalize(d.xz+1e-4),normalize(sunDusk.xz))),3.);
+   vec3 mist=mix(vec3(.18,.20,.32),vec3(.56,.38,.36),toward);
+   col=mix(col,mist,exp(-up*16.)*.92*smoothstep(20.,260.,altitude)*dusk);
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`,

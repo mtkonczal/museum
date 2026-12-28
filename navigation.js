@@ -57,9 +57,11 @@ export function navigate(layout, camera, renderer, scene, initial) {
       keys.clear();
       drag = null;
     },
-    ashore: () => {
+    ashore: (landed) => {
       keys.clear();
+      const { x, y } = camera.rotation;
       board();
+      if (landed) camera.rotation.set(x, y, 0, "YXZ");
     },
   });
   // Stand at the platform, facing along the bars as the ride's first view does
@@ -935,6 +937,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
   wake();
   window.addEventListener("pointermove", wake);
   window.addEventListener("pointerdown", wake);
+  $("endRide").onclick = () => {
+    $("endRide").blur();
+    ride.leave();
+  };
   $("ride").onclick = () => {
     $("ride").blur();
     ride.start();

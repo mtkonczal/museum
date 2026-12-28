@@ -1,11 +1,10 @@
 // Where the ride goes and what it says, in its own metres: x across the river
-// side of the bars, z along them, h above the deck. Angles are museum yaw.
-import { bearing } from "./compass";
+// side of the bars, z along them, h above the deck. Only the slide along the
+// bars has a view of its own. From the median on, visitors look where they like.
 
 export const EYE = 1.72;
 const LANE = 6.6,
-  START = 49.5,
-  SPIRE = -49.5;
+  START = 49.5;
 const DEG = Math.PI / 180,
   FEET = 3.28084;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -37,7 +36,7 @@ export const money = (v) =>
 export const short = (v) =>
   v < 1e6 ? money(Math.round(v / 1e4) * 1e4) : `$${(v / 1e6).toFixed(1)}M`;
 
-export function course(data, museum) {
+export function course(data) {
   const { worth, median, dollarsPerMetre, slices } = data;
   const top1 = data.heights[99],
     top01 = slices.at(-1).height;
@@ -76,38 +75,21 @@ export function course(data, museum) {
     );
   };
 
-  // Views along the bars, and one over the city: down the length of Manhattan
   const BOARD = { yaw: -312 * DEG, pitch: -9 * DEG },
-    ACROSS = { yaw: -254 * DEG, pitch: -15 * DEG },
-    DOWNTOWN = { yaw: bearing(214), pitch: -21 * DEG };
-  const atSpire = (x, z) => ({
-    yaw: Math.atan2(x, z - SPIRE),
-    pitch: 20 * DEG,
-  });
-  // Down at the museum the platform has just left
-  const atMuseum = ({ x, z, h }) => {
-    const dx = museum.x - x,
-      dz = museum.z - z;
-    return {
-      yaw: Math.atan2(-dx, -dz),
-      pitch: Math.max(-80 * DEG, -Math.atan2(h + EYE - museum.h, Math.hypot(dx, dz))),
-    };
-  };
+    ACROSS = { yaw: -254 * DEG, pitch: -15 * DEG };
   // At the top 1% the platform stands 56 m off the bar, far enough to see its slices
-  const OUT = { x: 50, z: -75 },
-    SPLIT_FOV = 68;
+  const OUT = { x: 50, z: -75 };
   let startFov = 64;
-  const lens = (fov) => (innerWidth < innerHeight ? 68 : fov);
+  const rideFov = () => (innerWidth < innerHeight ? 68 : 60);
   const stops = [
-    { h: worthAt(1) / dollarsPerMetre, money: money(worthAt(1)), place: "Percentile 1", fov: () => startFov },
-    { h: EYE, money: money(median), place: "Median", fov: () => lens(60) },
+    { h: worthAt(1) / dollarsPerMetre, money: money(worthAt(1)), place: "Percentile 1" },
+    { h: EYE, money: money(median), place: "Median" },
     {
       h: top1,
       money: short(worth[99]),
-      place: `Top 1% average. Split into tenths, it runs from ${short(slices[0].worth)} to ${short(slices.at(-1).worth)}.`,
-      fov: () => lens(55),
+      place: `Top 1% average. Split into tenths, it runs from ${short(slices[0].worth)} to ${short(slices.at(-1).worth)}.`
     },
-    { h: top01, money: short(slices.at(-1).worth), place: "Top 0.1% average", fov: () => lens(55) },
+    { h: top01, money: short(slices.at(-1).worth), place: "Top 0.1% average" },
   ];
   // One shared ramp gives both long legs the same cruise speed, so the longer
   // wait comes only from the larger dollar gap.
@@ -139,40 +121,28 @@ export function course(data, museum) {
       return {
         ...trackAt(mix(1, 50, setOff(u, 0.1, 1.8))),
         ...blend(BOARD, ACROSS, smooth(0.35, 1, u)),
-        fov: mix(a.fov(), b.fov(), u),
+        fov: mix(startFov, rideFov(), u),
       };
-    const done = climbed(u * LEG[i], LEG[i]);
+    const done = climbed(u * LEG[i], LEG[i]),
+      fov = rideFov();
+    // Swing out while following the bar tops
     if (i === 1) {
-      const at = climbAt(done * climbLength),
-        x = mix(LANE, OUT.x, smooth(0, 1, u)),
-        z = at.z + (OUT.z - trackAt(100).z) * smooth(0.1, 1, u),
-        spot = { ...at, x, z };
+      const at = climbAt(done * climbLength);
       return {
-        ...spot,
-        ...blend(
-          blend(ACROSS, atMuseum(spot), smooth(0, 0.35, u)),
-          atSpire(x, z),
-          smooth(0.55, 1, u),
-        ),
-        fov: mix(a.fov(), SPLIT_FOV, smooth(0.1, 0.7, u)),
+        ...at,
+        x: mix(LANE, OUT.x, smooth(0, 1, u)),
+        z: at.z + (OUT.z - trackAt(100).z) * smooth(0.1, 1, u),
+        fov,
       };
     }
     // Drift back in beside the spire while climbing it
     const near = smooth(0.1, 0.9, u),
-      top = trackAt(100),
-      spot = {
-        x: mix(OUT.x, top.x, near),
-        z: mix(OUT.z, top.z, near),
-        h: mix(a.h, b.h, done),
-      };
+      top = trackAt(100);
     return {
-      ...spot,
-      ...blend(
-        blend(atSpire(spot.x, spot.z), atMuseum(spot), smooth(0.12, 0.42, u)),
-        DOWNTOWN,
-        smooth(0.6, 1, u),
-      ),
-      fov: mix(SPLIT_FOV, b.fov(), smooth(0.35, 1, u)),
+      x: mix(OUT.x, top.x, near),
+      z: mix(OUT.z, top.z, near),
+      h: mix(a.h, b.h, done),
+      fov,
     };
   }
   const SLIDE = 49,
@@ -185,15 +155,7 @@ export function course(data, museum) {
         : left > SLIDE
           ? { ...climbAt(left - SLIDE), part: 1 }
           : { ...trackAt(1 + left), part: 0 };
-    return {
-      ...spot,
-      ...blend(
-        blend(DOWNTOWN, atMuseum(spot), smooth(0, 0.25, u)),
-        BOARD,
-        smooth(0.62, 1, u),
-      ),
-      fov: mix(stops[3].fov(), startFov, smooth(0.2, 0.8, u)),
-    };
+    return { ...spot, fov: mix(rideFov(), startFov, smooth(0.2, 0.8, u)) };
   }
   // Marks passed on each leg: percentiles on the slide, metres on the climbs.
   // Buildings carry their published heights.

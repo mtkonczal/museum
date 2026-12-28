@@ -86,38 +86,47 @@ export function growthBacks({ box: solid }) {
     box(roof, u, 14.03, v, w, 0.06, d);
 }
 
-// The lawn between the galleries and the row of bars, laid out as a formal
-// garden so the island has something on it when seen from the ride.
-export function northGarden({ box: solid }) {
+// The open ground around the galleries, laid out as formal gardens so the
+// island has something on it when seen from the ride. Study-local metres.
+export function gardens({ box }) {
   const hedge = evening(standard(0x2f4a34, { roughness: 0.95 })),
     snow = evening(standard(0xe9eef2, { roughness: 0.95 })),
     path = evening(own(m.floor)),
     y = -0.06;
-  const box = (...args) => solid(...args);
-  const [west, east, south, north] = [9.6, 32, -30, -127];
-  const middle = (west + east) / 2;
-  box(path, middle, y + 0.02, (south + north) / 2, 3.2, 0.05, south - north);
-  const beds = 6,
-    pitch = (south - north) / beds;
-  for (let i = 0; i <= beds; i++)
-    box(path, middle, y + 0.015, south - i * pitch, east - west, 0.05, 2.4);
-  for (let i = 0; i < beds; i++) {
-    const z0 = south - i * pitch - 1.9,
-      z1 = south - (i + 1) * pitch + 1.9;
-    for (const [a, b] of [
-      [west, middle - 2.3],
-      [middle + 2.3, east],
-    ]) {
-      const wall = (x, z, w, d, h = 0.8) => {
-        box(hedge, x, y + h / 2, z, w, h, d);
-        if (WINTER) box(snow, x, y + h + 0.03, z, w * 0.94, 0.07, d * 0.94);
-      };
-      for (const x of [a, b]) wall(x, (z0 + z1) / 2, 0.7, z0 - z1);
-      for (const z of [z0, z1]) wall((a + b) / 2, z, b - a, 0.7);
-      // A clipped block at the centre of every bed
-      wall((a + b) / 2, (z0 + z1) / 2, 2.2, 2.2, 1.7);
-      for (const s of [-1, 1])
-        wall((a + b) / 2, (z0 + z1) / 2 + s * 3.6, 1, 1, 1.1);
-    }
+  const wall = (x, z, w, d, h = 0.8) => {
+    box(hedge, x, y + h / 2, z, w, h, d);
+    if (WINTER) box(snow, x, y + h + 0.03, z, w * 0.94, 0.07, d * 0.94);
+  };
+  function bed(x0, x1, z0, z1) {
+    const x = (x0 + x1) / 2,
+      z = (z0 + z1) / 2,
+      long = z1 - z0 > x1 - x0;
+    for (const e of [x0, x1]) wall(e, z, 0.7, z1 - z0);
+    for (const e of [z0, z1]) wall(x, e, x1 - x0, 0.7);
+    // Clipped blocks along the middle
+    wall(x, z, 2.2, 2.2, 1.7);
+    for (const s of [-3.6, 3.6]) wall(x + (long ? 0 : s), z + (long ? s : 0), 1, 1, 1.1);
   }
+  // Beds in a grid, with paths between and around them
+  function garden(x0, x1, z0, z1, across, along) {
+    const w = (x1 - x0) / across,
+      d = (z1 - z0) / along;
+    for (let i = 0; i <= across; i++)
+      box(path, x0 + i * w, y + 0.02, (z0 + z1) / 2, 2.4, 0.05, z1 - z0 + 2.4);
+    for (let i = 0; i <= along; i++)
+      box(path, (x0 + x1) / 2, y + 0.015, z0 + i * d, x1 - x0 + 2.4, 0.05, 2.4);
+    for (let i = 0; i < across; i++)
+      for (let j = 0; j < along; j++)
+        bed(
+          x0 + i * w + 1.9,
+          x0 + (i + 1) * w - 1.9,
+          z0 + j * d + 1.9,
+          z0 + (j + 1) * d - 1.9,
+        );
+  }
+  garden(9.6, 32, -127, -30, 2, 6); // beside the bars
+  garden(-87, -37, 4, 28, 4, 2); // south of the Employment gallery
+  // The court between Prices & Productivity and the Compensation gallery
+  box(WINTER ? snow : path, 17, -2.53, 8.4, 18.4, 4.94, 29.4);
+  garden(10, 24, -3.5, 20.5, 1, 2);
 }

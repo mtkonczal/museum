@@ -2,7 +2,7 @@ import * as T from "three";
 import { mats as m, standard, basic, canvas, ink, random, own } from "../materials";
 import { dusk } from "./sky";
 import { WINTER } from "./winter";
-import { northGarden } from "./backs";
+import { gardens } from "./backs";
 import { walkY, coaster as site } from "./walk";
 
 // The Wealth Inequality Roller Coaster: the 2025 SCF distribution at the north
@@ -214,7 +214,7 @@ export async function wealthCoaster(k, renderer, room) {
   rail([rx, south - 0.25], [rx, north + 0.2], 1);
   rail([x0, north + 0.2], [rx, north + 0.2]);
 
-  northGarden(k);
+  gardens(k);
 
   // Bars. No cast shadows: the pole's would reach the Water Court, whose
   // lighting is baked without it.
@@ -249,6 +249,9 @@ export async function wealthCoaster(k, renderer, room) {
       ...tealMaps,
       bumpScale: 0.018,
       color: 0x2899a8,
+      // The museum's sun barely catches the side the ride looks at
+      emissive: 0x0f6470,
+      emissiveIntensity: 0.55,
       metalness: 0.34,
       roughness: 0.56,
     }),
@@ -269,7 +272,8 @@ export async function wealthCoaster(k, renderer, room) {
     [brass, 6],
   ]) {
     const mesh = new T.InstancedMesh(cube, material, count);
-    mesh.receiveShadow = true;
+    // The museum's shadow map does not reach up the tall ones
+    mesh.receiveShadow = ![teal, pole, brass].includes(material);
     mesh.frustumCulled = false;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     meshes.set(material, mesh);

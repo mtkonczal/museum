@@ -10,6 +10,7 @@ import { profile } from "./profile";
 const $ = (id) => document.getElementById(id);
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 const RISE = 4.2, // seconds, plus easing at both ends
+  FADE = 500, // ms
   AWAY = 30000; // ms before the city's memory is freed
 
 export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
@@ -17,13 +18,10 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     { data } = row,
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const origin = { x: study.x + site.x, z: study.z + site.z };
-  const { LANE, START, ...plan } = course(data, {
-    x: 6 - origin.x,
-    z: -4 - origin.z,
-    h: 3 - walkY,
-  });
+  const { LANE, START, ...plan } = course(data);
   const button = $("ride"),
     label = $("rideAction"),
+    end = $("endRide"),
     panel = $("ridePanel"),
     list = $("rideMarks"),
     veil = document.createElement("canvas");
@@ -146,7 +144,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     veil.hidden = false;
     fading?.cancel();
     fading = veil.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 650,
+      duration: FADE,
       easing: "ease-in-out",
     });
     fading.onfinish = () => (veil.hidden = true);
@@ -193,11 +191,10 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
   function easeFrom(pose) {
     Object.assign(ride, {
       t: 0,
-      look: true,
       fromX: camera.position.x - origin.x - pose.x,
       fromZ: camera.position.z - origin.z - pose.z,
-      offYaw: wrap(camera.rotation.y - pose.yaw),
-      offPitch: camera.rotation.x - pose.pitch,
+      offYaw: ride.look ? wrap(camera.rotation.y - pose.yaw) : 0,
+      offPitch: ride.look ? camera.rotation.x - pose.pitch : 0,
       offFov: camera.fov - pose.fov,
     });
   }
@@ -234,8 +231,8 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
   function arrive() {
     if (!ride) return;
     const at = ride.leg + 1;
-    ride.look = true;
     place(plan.legPose(ride.leg, 1));
+    ride.look = false; // The view is the visitor's from here on
     addMarks(Infinity);
     easeFrom(plan.stopPose(at));
     Object.assign(ride, { phase: "hold", at });
@@ -266,18 +263,22 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       showCity(true);
       if (ride?.phase !== "board") return;
       // From anywhere on the deck, walk to the platform first
-      const x = camera.position.x - origin.x,
-        z = camera.position.z - origin.z,
-        far = Math.hypot(x - LANE, z - START);
-      if (far < 3 || reduced.matches) depart(0);
-      else
-        Object.assign(ride, {
-          phase: "walk",
-          t: 0,
-          at: [x, z],
-          dur: clamp(far / 28, 0.9, 3.4),
-        });
+      ride.t = 0;
     });
+  }
+  // Once the city has faded in
+  function setOff() {
+    const x = camera.position.x - origin.x,
+      z = camera.position.z - origin.z,
+      far = Math.hypot(x - LANE, z - START);
+    if (far < 3 || reduced.matches) depart(0);
+    else
+      Object.assign(ride, {
+        phase: "walk",
+        t: 0,
+        at: [x, z],
+        dur: clamp(far / 28, 0.9, 3.4),
+      });
   }
   // E, the button or a tap: on to the next stop, or skip ahead to it
   function next() {
@@ -289,8 +290,9 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     else if (ride.phase === "return") leave();
     else if (ride.phase === "hold") ride.at === 3 ? goHome() : depart(ride.at);
   }
-  // Back on the deck. The end of the return is already there, so nothing jumps.
-  function leave() {
+  // Back on the deck. After the full return the visitor is already there and
+  // keeps their view; leaving early puts them at the platform.
+  function leave(landed = false) {
     if (!ride || ride.phase === "leaving") return;
     ride.phase = "leaving";
     dissolve(() => {
@@ -300,13 +302,15 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       panel.hidden = true;
       delete document.body.dataset.riding;
       showCity(false);
-      ashore();
+      ashore(landed);
     });
   }
   function step(dt) {
     ride.t += dt;
     const ease = 1 - smooth(0, 0.8, ride.t);
-    if (ride.phase === "walk") {
+    if (ride.phase === "board") {
+      if (!swap && view && ride.t > FADE / 1000) setOff();
+    } else if (ride.phase === "walk") {
       const u = Math.min(1, ride.t / ride.dur),
         e = smooth(0, 1, u),
         [x, z] = ride.at;
@@ -323,9 +327,8 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     } else if (ride.phase === "return") {
       const u = ride.t / plan.RETURN;
       if (u >= 1) {
-        ride.look = true;
         place(plan.returnPose(1));
-        return leave();
+        return leave(true);
       }
       const pose = plan.returnPose(u);
       if (pose.part < 2) row.change({ split: false });
@@ -371,7 +374,8 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
         // The gate opens at the deck's edge and lets go three metres before it
         inside = deck || (inside && v < site.gate + 3 && u > 36);
         onDeck = deck;
-        if (document.querySelector("dialog[open]")) wanted = false;
+        // Stepping off the deck, the map or DOOM mode calls off a waiting ride
+        if (!deck || document.querySelector("dialog[open]")) wanted = false;
         if (inside) {
           awaySince = 0;
           if (!profile.mobile && !failed && !city) download();
@@ -390,6 +394,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       // No boarding until the row is all the way up
       const hide = !ride && !(deck && row.rise === 1);
       if (button.hidden !== hide) button.hidden = hide;
+      if (end.hidden === !!ride) end.hidden = !ride;
       const text = caption();
       if (label.textContent !== text) label.textContent = text;
     },
