@@ -476,52 +476,65 @@ export async function wealthCoaster(k, renderer, room) {
   k.label("Wealth Inequality", 41.85, 2.3, -18.29, 3.0, 0.36, 0, "#35291f");
   k.label("Roller Coaster   →", 41.85, 1.84, -18.29, 3.0, 0.36, 0, "#35291f");
   const w = 2.0,
-    h = 0.98,
-    ctx = canvas(1024, Math.round((1024 * h) / w));
+    h = 1.06,
+    tall = Math.round((1024 * h) / w),
+    ctx = canvas(2048, tall * 2);
+  ctx.scale(2, 2);
   ctx.fillStyle = "#1f2326";
-  ctx.fillRect(0, 0, 1024, ctx.canvas.height);
+  ctx.fillRect(0, 0, 1024, tall);
   ctx.strokeStyle = "#c49a53";
   ctx.lineWidth = 4;
-  ctx.strokeRect(18, 18, 988, ctx.canvas.height - 36);
+  ctx.strokeRect(18, 18, 988, tall - 36);
   ctx.textBaseline = "top";
   ctx.fillStyle = "#f4ebda";
-  ctx.font = "600 44px Georgia, serif";
-  ctx.fillText("The Wealth Inequality Roller Coaster", 56, 56, 912);
-  ctx.fillStyle = "#d9d2c5";
-  ctx.font = "400 29px Helvetica, Arial, sans-serif";
-  let line = 140;
-  for (const paragraph of [
-    "U.S. families lined up by net worth in 2025, from most in debt to richest. Each bar is one percent of them.",
-    "The median family has $215,874. Its bar is as tall as an adult, 5 ft 8 in.",
-    "On that scale the top 1% average, $38.6 million, stands 1,009 feet tall.",
-    "Source: Federal Reserve, 2025 Survey of Consumer Finances. Excludes the Forbes 400.",
+  ctx.font = "600 50px Georgia, serif";
+  ctx.fillText("The Wealth Inequality Roller Coaster", 48, 48, 928);
+  ctx.fillStyle = "#e5dfd3";
+  let line = 128;
+  for (const [size, paragraph] of [
+    [36, "U.S. families lined up by net worth in 2025, from most in debt to richest. Each bar is one percent of them."],
+    [36, "The median family has $215,874. Its bar is as tall as an adult, 5 ft 8 in."],
+    [36, "On that scale the top 1% average, $38.6 million, stands 1,009 feet tall."],
+    [23, "Source: Federal Reserve, 2025 Survey of Consumer Finances. Excludes the Forbes 400."],
   ]) {
+    ctx.font = `400 ${size}px Helvetica, Arial, sans-serif`;
     let text = "";
     for (const word of paragraph.split(" ")) {
-      if (ctx.measureText(text + word).width > 912) {
-        ctx.fillText(text, 56, line);
-        line += 37;
+      if (ctx.measureText(text + word).width > 928) {
+        ctx.fillText(text, 48, line);
+        line += size * 1.2;
         text = "";
       }
       text += word + " ";
     }
-    ctx.fillText(text, 56, line);
-    line += 52;
+    ctx.fillText(text, 48, line);
+    line += size * 1.2 + 14;
   }
-  const sx = 40.6,
-    sz = -20.9;
-  box(basalt, sx, y + 0.45, sz, 0.8, 0.9, 0.24);
-  box(basalt, sx, y + 1.15, sz, w + 0.08, h + 0.08, 0.08, 0, -0.32);
-  box(m.bronze, sx, y + 1.15, sz - 0.03, w + 0.12, h + 0.12, 0.04, 0, -0.32);
-  plane(
+  // Turned to face visitors coming through the gate, clear of the ride's lane
+  const stand = new T.Group();
+  for (const [material, sw, sh, sd, dy, dz, tilt] of [
+    [basalt, 0.8, 0.9, 0.24, 0.45, 0, 0],
+    [basalt, w + 0.08, h + 0.08, 0.08, 1.19, 0, -0.32],
+    [m.bronze, w + 0.12, h + 0.12, 0.04, 1.19, -0.03, -0.32],
+  ]) {
+    const part = new T.Mesh(cube, material);
+    part.scale.set(sw, sh, sd);
+    part.position.set(0, dy, dz);
+    part.rotation.x = tilt;
+    part.castShadow = part.receiveShadow = true;
+    stand.add(part);
+  }
+  const notes = new T.Mesh(
+    new T.PlaneGeometry(w, h),
     basic(0xffffff, { map: ink(ctx, renderer), toneMapped: false }),
-    sx,
-    y + 1.15 + Math.sin(0.32) * 0.045,
-    sz + Math.cos(0.32) * 0.045,
-    w,
-    h,
-    0,
-    -0.32,
   );
-  block(sx, sz, 2.1, 0.7);
+  notes.position.set(0, 1.19 + Math.sin(0.32) * 0.045, Math.cos(0.32) * 0.045);
+  notes.rotation.x = -0.32;
+  stand.add(notes);
+  stand.name = "coasterNotes";
+  const [sx, sz, turn] = [41.65, -23.6, 0.82];
+  stand.position.set(sx, y, sz);
+  stand.rotation.y = turn;
+  k.addMesh(stand);
+  block(sx, sz, 1.8, 1.8);
 }
