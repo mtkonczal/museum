@@ -83,6 +83,7 @@ The individual importers it uses, for changing what hangs where:
 - **Real GDP bronze wall:** `python3 scripts/update_release.py` writes it from the BEA run behind the pinned GDP edition and archives the input in `history/<retrieval date>/A191RX.csv`.
 - **Unemployment and CPI bronze walls (`UNRATE`, `CPIAUCNS`):** Rebuild offline from archived FRED vintages with `python3 scripts/history.py --vintage YYYY-MM-DD`, or fetch a fresh archive with `--download`.
 - **Skyline:** `public/skyline.json` holds the buildings and shorelines a visitor can see from the river, packed by `scripts/skyline.py` from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue) and drawn by `architecture/river.js`. Wall colors are illustrative. Rendering approach inspired by [Ride a bike through New York](https://bikenyc.netlify.app/).
+- **Wealth prototype:** `public/wealth/` is a built copy of the 2025 Survey of Consumer Finances prototype, served at `/wealth/`. Nothing in the museum links to it and it asks search engines not to index it.
 
 The room importers read from a sibling `../working_questions` checkout (pass `--source PATH` if located elsewhere), verify `SHA256SUMS`, and require Python 3, Playwright, Pillow, and local Chrome.
 
