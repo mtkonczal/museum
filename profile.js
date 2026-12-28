@@ -21,7 +21,7 @@ export const profile = {
   maxPixelRatio: mobile ? 1.25 : 1.6,
   maxPixels: mobile ? 1_200_000 : 2_400_000,
   shadowMapSize: mobile ? 1024 : 4096,
-  cityShadowSize: mobile ? 1024 : 2048,
+  cityShadowSize: mobile ? 1024 : 4096,
   surfaceSize: mobile ? 512 : 1024,
   maxAnisotropy: mobile ? 4 : Infinity,
   maxTextureDim: mobile ? 1536 : Infinity,

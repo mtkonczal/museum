@@ -64,7 +64,7 @@ zombies.js          Lazy-loaded DOOM mode
 studio.html / .js   Standalone studio viewer for inspecting 3D sculptures
 architecture/       Three.js geometry for rooms, halls, court, riverfront, skyline, and sculptures
 curation/           Room mount assignments and release pins (gdp.json, jobs.json, rooms.json)
-public/             Static GLB shells, lightmaps, textures, midtown.json, manifest.json, exhibits/
+public/             Static GLB shells, lightmaps, textures, skyline.json, manifest.json, exhibits/
 scripts/            Data importers, Blender bake pipeline, and Playwright visual QA scripts
 ```
 
@@ -82,7 +82,7 @@ The individual importers it uses, for changing what hangs where:
 - **GDP (`#gdp`):** Edit `curation/gdp.json` and run `python3 scripts/import_gdp.py` (or `--rehang` to reorder existing mounts without re-exporting).
 - **Real GDP bronze wall:** `python3 scripts/update_release.py` writes it from the BEA run behind the pinned GDP edition and archives the input in `history/<retrieval date>/A191RX.csv`.
 - **Unemployment and CPI bronze walls (`UNRATE`, `CPIAUCNS`):** Rebuild offline from archived FRED vintages with `python3 scripts/history.py --vintage YYYY-MM-DD`, or fetch a fresh archive with `--download`.
-- **Midtown skyline:** `public/midtown.json` is packed from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue) and rendered client-side by `architecture/river.js`. Refresh it with `python3 scripts/river_buildings.py`.
+- **Skyline:** `public/skyline.json` holds the buildings and shorelines a visitor can see from the river, packed by `scripts/skyline.py` from [NYC Open Data building footprints](https://data.cityofnewyork.us/resource/5zhs-2jue) and drawn by `architecture/river.js`. Wall colors are illustrative. Rendering approach inspired by [Ride a bike through New York](https://bikenyc.netlify.app/).
 
 The room importers read from a sibling `../working_questions` checkout (pass `--source PATH` if located elsewhere), verify `SHA256SUMS`, and require Python 3, Playwright, Pillow, and local Chrome.
 

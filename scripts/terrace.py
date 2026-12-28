@@ -54,7 +54,7 @@ with sync_playwright() as p:
             p95:a[Math.floor(a.length*.95)],max:a.at(-1)};
     }"""), flush=True)
     assets=page.evaluate("performance.getEntriesByType('resource').map(r=>r.name)")
-    assert any(url.endswith('/midtown.json') for url in assets)
+    assert any(url.endswith('/skyline.json') for url in assets)
     assert not any(url.endswith('/lake-horizon.png') for url in assets)
     shot('terrace')
     assert page.inner_text('#where')=='River Terrace'
