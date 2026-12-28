@@ -1,22 +1,14 @@
 import * as T from "three";
-import { mats as m, standard, basic, canvas, ink, random } from "../materials";
+import { mats as m, standard, basic, canvas, ink, random, own } from "../materials";
 import { dusk } from "./sky";
 import { WINTER } from "./winter";
+import { northGarden } from "./backs";
 import { walkY, coaster as site } from "./walk";
 
 // The Wealth Inequality Roller Coaster: the 2025 SCF distribution at the north
 // end of the River Walk. Bars stand exactly where the ride (public/wealth/) has
 // them, offset by site.x and site.z, so the view carries over when it starts.
 const at = (x, z) => [site.x + x, site.z + z];
-
-// The baked shells replace every stone, floor and cement box they find in this
-// room. These copies are new, so they stay.
-function own(source) {
-  const copy = source.clone();
-  copy.onBeforeCompile = source.onBeforeCompile;
-  copy.customProgramCacheKey = source.customProgramCacheKey;
-  return copy;
-}
 
 // The baked walk still has the kerb that used to close its north end. Sink it.
 export function openWalkEnd(model, room) {
@@ -122,7 +114,8 @@ const row = { value: new T.Vector3() };
 export async function wealthCoaster(k, renderer, room) {
   const response = await fetch("./wealth/bars.json");
   if (!response.ok) throw Error("Unable to load the wealth bars");
-  const { heights, negatives } = await response.json();
+  const data = await response.json(),
+    { heights, negatives, slices } = data;
   const { box, block, plane, rod } = k;
   row.value.set(room.x + site.x, walkY, room.z + site.gate);
   const floor = outdoors(own(m.floor)),
@@ -221,6 +214,8 @@ export async function wealthCoaster(k, renderer, room) {
   rail([rx, south - 0.25], [rx, north + 0.2], 1);
   rail([x0, north + 0.2], [rx, north + 0.2]);
 
+  northGarden(k);
+
   // Bars. No cast shadows: the pole's would reach the Water Court, whose
   // lighting is baked without it.
   const cube = new T.BoxGeometry();
@@ -261,51 +256,103 @@ export async function wealthCoaster(k, renderer, room) {
   const brass = outdoors(
     standard(0xc49a53, { metalness: 0.76, roughness: 0.31 }),
   );
-  const o = new T.Object3D();
-  function bars(material, list) {
-    const mesh = new T.InstancedMesh(cube, material, list.length);
-    list.forEach(([x, cy, z, w, h, d], i) => {
+  // Everything that moves is drawn from one state: how far the row has risen,
+  // whether the top 1% is split into tenths, and which bar is lit.
+  const o = new T.Object3D(),
+    meshes = new Map();
+  for (const [material, count] of [
+    [amber, negatives],
+    [basalt, negatives],
+    [steel, 90 - negatives],
+    [teal, 9],
+    [pole, 10],
+    [brass, 6],
+  ]) {
+    const mesh = new T.InstancedMesh(cube, material, count);
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    meshes.set(material, mesh);
+    k.addMesh(mesh);
+  }
+  const gold = new T.Mesh(
+    cube,
+    outdoors(standard(0xe0a81e, { metalness: 0.35, roughness: 0.42 })),
+  );
+  gold.visible = false;
+  k.addMesh(gold);
+  // The rise runs along the row from the gate, and the top 1% comes up last
+  const spread = 0.8;
+  const risen = (p, rise) =>
+    T.MathUtils.smoothstep(rise * (1 + spread) - (spread * p) / 100, 0, 1);
+  const state = { rise: 0, split: false, lit: 0 };
+  function lay() {
+    const used = new Map();
+    const put = (material, x, cy, z, w, h, d) => {
+      const n = used.get(material) ?? 0;
+      used.set(material, n + 1);
       o.position.set(x, cy, z);
       o.scale.set(w, h, d);
       o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
+      meshes.get(material).setMatrixAt(n, o.matrix);
+    };
+    heights.forEach((full, i) => {
+      const p = i + 1;
+      if (p === 100) return;
+      const [x, z] = at(0, 50.5 - p),
+        up = risen(p, state.rise),
+        size = Math.max(0.014, Math.abs(full) * up);
+      if (p <= negatives) {
+        const plinth = depth - size - 0.05;
+        put(amber, x, y - size - 0.025, z, 2.6, 0.05, 0.9);
+        put(basalt, x, y - depth + plinth / 2, z, 2.6, plinth, 0.9);
+      } else {
+        put(p >= 91 ? teal : steel, x, y + size / 2, z, 2.6, size, 0.9);
+      }
+      if (p === 50) put(brass, x, y + size + 0.0225, z, 2.63, 0.045, 0.93);
     });
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    k.addMesh(mesh);
+    const up = risen(100, state.rise),
+      tail = state.split
+        ? slices.map((s, i) => [-49.05 - i * 0.1, 0.088, s.height])
+        : [[-49.5, 0.9, heights[99]]];
+    for (const [z, d, h] of tail) {
+      const size = Math.max(0.014, h * up);
+      put(pole, site.x, y + size / 2, site.z + z, 2.6, size, d);
+    }
+    // Brass edges and cap on the tallest
+    const [tz, td, th] = tail.at(-1),
+      size = Math.max(0.014, th * up),
+      edge = Math.max(0.03, Math.min(0.06, td * 0.18)),
+      cap = Math.max(0.03, Math.max(0.32, th * 0.0012) * up);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        put(
+          brass,
+          site.x + sx * 1.305,
+          y + size / 2,
+          site.z + tz + sz * (td / 2 + edge * 0.3),
+          edge,
+          size,
+          edge,
+        );
+    put(brass, site.x, y + size, site.z + tz, 2.68, cap, Math.max(td + 0.06, 0.14));
+    for (const [material, mesh] of meshes) {
+      mesh.count = used.get(material);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    const p = state.lit;
+    gold.visible = p >= 1 && p <= 99;
+    if (gold.visible) {
+      const h = Math.max(0.014, Math.abs(heights[p - 1]));
+      gold.scale.set(2.62, p <= negatives ? 0.06 : h + 0.01, 0.92);
+      gold.position.set(
+        site.x,
+        p <= negatives ? y - h - 0.025 : y + h / 2,
+        site.z + 50.5 - p,
+      );
+    }
   }
-  const groups = new Map([
-    [amber, []],
-    [steel, []],
-    [teal, []],
-    [pole, []],
-    [brass, []],
-    [basalt, []],
-  ]);
-  heights.forEach((h, i) => {
-    const p = i + 1,
-      [x, z] = at(0, 50.5 - p),
-      size = Math.max(0.014, Math.abs(h));
-    if (p <= negatives) {
-      groups.get(amber).push([x, y - size - 0.025, z, 2.6, 0.05, 0.9]);
-      const plinth = depth - size - 0.05;
-      groups.get(basalt).push([x, y - depth + plinth / 2, z, 2.6, plinth, 0.9]);
-    } else
-      groups
-        .get(p === 100 ? pole : p >= 91 ? teal : steel)
-        .push([x, y + size / 2, z, 2.6, size, 0.9]);
-    if (p === 50)
-      groups.get(brass).push([x, y + size + 0.0225, z, 2.63, 0.045, 0.93]);
-  });
-  const [px, pz] = at(0, -49.5),
-    top = heights[99];
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      groups
-        .get(brass)
-        .push([px + sx * 1.305, y + top / 2, pz + sz * 0.468, 0.06, top, 0.06]);
-  groups.get(brass).push([px, y + top, pz, 2.68, 0.37, 0.96]);
-  for (const [material, list] of groups) bars(material, list);
+  lay();
   block(site.x, site.z, 4.1, 101);
 
   // Percentile markers, read from the walking side
@@ -374,15 +421,38 @@ export async function wealthCoaster(k, renderer, room) {
   block(fx, fz, 0.4, 0.4);
 
   // Boarding platform: open glass with a brass edge, as on the ride
-  const [bx, bz] = at(site.lane, site.start);
-  box(m.glass, bx, y + 0.03, bz, 3, 0.04, 3);
-  for (const [w, d, dx, dz] of [
-    [0.05, 3.05, -1.5, 0],
-    [0.05, 3.05, 1.5, 0],
-    [3.05, 0.05, 0, -1.5],
-    [3.05, 0.05, 0, 1.5],
-  ])
-    box(m.brass, bx + dx, y + 0.03, bz + dz, w, 0.06, d);
+  const platform = new T.Group();
+  for (const [material, w, h, d, dx, dy, dz] of [
+    [m.glass, 3, 0.04, 3, 0, 0, 0],
+    [m.brass, 0.05, 0.06, 3.05, -1.5, 0, 0],
+    [m.brass, 0.05, 0.06, 3.05, 1.5, 0, 0],
+    [m.brass, 3.05, 0.06, 0.05, 0, 0, -1.5],
+    [m.brass, 3.05, 0.06, 0.05, 0, 0, 1.5],
+  ]) {
+    const part = new T.Mesh(cube, material);
+    part.scale.set(w, h, d);
+    part.position.set(dx, dy, dz);
+    platform.add(part);
+  }
+  k.addMesh(platform);
+
+  // What the ride moves. Positions are in the ride's own metres.
+  function change(next) {
+    if (Object.keys(next).every((key) => state[key] === next[key])) return;
+    Object.assign(state, next);
+    lay();
+  }
+  room.coaster = {
+    data,
+    change,
+    get rise() {
+      return state.rise;
+    },
+    movePlatform(x, h, z) {
+      platform.position.set(site.x + x, y + 0.03 + h, site.z + z);
+    },
+  };
+  room.coaster.movePlatform(site.lane, 0, site.start);
 
   // Stone piers at the gate, where the old end kerb met the wall and the rail
   box(stone, 43.68, y + 0.55, -18.5, 0.34, 1.1, 0.56);

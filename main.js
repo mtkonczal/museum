@@ -231,10 +231,13 @@ async function open() {
     light.color.setHex(0xffc98a);
   });
   scene.add(...spare);
+  // The ride draws the whole city and its sky in place of the painted-in one
+  rooms.find((r) => r.id === "study").scenery.push(sky);
   const step = navigate(layout, camera, renderer, scene, initial);
+  const { ride } = step;
   // Development probes for geometry checks; absent from the static build.
   if (import.meta.env.DEV)
-    window.__museum = { scene, camera, rooms, T, renderer };
+    window.__museum = { scene, camera, rooms, T, renderer, ride };
   let evening = new URLSearchParams(location.search).has("dusk");
   const duskButton = document.querySelector("#dusk");
   const label = () =>
@@ -273,12 +276,7 @@ async function open() {
     label();
     duskButton.blur();
   };
-  // The visitor may have switched between day and dusk on the ride
-  window.addEventListener("ride-over", (e) => {
-    if (e.detail.dusk !== evening && !duskButton.disabled) duskButton.onclick();
-  });
   window.addEventListener("keydown", (e) => {
-    if (document.body.dataset.riding) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if (document.querySelector("dialog[open]")) return;
     if (e.key.toLowerCase() === "n" && !duskButton.hidden) duskButton.onclick();
@@ -328,13 +326,8 @@ async function open() {
   });
   function draw(now) {
     if (contextLost) return;
-    // The ride covers the whole page and has its own renderer
-    if (document.body.dataset.riding === "true") {
-      last = now;
-      rafId = requestAnimationFrame(draw);
-      return;
-    }
-    const r = step(Math.min(0.06, (now - last) / 1000));
+    const dt = Math.min(0.06, (now - last) / 1000);
+    const r = step(dt);
     if (document.body.dataset.ready) {
       for (const room of rooms) {
         const [u, v] = room.local(camera.position.x, camera.position.z);
@@ -378,7 +371,7 @@ async function open() {
     const targetFov = document.body.classList.contains("viewing")
       ? camera.userData.viewFov
       : baseFov();
-    if (Math.abs(targetFov - camera.fov) > 0.01) {
+    if (!ride.riding && Math.abs(targetFov - camera.fov) > 0.01) {
       camera.fov +=
         (targetFov - camera.fov) *
         (last === now ? 1 : 1 - Math.exp((-8 * (now - last)) / 1000));
@@ -445,7 +438,15 @@ async function open() {
     courtLights.update(animT, vh);
     courtTree.update(animT, vh);
     rooms.find((room) => room.id === "gdp")?.holidayLights?.update(animT, vh);
-    renderer.render(scene, camera);
+    if (ride.view) {
+      // City first, then the museum into the same picture
+      ride.view.update(camera, animT, dt);
+      renderer.render(ride.view.scene, ride.view.camera);
+      renderer.autoClear = false;
+      renderer.render(scene, camera);
+      renderer.autoClear = true;
+    } else renderer.render(scene, camera);
+    ride.rendered();
     if (document.body.dataset.ready && !document.hidden && !contextLost)
       rafId = requestAnimationFrame(draw);
   }

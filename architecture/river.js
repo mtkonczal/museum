@@ -963,7 +963,9 @@ function river(parent) {
   water.layers.set(exteriorLayer + 1);
   water.raycast = () => {};
   parent.add(water);
-  return (t) => (mat.uniforms.time.value = t);
+  const move = (t) => (mat.uniforms.time.value = t);
+  move.water = water;
+  return move;
 }
 
 // ---------------------------------------------------------------------------
@@ -1801,6 +1803,8 @@ export async function waterfront(room, renderer) {
   move.boat.traverse((o) => o.isMesh && boat.push(o));
   bakeShadows(renderer, distant, [...boat, trees]);
   const ripple = river(group);
+  // The ride draws the whole city in place of these
+  room.scenery = [distant, ripple.water];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   room.animate = (t) => {
     const time = reduced.matches ? 0 : t;

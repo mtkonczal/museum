@@ -9,6 +9,7 @@ import { mats as m, loader, basic, standard, random } from "../materials";
 import { exhibit } from "../charts";
 import { atriumMaterials, litShell, finishes, stairStone } from "./atrium";
 import { special } from "./special";
+import { growthBacks } from "./backs";
 import { modernHall, concourse, ceiling } from "./halls";
 import { dusk } from "./sky.js";
 import { createGdpHolidayLights } from "./winter.js";
@@ -253,6 +254,7 @@ export async function build(r, renderer, layout, deferLegacy = false) {
   await Promise.all(faces);
   if (pbr) {
     finishes(k, r, pbr);
+    growthBacks(k);
     const [{ installGDP }, { installPceInflationWall }] = await Promise.all([
       import("./history.js"),
       import("./pce-wall.js"),

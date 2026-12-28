@@ -80,7 +80,8 @@ export function kit(group, renderer, r) {
       const o = new T.InstancedMesh(geo, mat, arr.length);
       arr.forEach((a, i) => o.setMatrixAt(i, a));
       if (seats) o.userData.seats = seats;
-      o.castShadow = !mat.transparent && !mat.isMeshBasicMaterial;
+      o.castShadow =
+        !mat.transparent && !mat.isMeshBasicMaterial && !mat.userData.noShadow;
       o.receiveShadow = true;
       group.add(o);
     }

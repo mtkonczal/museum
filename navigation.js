@@ -45,25 +45,22 @@ export function navigate(layout, camera, renderer, scene, initial) {
     return outside() && onCoaster(...study.local(pos.x, pos.z));
   }
   const ride = createRide({
+    study,
+    camera,
+    scene,
+    renderer,
     aboard: () => {
       closeLocationMenu();
       closeHelpPanel();
       dismissMoveHint();
-      if (document.pointerLockElement) document.exitPointerLock();
       stand();
       keys.clear();
       drag = null;
-      const [u, v] = study.local(pos.x, pos.z);
-      return {
-        x: u - coaster.x,
-        y: pos.y - walkY,
-        z: v - coaster.z,
-        yaw: camera.rotation.y,
-        pitch: camera.rotation.x,
-        fov: camera.fov,
-      };
     },
-    ashore: () => board(),
+    ashore: () => {
+      keys.clear();
+      board();
+    },
   });
   // Stand at the platform, facing along the bars as the ride's first view does
   function board() {
@@ -159,9 +156,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
   const [p, t] = arrive(initial);
   pos.set(p[0], 1.72 + p[2], p[1]);
   camera.lookAt(t);
-  // Phones come back from the ride through this link
+  // A link straight to the ride
   if (new URLSearchParams(location.search).get("at") === "wealth") board();
   window.addEventListener("hashchange", () => {
+    if (ride.riding) return;
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
     closeLocationMenu();
@@ -861,6 +859,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
       if (e.movementX || e.movementY) {
         dismissMoveHint();
         stop();
+        ride.takeLook();
       }
       const ySign = invertY ? -1 : 1;
       camera.rotation.y -= e.movementX * 0.0022;
@@ -941,9 +940,20 @@ export function navigate(layout, camera, renderer, scene, initial) {
     ride.start();
   };
   window.onkeydown = (e) => {
-    if (ride.riding) return;
     wake();
     const k = e.key.toLowerCase();
+    if (ride.riding) {
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]"))
+        return;
+      if (k.startsWith("arrow")) {
+        e.preventDefault();
+        ride.takeLook();
+        keys.add(k);
+      } else if (e.repeat) return;
+      else if (k === "e") ride.start();
+      else if (k === "escape") ride.leave();
+      return;
+    }
     if (!document.body.dataset.ready || (k === "m" && e.repeat)) return;
     if (document.querySelector("dialog[open]")) {
       if (k === "m") {
@@ -1095,6 +1105,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     drag.x = e.clientX;
     drag.y = e.clientY;
     drag.moved = true;
+    ride.takeLook();
   };
   canvas.onpointercancel = (e) => {
     if (drag && e.pointerId === drag.id) drag = null;
@@ -1112,7 +1123,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (!drag || e.pointerId !== drag.id) return;
     const moved = drag.moved;
     drag = null;
-    if (moved) return;
+    if (moved || ride.riding) return;
     const ray = new T.Raycaster();
     ray.setFromCamera(
       {
@@ -1149,7 +1160,23 @@ export function navigate(layout, camera, renderer, scene, initial) {
   }
   let turn = 0,
     tilt = 0;
-  return (dt) => {
+  function look(dt) {
+    const pressed = (k) => Number(keys.has(k)),
+      gain = 1 - Math.exp(-14 * dt);
+    turn += ((pressed("arrowleft") - pressed("arrowright")) * 1.72 - turn) * gain;
+    tilt += ((pressed("arrowup") - pressed("arrowdown")) * 1.15 - tilt) * gain;
+    camera.rotation.y += turn * dt;
+    camera.rotation.x = T.MathUtils.clamp(camera.rotation.x + tilt * dt, -1.48, 1.48);
+  }
+  const step = (dt) => {
+    if (ride.riding) {
+      look(dt);
+      ride.update(dt, {});
+      if (locationLabel.textContent !== "On the ride")
+        locationLabel.textContent = "On the ride";
+      here = study;
+      return here;
+    }
     // Navigate from the clear floor in front of the bench. Apply the
     // seated eye offset only for rendering so paths never start in stone.
     pos.y += offset * 0.5;
@@ -1284,7 +1311,13 @@ export function navigate(layout, camera, renderer, scene, initial) {
             : "   ·   Read chart");
       if ($("read").textContent !== text) $("read").textContent = text;
     }
-    ride.update(!!document.body.dataset.ready && byCoaster() && !zombies?.active, route.length > 0 || keys.size > 0 || !!drag);
+    const [u, v] = study.local(pos.x, pos.z);
+    ride.update(dt, {
+      deck: !!document.body.dataset.ready && byCoaster() && !zombies?.active,
+      u,
+      v,
+      busy: route.length > 0 || keys.size > 0 || !!drag,
+    });
     if ($("map").open)
       $("you").setAttribute(
         "transform",
@@ -1299,4 +1332,6 @@ export function navigate(layout, camera, renderer, scene, initial) {
     zombies?.update(dt);
     return here;
   };
+  step.ride = ride;
+  return step;
 }

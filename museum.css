@@ -980,23 +980,85 @@ output {
   }
 }
 
-#rideFrame {
-  position: fixed;
+#rideVeil {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-  z-index: 8;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.45s,
-    visibility 0s 0.45s;
+  pointer-events: none;
 }
-#rideFrame.shown {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.45s;
+#rideVeil[hidden] {
+  display: none;
+}
+#ridePanel {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  width: 326px;
+  max-width: calc(100vw - 28px);
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #16191d;
+  box-shadow: 0 2px 18px rgba(36, 19, 3, 0.12);
+  font: 14px Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 5;
+}
+#ridePanel[hidden] {
+  display: none;
+}
+#ridePanel p {
+  margin: 2px 0 0;
+}
+.ride-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+#rideDollars {
+  font: 600 40px/1.1 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#rideHeight {
+  font-size: 18px;
+}
+#rideMarks {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 5px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+#rideMarks:empty {
+  display: none;
+}
+#rideMarks li {
+  display: contents;
+}
+#rideMarks span:not(:first-child) {
+  text-align: right;
+}
+#ridePanel #rideHint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #4e5c5e;
+}
+/* On the ride only the ride's own controls, the look controls and Dusk remain */
+[data-riding] :is(#helpWrap, #mapButton, #zombiesButton, #locationPicker, #view, #sit) {
+  display: none;
+}
+@media (max-width: 640px) {
+  #ridePanel {
+    top: 10px;
+    left: 10px;
+    padding: 10px 12px;
+  }
+  #rideDollars {
+    font-size: 32px;
+  }
 }
 #ride {
   background: #0f5c66;
@@ -1009,12 +1071,6 @@ output {
 }
 #ride kbd {
   border-color: #ffffffa0;
-}
-@media (prefers-reduced-motion: reduce) {
-  #rideFrame,
-  #rideFrame.shown {
-    transition: none;
-  }
 }
 .idle footer:has(#ride:not([hidden])) {
   opacity: 1;

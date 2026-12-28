@@ -156,3 +156,12 @@ export async function surfaces() {
     }),
   );
 }
+
+// The baked shells replace every stone, floor and cement box they find in a
+// room. A copy keeps the look and stays.
+export function own(source) {
+  const copy = source.clone();
+  copy.onBeforeCompile = source.onBeforeCompile;
+  copy.customProgramCacheKey = source.customProgramCacheKey;
+  return copy;
+}
