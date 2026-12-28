@@ -33,7 +33,7 @@ export function openWalkEnd(model, room) {
       const { x: u, z: v } = point;
       if (u < 43.7 || u > 47.8 || Math.abs(Math.abs(v + 18.25) - 0.22) > 0.01)
         continue;
-      if (point.y < walkY + 0.05 || point.y > walkY + 0.2) continue;
+      if (point.y < walkY - 0.02 || point.y > walkY + 0.2) continue;
       point.y = walkY - 0.2;
       point.applyMatrix4(inverse);
       pos.setXYZ(i, point.x, point.y, point.z);
@@ -97,13 +97,15 @@ function outdoors(material) {
 #endif`,
       );
     shader.fragmentShader =
-      "uniform float dusk;\nuniform vec2 row;\nvarying vec3 lampPoint;\n" +
+      "uniform float dusk;\nuniform vec3 row;\nvarying vec3 lampPoint;\n" +
       shader.fragmentShader
         .replace(
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
  float lampAway=max(0.,lampPoint.x-row.x-1.3),lampUp=max(0.,lampPoint.y-row.y);
- totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*dusk*1.15*exp(-lampAway*.42-lampUp*.16);`,
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*dusk*1.15*smoothstep(0.,9.,row.z-lampPoint.z)*exp(-lampAway*.42-lampUp*.16);
+ // The sky's evening fill, which the baked walk beside this deck already carries
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(.5,.49,.62)*dusk*.42;`,
         )
         .replace(
           "#include <fog_fragment>",
@@ -114,17 +116,18 @@ function outdoors(material) {
   material.customProgramCacheKey = () => "coaster-" + key;
   return material;
 }
-// World x of the row's centre line, and the deck's height
-const row = { value: new T.Vector2() };
+// World x of the row's centre line, the deck's height, and z at the gate
+const row = { value: new T.Vector3() };
 
 export async function wealthCoaster(k, renderer, room) {
   const response = await fetch("./wealth/bars.json");
   if (!response.ok) throw Error("Unable to load the wealth bars");
   const { heights, negatives } = await response.json();
   const { box, block, plane, rod } = k;
-  row.value.set(room.x + site.x, walkY);
+  row.value.set(room.x + site.x, walkY, room.z + site.gate);
   const floor = outdoors(own(m.floor)),
     stone = outdoors(own(m.stone));
+  stone.color.setHex(0xffedd2); // the baked stone's warmer tone
   const y = walkY,
     north = site.north,
     south = site.gate;
@@ -156,7 +159,9 @@ export async function wealthCoaster(k, renderer, room) {
         );
   }
   // Meets the River Walk's own paving at v = -18
-  deck(x1, deckEnd, north, south);
+  // Same two-metre paving grid as the River Walk, with a strip under the band
+  deck(40, 48, north, south);
+  deck(x1, 40, north, south);
   deck(x0, x1, trenchSouth, south);
   deck(x0, x1, north, lip);
 
@@ -170,16 +175,19 @@ export async function wealthCoaster(k, renderer, room) {
     box(m.bronze, site.x + s * 1.71, y + 0.028, tz, 0.12, 0.055, tl + 0.18);
   }
   for (const z of [lip, trenchSouth])
-    box(basalt, site.x, y - depth / 2, z, 3.3, depth, 0.12);
+    box(basalt, site.x, y - depth / 2 - 0.02, z, 3.3, depth, 0.12);
   // Edge band and brass rail beside the bars
-  box(basalt, site.x + 2.2, y + 0.01, site.z, 0.85, 0.02, 102.4);
-  box(m.brass, site.x + 1.82, y + 0.018, site.z, 0.05, 0.036, 102.4);
+  box(basalt, site.x + 2.08, y + 0.01, site.z, 0.85, 0.02, 102.4);
+  box(m.brass, site.x + 1.62, y + 0.018, site.z, 0.07, 0.036, 102.6);
+  // A bronze strip across the paving at every tenth percentile
+  for (let p = 0; p <= 100; p += 10)
+    box(m.bronze, 43.8, y + 0.004, site.z + 50 - p, 7.4, 0.016, 0.055);
   // Retaining kerb behind the bars
   box(stone, x0 - 0.35, y - 0.9, (north + south) / 2, 0.4, 2.7, south - north);
 
   // River rail, continuing the walk's
   const rx = deckEnd;
-  function rail(a, b) {
+  function rail(a, b, first = 0) {
     const [ax, az] = a,
       [bx, bz] = b,
       n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.8));
@@ -192,7 +200,7 @@ export async function wealthCoaster(k, renderer, room) {
       0.18,
       Math.abs(bz - az) || 0.44,
     );
-    for (let i = 0; i <= n; i++)
+    for (let i = first; i <= n; i++)
       box(
         m.bronze,
         ax + ((bx - ax) * i) / n,
@@ -210,7 +218,7 @@ export async function wealthCoaster(k, renderer, room) {
         h === 1.18 ? 0.044 : 0.018,
       );
   }
-  rail([rx, south + 0.2], [rx, north + 0.2]);
+  rail([rx, south - 0.25], [rx, north + 0.2], 1);
   rail([x0, north + 0.2], [rx, north + 0.2]);
 
   // Bars. No cast shadows: the pole's would reach the Water Court, whose
@@ -338,7 +346,7 @@ export async function wealthCoaster(k, renderer, room) {
   ])
     flat(
       text,
-      ...at(2.3, z),
+      ...at(text === "TOP 1%" ? 3.2 : 2.32, z),
       w,
       h,
       size,
@@ -376,9 +384,16 @@ export async function wealthCoaster(k, renderer, room) {
   ])
     box(m.brass, bx + dx, y + 0.03, bz + dz, w, 0.06, d);
 
-  // Bronze guards where the old end kerb met the wall and the rail
-  box(m.bronze, 43.7, y + 0.17, -18.5, 0.26, 0.34, 0.5);
-  box(m.bronze, 47.56, y + 0.1, -18.25, 0.1, 0.21, 0.6);
+  // Stone piers at the gate, where the old end kerb met the wall and the rail
+  box(stone, 43.68, y + 0.55, -18.5, 0.34, 1.1, 0.56);
+  box(stone, 47.75, y + 0.68, -18.25, 0.56, 1.36, 0.6);
+  box(m.bronze, 47.75, y + 1.38, -18.25, 0.62, 0.05, 0.66);
+  block(47.75, -18.25, 0.56, 0.6);
+  block(43.68, -18.5, 0.34, 0.56);
+  // Close the gap under the East Loggia's end wall, and the space behind the sign
+  box(stone, 36.5, -0.12, -18.08, 7, 0.3, 0.2);
+  block(37.6, -20.6, 3.7, 5.2);
+  block(37.6, -126.3, 4.1, 4);
 
   // Names on the end wall, and the notes beside the first bar
   k.label("Wealth Inequality", 41.85, 2.3, -18.29, 3.0, 0.36, 0, "#35291f");

@@ -1019,3 +1019,12 @@ output {
 .idle footer:has(#ride:not([hidden])) {
   opacity: 1;
 }
+
+/* Menus opened from the bars cover the buttons above them */
+header,
+nav {
+  z-index: 6;
+}
+footer {
+  z-index: 3;
+}

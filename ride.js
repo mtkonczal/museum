@@ -18,6 +18,7 @@ export function createRide({ aboard, ashore }) {
     riding = false,
     percent = 0,
     awaySince = 0,
+    boarding = 0,
     fetched = false,
     still = 0;
   const button = $("ride"),
@@ -49,12 +50,24 @@ export function createRide({ aboard, ashore }) {
     frame.title = "Wealth Inequality Roller Coaster";
     frame.tabIndex = -1;
     frame.src = page;
+    // A blocked page still fires load, but never reports any progress
+    const mine = frame;
+    const giveUp = () => {
+      if (frame === mine && !ready && !percent) fail();
+    };
+    frame.onload = () => setTimeout(giveUp, 1500);
+    setTimeout(giveUp, 45000);
     document.body.append(frame);
+  }
+  function fail() {
+    failed = true;
+    wanted = false;
   }
   function unload() {
     frame?.remove();
     frame = null;
     ready = wanted = false;
+    still = 0;
   }
   function start() {
     if (riding) return;
@@ -80,10 +93,11 @@ export function createRide({ aboard, ashore }) {
     frame.tabIndex = 0;
     frame.focus();
     frame.contentWindow.focus();
-    setTimeout(() => riding && (document.body.dataset.riding = "true"), fade);
+    boarding = setTimeout(() => (document.body.dataset.riding = "true"), fade);
   }
   function leave(detail) {
-    if (!riding) return;
+    if (!riding || document.body.dataset.riding === "leaving") return;
+    clearTimeout(boarding);
     ashore();
     window.dispatchEvent(new CustomEvent("ride-over", { detail }));
     document.body.dataset.riding = "leaving";
@@ -104,8 +118,7 @@ export function createRide({ aboard, ashore }) {
       ready = true;
       if (wanted) start();
     } else if (data.type === "coaster-error") {
-      failed = true;
-      wanted = false;
+      fail();
     } else if (data.type === "coaster-leave") leave(data);
   });
 
@@ -116,6 +129,8 @@ export function createRide({ aboard, ashore }) {
     },
     // Called every frame with whether the visitor is on the deck
     update(near, moving) {
+      // Opening the floor map calls off a ride that is still loading
+      if (document.querySelector("dialog[open]")) wanted = false;
       if (near) {
         awaySince = 0;
         download();
@@ -123,6 +138,7 @@ export function createRide({ aboard, ashore }) {
         if (still && performance.now() - still > 600) load();
       } else if (frame && !riding) {
         wanted = false;
+        still = 0;
         awaySince ||= performance.now();
         // Free the city's memory once the visitor has clearly moved on
         if (performance.now() - awaySince > 30000) unload();
