@@ -68,3 +68,40 @@ for (const path of retired)
   await unlink(join(dist, path)).catch((e) => {
     if (e.code !== "ENOENT") throw e;
   });
+
+// The roller coaster's own address: the same museum, with its own preview card.
+// The base keeps every path pointing at the site's root.
+const site = "https://museum.workingmacro.org/";
+let page = await readFile(join(dist, "index.html"), "utf8");
+const swap = (from, to) => {
+  if (!page.match(from)) throw Error(`coaster page: nothing matches ${from}`);
+  page = page.replace(from, () => to);
+};
+const title = "The Wealth Inequality Roller Coaster",
+  about =
+    "Ride up the 2025 U.S. wealth distribution, over the East River. The median family's bar is as tall as an adult. The top 1% average is 1,009 feet up.",
+  alt =
+    "Looking down on Midtown Manhattan and the East River from the ride, high above the water.",
+  image = site + "coaster/card.jpg";
+swap(/<head>/, '<head>\n    <base href="../" />');
+swap(/<title>[^<]*<\/title>/, `<title>${title} | Working Macro Museum</title>`);
+swap(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${site}coaster/" />`);
+for (const [key, value] of [
+  ["description", about],
+  ["og:title", title],
+  ["og:description", about],
+  ["og:url", site + "coaster/"],
+  ["og:image", image],
+  ["og:image:alt", alt],
+  ["twitter:title", title],
+  ["twitter:description", about],
+  ["twitter:image", image],
+  ["twitter:image:alt", alt],
+]) {
+  const kind = key.startsWith("og:") ? "property" : "name";
+  swap(
+    new RegExp(`<meta\\s+${kind}="${key}"[^>]*>`),
+    `<meta ${kind}="${key}" content="${value}" />`,
+  );
+}
+await writeFile(join(dist, "coaster/index.html"), page);

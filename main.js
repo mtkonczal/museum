@@ -1,4 +1,4 @@
-import { profile } from "./profile";
+import { atCoaster, profile } from "./profile";
 import { approach, retreat } from "./detail";
 import { eveningMaps } from "./architecture/atrium";
 import { exteriorLayer } from "./architecture/river";
@@ -159,8 +159,7 @@ async function open() {
     rooms.find((r) => r.id === location.hash.slice(1)) ??
     rooms.find(
       (r) =>
-        r.id === "study" &&
-        new URLSearchParams(location.search).get("at") === "wealth",
+        r.id === "study" && atCoaster,
     ) ??
     rooms.find((r) => r.id === "entry");
   // Each room takes its baked lighting as soon as it is built, so visitors

@@ -1,5 +1,6 @@
 import { destinationList, floorplan, planZ } from "./floorplan";
 import { approach, original } from "./detail";
+import { atCoaster } from "./profile";
 import { coaster, onCoaster, onWalk, walkY } from "./architecture/walk";
 import { createRide } from "./ride";
 import * as T from "three";
@@ -159,7 +160,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
   pos.set(p[0], 1.72 + p[2], p[1]);
   camera.lookAt(t);
   // A link straight to the ride
-  if (new URLSearchParams(location.search).get("at") === "wealth") board();
+  if (atCoaster) board();
   window.addEventListener("hashchange", () => {
     if (ride.riding) return;
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));

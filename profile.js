@@ -54,3 +54,8 @@ export function capImage(image, maxDim) {
   c.getContext("2d").drawImage(image, 0, 0, nw, nh);
   return c;
 }
+
+// Direct links to the roller coaster: /coaster/, or ?at=wealth
+export const atCoaster =
+  /\/coaster\/(index\.html)?$/.test(location.pathname) ||
+  new URLSearchParams(location.search).get("at") === "wealth";
