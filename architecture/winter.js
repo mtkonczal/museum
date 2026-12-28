@@ -53,7 +53,7 @@ float openAirMask(vec3 p) {
   float eastWalk = smoothstep(52.35, 52.75, p.x);
 
   // 7. NE Background Esplanade (north of Visiting Exhibits East Leg at z = -4)
-  float neEsplanade = snowRect(p.xz, vec2(38.65, -80.0), vec2(52.6, -4.65), e);
+  float neEsplanade = snowRect(p.xz, vec2(38.65, -130.0), vec2(52.6, -4.65), e);
 
   return clamp(
     max(max(max(court, garden), max(westSpur, overlook)), max(max(southWalk, eastWalk), neEsplanade)),
@@ -111,7 +111,7 @@ ${openAirGLSL}
     walkLight = 0.72;
   } else if (vSnowWorld.z > 55.2 && vSnowWorld.z < 60.2 && vSnowWorld.x > 6.0 && vSnowWorld.x < 57.0) {
     walkLight = 0.74;
-  } else if (vSnowWorld.x > 53.2 && vSnowWorld.x < 58.2 && vSnowWorld.z > -2.0 && vSnowWorld.z < 59.0) {
+  } else if (vSnowWorld.x > 53.2 && vSnowWorld.x < 58.2 && vSnowWorld.z > -116.0 && vSnowWorld.z < 59.0) {
     walkLight = 0.74;
   }
   float snowAmt = snowUp * snowArea * smoothstep(0.24, 0.82, snowFbm) * (${s} * walkLight);

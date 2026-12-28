@@ -1,6 +1,7 @@
-import { destinationList, floorplan } from "./floorplan";
+import { destinationList, floorplan, planZ } from "./floorplan";
 import { approach, original } from "./detail";
-import { onWalk, walkY } from "./architecture/walk";
+import { coaster, onCoaster, onWalk, walkY } from "./architecture/walk";
+import { createRide } from "./ride";
 import * as T from "three";
 import { geography } from "./path";
 import { exportChart } from "./charts";
@@ -38,6 +39,39 @@ export function navigate(layout, camera, renderer, scene, initial) {
     return (
       here === study && (pos.z >= study.z + study.d || pos.x >= study.x + 8)
     );
+  }
+  // The whole deck north of the gate starts the ride with E
+  function byCoaster() {
+    return outside() && onCoaster(...study.local(pos.x, pos.z));
+  }
+  const ride = createRide({
+    aboard: () => {
+      closeLocationMenu();
+      closeHelpPanel();
+      dismissMoveHint();
+      if (document.pointerLockElement) document.exitPointerLock();
+      stand();
+      keys.clear();
+      drag = null;
+      const [u, v] = study.local(pos.x, pos.z);
+      return {
+        x: u - coaster.x,
+        y: pos.y - walkY,
+        z: v - coaster.z,
+        yaw: camera.rotation.y,
+        pitch: camera.rotation.x,
+        fov: camera.fov,
+      };
+    },
+    ashore: () => board(),
+  });
+  // Stand at the platform, facing along the bars as the ride's first view does
+  function board() {
+    stop();
+    const [x, z] = study.world(coaster.x + coaster.lane, coaster.z + coaster.start);
+    pos.set(x, walkY + 1.72, z);
+    camera.rotation.set((-9 * pi) / 180, (-312 * pi) / 180, 0, "YXZ");
+    here = study;
   }
   function nearbySeat() {
     if (selected || route.length) return;
@@ -125,6 +159,8 @@ export function navigate(layout, camera, renderer, scene, initial) {
   const [p, t] = arrive(initial);
   pos.set(p[0], 1.72 + p[2], p[1]);
   camera.lookAt(t);
+  // Phones come back from the ride through this link
+  if (new URLSearchParams(location.search).get("at") === "wealth") board();
   window.addEventListener("hashchange", () => {
     const targetRoom = rooms.find((r) => r.id === location.hash.slice(1));
     if (!targetRoom) return;
@@ -173,11 +209,17 @@ export function navigate(layout, camera, renderer, scene, initial) {
     }
     return true;
   }
-  function travel(r, terrace, east, walk, garden) {
-    approach(terrace || walk ? study : r);
+  function travel(r, terrace, east, walk, garden, wealth) {
+    approach(terrace || walk || wealth ? study : r);
     drag = null;
     selected = null;
     if (garden) go([0, 27, 0], new T.Vector3(0, 1.5, 44), 12);
+    else if (wealth)
+      go(
+        [...study.world(coaster.x + coaster.lane, coaster.z + coaster.start + 2), walkY],
+        new T.Vector3(study.x + coaster.x + 1, walkY + 6, study.z + coaster.z - 20),
+        18,
+      );
     else if (walk)
       go(
         [...study.world(44, 36), walkY],
@@ -533,6 +575,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
     if (here?.id === "entry" && pos.z > here.z + here.d) return "path";
     if (outside()) {
       const [u, v] = study.local(pos.x, pos.z);
+      if (onCoaster(u, v)) return "wealth";
       if (onWalk(u, v)) return "walk";
       if (v < 22.5 && u >= 26) return "return";
       return "terrace";
@@ -637,6 +680,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
         id === "return",
         id === "walk",
         id === "path",
+        id === "wealth",
       );
       locationButton.blur();
     };
@@ -892,7 +936,12 @@ export function navigate(layout, camera, renderer, scene, initial) {
   wake();
   window.addEventListener("pointermove", wake);
   window.addEventListener("pointerdown", wake);
+  $("ride").onclick = () => {
+    $("ride").blur();
+    ride.start();
+  };
   window.onkeydown = (e) => {
+    if (ride.riding) return;
     wake();
     const k = e.key.toLowerCase();
     if (!document.body.dataset.ready || (k === "m" && e.repeat)) return;
@@ -931,6 +980,10 @@ export function navigate(layout, camera, renderer, scene, initial) {
     }
     if (k === "b" && !e.repeat && !zombies?.active) {
       toggleSeat();
+      return;
+    }
+    if (k === "e" && !zombies?.active && byCoaster()) {
+      if (!e.repeat) ride.start();
       return;
     }
     if (seat && ["w", "a", "s", "d", "escape"].includes(k)) stand();
@@ -1193,7 +1246,9 @@ export function navigate(layout, camera, renderer, scene, initial) {
       here?.id === "entry" && pos.z > here.z + here.d
         ? "Garden Path"
         : outside()
-          ? onWalk(...study.local(pos.x, pos.z))
+          ? byCoaster()
+            ? "Wealth Roller Coaster"
+            : onWalk(...study.local(pos.x, pos.z))
             ? "River Walk"
             : "River Terrace"
           : here
@@ -1229,13 +1284,14 @@ export function navigate(layout, camera, renderer, scene, initial) {
             : "   ·   Read chart");
       if ($("read").textContent !== text) $("read").textContent = text;
     }
+    ride.update(!!document.body.dataset.ready && byCoaster() && !zombies?.active, route.length > 0 || keys.size > 0 || !!drag);
     if ($("map").open)
       $("you").setAttribute(
         "transform",
         "translate(" +
           pos.x +
           " " +
-          pos.z +
+          planZ(pos.x, pos.z) +
           ") rotate(" +
           (-camera.rotation.y * 180) / pi +
           ")",

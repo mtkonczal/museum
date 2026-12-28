@@ -157,6 +157,11 @@ async function open() {
   const courtTree = createCourtChristmasTree(scene, dusk);
   const initial =
     rooms.find((r) => r.id === location.hash.slice(1)) ??
+    rooms.find(
+      (r) =>
+        r.id === "study" &&
+        new URLSearchParams(location.search).get("at") === "wealth",
+    ) ??
     rooms.find((r) => r.id === "entry");
   // Each room takes its baked lighting as soon as it is built, so visitors
   // never see the legacy surfaces switch over.
@@ -268,7 +273,12 @@ async function open() {
     label();
     duskButton.blur();
   };
+  // The visitor may have switched between day and dusk on the ride
+  window.addEventListener("ride-over", (e) => {
+    if (e.detail.dusk !== evening && !duskButton.disabled) duskButton.onclick();
+  });
   window.addEventListener("keydown", (e) => {
+    if (document.body.dataset.riding) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if (document.querySelector("dialog[open]")) return;
     if (e.key.toLowerCase() === "n" && !duskButton.hidden) duskButton.onclick();
@@ -318,6 +328,12 @@ async function open() {
   });
   function draw(now) {
     if (contextLost) return;
+    // The ride covers the whole page and has its own renderer
+    if (document.body.dataset.riding === "true") {
+      last = now;
+      rafId = requestAnimationFrame(draw);
+      return;
+    }
     const r = step(Math.min(0.06, (now - last) / 1000));
     if (document.body.dataset.ready) {
       for (const room of rooms) {

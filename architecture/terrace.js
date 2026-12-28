@@ -1,4 +1,5 @@
 import { promenade } from "./promenade";
+import { wealthCoaster } from "./coaster";
 import { waterfront } from "./river";
 import { southEdge, eastEdge } from "./walk";
 import { visitingExhibits } from "./visiting";
@@ -241,6 +242,7 @@ export async function terrace(room, renderer) {
   await visitingExhibits(k, room, renderer);
 
   promenade(k);
+  await wealthCoaster(k, renderer, room);
   k.finish();
   await waterfront(room, renderer);
 }

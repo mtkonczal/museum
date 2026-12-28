@@ -20,13 +20,30 @@ export const lindens = [
   [eastEdge + 1.6, -1],
   [eastEdge + 1.6, -9.5],
 ];
+// The Wealth Inequality Roller Coaster continues the east walk past its north
+// end wall. x and z are the ride's origin; lane and start are its boarding spot.
+export const coaster = {
+  x: 37.6,
+  z: -73.5,
+  lane: 6.6,
+  start: 49.5,
+  gate: -18,
+  north: -128,
+};
+export function onCoaster(x, z) {
+  return (
+    z <= coaster.gate && z >= coaster.north + 0.6 && x >= 36.4 && x <= eastEdge + 7.35
+  );
+}
 export function onWalk(x, z) {
   return (
+    onCoaster(x, z) ||
     (z > southEdge && z <= southEdge + 7.35 && x >= -7.5 && x <= eastEdge + 7.35) ||
     (x > eastEdge && x <= eastEdge + 7.35 && z >= -18 && z <= southEdge)
   );
 }
 export function walkHeight(x, z) {
+  if (onCoaster(x, z)) return walkY;
   for (const s of stairs) {
     const along = s.side ? x - s.x : z - s.z;
     const across = Math.abs(s.side ? z - s.z : x - s.x);

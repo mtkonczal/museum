@@ -19,6 +19,7 @@ export function promenade(k) {
   // Stone end walls screen the unmodeled service side of the island.
   box(m.stone, -8.01, 0.68, southEdge + 1.9, 0.4, 5.3, 3.8);
   box(m.stone, eastEdge + 1.9, 0.68, -18.51, 3.8, 5.3, 0.4);
+  block(eastEdge + 1.9, -18.51, 3.8, 0.4);
   function deck(x, z, n, l) {
     box(m.bronze, x, y - 1.6, z, n * 2, 3.16, l * 2);
     for (let i = 0; i < n; i++)
@@ -68,7 +69,6 @@ export function promenade(k) {
   rail(-7.8, southEdge + 7.75, eastEdge + 15.55, 0);
   rail(eastEdge + 7.75, -18.25, 0, southEdge + 26);
   rail(-7.8, southEdge + 3.8, 0, 3.95);
-  rail(eastEdge + 3.8, -18.25, 3.95, 0);
   for (const { x, z, side } of stairs) {
     const at = (u, h, v) => (side ? [x + v, h, z + u] : [x + u, h, z + v]);
     for (let i = 0; i < 12; i++) {

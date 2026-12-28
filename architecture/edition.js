@@ -1,6 +1,7 @@
 import { distantTexture } from "../detail";
 import { profile, capImage } from "../profile";
 import { openRearWall } from "./terrace";
+import { openWalkEnd } from "./coaster";
 import { fitEntrance } from "./furniture";
 import { soffitInset } from "./court.js";
 import { mats } from "../materials.js";
@@ -127,6 +128,7 @@ export async function installShell(
     }
     fitEntrance(model.scene, room);
     openRearWall(model.scene, room);
+    openWalkEnd(model.scene, room);
     model.scene.updateMatrixWorld(true);
     model.scene.traverse((o) => {
       if (!o.isMesh) return;

@@ -1,4 +1,4 @@
-import { lindens } from "./architecture/walk";
+import { coaster, lindens } from "./architecture/walk";
 
 const rect = (x, z, w, h, fill = "inherit") =>
   `<rect x="${x - w / 2}" y="${z - h / 2}" width="${w}" height="${h}" fill="${fill}"/>`;
@@ -10,6 +10,12 @@ export const visitingExhibitsBySpace = {
   terrace: { short: "Yield Curve", caption: ["Yield Curve", 39.5, 46.5] },
   return: { short: "Phillips Curve", caption: ["Phillips|Curve", 45, 6.2] },
 };
+
+// The roller coaster runs 110 metres north. Draw it at about a third of its
+// length so the galleries keep their size on the page.
+const gateZ = -4,
+  squeeze = 0.34;
+export const planZ = (x, z) => (x > 46 && z < gateZ ? gateZ + (z - gateZ) * squeeze : z);
 
 // Shared destination order for both the floor map directory and the HUD location menu.
 export function destinationList(rooms) {
@@ -28,6 +34,7 @@ export function destinationList(rooms) {
       exhibit: visitingExhibitsBySpace.return.short,
     },
     { id: "walk", name: "River Walk" },
+    { id: "wealth", name: "Wealth Inequality Roller Coaster" },
   ];
 }
 
@@ -63,6 +70,7 @@ export function floorplan({ rooms, court: c, opening }, travel) {
     terrace: visitingExhibitsBySpace.terrace.caption,
     return: visitingExhibitsBySpace.return.caption,
     walk: ["River Walk", 42, 59.0],
+    wealth: ["Wealth|Inequality|Roller|Coaster", 41, -27],
   };
   const destinations = [];
   function add(id, name, x, z, body) {
@@ -183,6 +191,20 @@ export function floorplan({ rooms, court: c, opening }, travel) {
           `<path stroke-width=".2" d="M5 ${54 + i * 0.5}h2.2M${52 + i * 0.5} -2.6v2.2"/>`,
       ),
   );
+  const bars = 12 + coaster.x,
+    at = (z) => planZ(bars, 14 + coaster.z + z);
+  add(
+    "wealth",
+    "Wealth Inequality Roller Coaster",
+    55.6,
+    -12,
+    `<path fill="#d5dcc1" d="M${bars - 1.7} -4H59.4V${planZ(bars, 14 + coaster.north)}H${bars - 1.7}Z"/>` +
+      `<g stroke-width=".1">` +
+      repeat(100, (i) =>
+        rect(bars, at(49.5 - i), 2.6, 0.3, i < 9 ? "#b2501a" : i < 90 ? "#4a5057" : "#115e68"),
+      ) +
+      "</g>",
+  );
   plan.innerHTML =
     drawing +
     `</g><path id="you" fill="#ba3921" stroke="white" stroke-width=".42" pointer-events="none" d="M0 -2.45L1.8 1.8L0 1.1L-1.8 1.8Z"/>`;
@@ -202,6 +224,7 @@ export function floorplan({ rooms, court: c, opening }, travel) {
         id === "return",
         id === "walk",
         id === "path",
+        id === "wealth",
       );
     };
     room.onkeydown = (e) => {

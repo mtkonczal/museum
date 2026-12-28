@@ -7,21 +7,21 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Survey of Consumer Finances (2025) | Working Macro Museum Prototype</title>
-    <meta name="claude:search" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown. Visitors move between viewpoints, switch between day and dusk, and read net worth at each percentile. A 3D data visualization and museum prototype." />
-    <meta name="description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown." />
+    <meta name="claude:search" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at about three feet per percentile. The median family's bar is as tall as an adult. The top 1% average is 1,009 feet up, above most of Midtown. Visitors move between viewpoints, switch between day and dusk, and read net worth at each percentile. A 3D data visualization and museum prototype." />
+    <meta name="description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at about three feet per percentile. The median family's bar is as tall as an adult. The top 1% average is 1,009 feet up, above most of Midtown." />
     <meta name="robots" content="noindex" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Working Macro Museum" />
     <meta property="og:title" content="U.S. Wealth Distribution, 2025 (prototype)" />
-    <meta property="og:description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown." />
+    <meta property="og:description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at about three feet per percentile. The median family's bar is as tall as an adult. The top 1% average is 1,009 feet up, above most of Midtown." />
     <meta property="og:url" content="https://museum.workingmacro.org/wealth/" />
     <meta property="og:image" content="https://museum.workingmacro.org/wealth/card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-BEr0a-C8.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D2onWf1D.css">
+    <script type="module" crossorigin src="./assets/index-DZ1KaCT8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzvlYLTl.css">
   </head>
   <body>
     <main id="stage"></main>
@@ -42,11 +42,11 @@
     <div id="horizonBar" hidden aria-live="polite">
       <div class="hz-item">
         <span class="hz-label">Eye altitude</span>
-        <span id="hzAlt" class="hz-value">307.5 m</span>
+        <span id="hzAlt" class="hz-value">1,009 ft</span>
       </div>
       <div class="hz-item">
         <span class="hz-label">Horizon</span>
-        <span id="hzDist" class="hz-value">67 km</span>
+        <span id="hzDist" class="hz-value">42 mi</span>
       </div>
       <div class="hz-item">
         <span class="hz-label">Bearing</span>
@@ -71,7 +71,7 @@
       </div>
       <div id="readoutBody">
         <p id="readoutSub" class="readout-sub">
-          100 m along Roosevelt Island (1 m per percentile). The median family's net worth is set to an adult's height (1.72 m). Click a bar for its balance sheet, or take the ride.
+          328 feet along Roosevelt Island, about 3 feet per percentile. The median family's net worth is set to an adult's height (5 ft 8 in). Click a bar for its balance sheet, or take the ride.
         </p>
         <div id="readoutStats" class="stats-grid">
           <div>
@@ -107,7 +107,7 @@
     <section id="ridePanel" aria-label="Elevator" hidden>
       <div class="ride-now" aria-hidden="true">
         <span id="rideDollars"></span>
-        <span id="rideMeters"></span>
+        <span id="rideHeight"></span>
       </div>
       <p id="ridePlace" aria-hidden="true"></p>
       <ul id="rideMarks" aria-live="polite"></ul>
@@ -168,8 +168,8 @@
     <nav id="hudNav" aria-label="Room controls">
       <div class="tail-group" role="group" aria-label="Top tail subdivision">
         <span class="tail-title">Tail</span>
-        <button type="button" data-tail="1" aria-pressed="true" title="Top 1% (307.5 m)">1%</button>
-        <button type="button" data-tail="0.1" aria-pressed="false" title="Top 0.1% (1,188 m)">0.1%</button>
+        <button type="button" data-tail="1" aria-pressed="true" title="Top 1% (1,009 ft)">1%</button>
+        <button type="button" data-tail="0.1" aria-pressed="false" title="Top 0.1% (3,897 ft)">0.1%</button>
       </div>
       <button
         id="landmarksBtn"
@@ -227,6 +227,7 @@
             <dd>Jump directly to viewpoints</dd>
           </dl>
           <p class="help-credit">
+            Scale: one foot of height is about $38,300 of net worth (one meter is about $125,500).
             Wealth figures are averages from the survey's public file and can differ slightly from
             the Federal Reserve's published tables. A bar's breakdown can rest on as few as 13
             sampled families.
@@ -239,10 +240,13 @@
             <a href="https://bikenyc.netlify.app/" target="_blank" rel="noopener">Ride a bike through New York</a>.
           </p>
           <p class="help-link">
-            <a href="https://museum.workingmacro.org/">Visit the Working Macro Museum</a>
+            <a id="museumLink" href="https://museum.workingmacro.org/">Visit the Working Macro Museum</a>
           </p>
         </section>
       </div>
+      <button id="museumButton" type="button" title="Leave the ride and return to the museum" hidden>
+        <kbd>Esc</kbd> <span>Museum</span>
+      </button>
     </nav>
 
   </body>

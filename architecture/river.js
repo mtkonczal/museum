@@ -1199,15 +1199,15 @@ async function esplanade(parent, rand) {
 
   // Continue the island underneath the two wings visible past the stair landings.
   box(-49, -2.6, 16, 82, 5.08, 30, 0x988976);
-  box(21, -2.6, -34, 26, 5.08, 54, 0x988976);
+  box(21, -2.6, -68, 26, 5.08, 122, 0x988976);
   for (let j = 0; j < 7; j++) {
     const reach = 0.24 + j * 0.28;
-    for (let i = 0; i < 27; i++) {
+    for (let i = 0; i < 40; i++) {
       const u = 1.5 + 3 * i + (j % 2) * 1.4;
       const color = [0xc6b9a5, 0xb4ad9d, 0xd4c9b5, 0xaea593][(i + 3 * j) % 4];
       const h = -0.41 - 0.69 * j;
-      box(-8 - u, h, 31 + reach / 2, 2.96, 0.67, reach, color);
-      if (i < 18) box(34 + reach / 2, h, -7 - u, reach, 0.67, 2.96, color);
+      if (i < 27) box(-8 - u, h, 31 + reach / 2, 2.96, 0.67, reach, color);
+      box(34 + reach / 2, h, -7 - u, reach, 0.67, 2.96, color);
     }
   }
   // Background planter walls along the far edges.
