@@ -79,8 +79,6 @@ export function course(data) {
     ACROSS = { yaw: -254 * DEG, pitch: -15 * DEG };
   // At the top 1% the platform stands 56 m off the bar, far enough to see its slices
   const OUT = { x: 50, z: -75 };
-  let startFov = 64;
-  const rideFov = () => (innerWidth < innerHeight ? 68 : 60);
   const stops = [
     { h: worthAt(1) / dollarsPerMetre, money: money(worthAt(1)), place: "Percentile 1" },
     { h: EYE, money: money(median), place: "Median" },
@@ -121,10 +119,8 @@ export function course(data) {
       return {
         ...trackAt(mix(1, 50, setOff(u, 0.1, 1.8))),
         ...blend(BOARD, ACROSS, smooth(0.35, 1, u)),
-        fov: mix(startFov, rideFov(), u),
       };
-    const done = climbed(u * LEG[i], LEG[i]),
-      fov = rideFov();
+    const done = climbed(u * LEG[i], LEG[i]);
     // Swing out while following the bar tops
     if (i === 1) {
       const at = climbAt(done * climbLength);
@@ -132,7 +128,6 @@ export function course(data) {
         ...at,
         x: mix(LANE, OUT.x, smooth(0, 1, u)),
         z: at.z + (OUT.z - trackAt(100).z) * smooth(0.1, 1, u),
-        fov,
       };
     }
     // Drift back in beside the spire while climbing it
@@ -142,7 +137,6 @@ export function course(data) {
       x: mix(OUT.x, top.x, near),
       z: mix(OUT.z, top.z, near),
       h: mix(a.h, b.h, done),
-      fov,
     };
   }
   const SLIDE = 49,
@@ -155,7 +149,7 @@ export function course(data) {
         : left > SLIDE
           ? { ...climbAt(left - SLIDE), part: 1 }
           : { ...trackAt(1 + left), part: 0 };
-    return { ...spot, fov: mix(rideFov(), startFov, smooth(0.2, 0.8, u)) };
+    return spot;
   }
   // Marks passed on each leg: percentiles on the slide, metres on the climbs.
   // Buildings carry their published heights.
@@ -215,6 +209,5 @@ export function course(data) {
     returnPose,
     stopPose: (at) => (at < 3 ? legPose(at, 0) : legPose(2, 1)),
     reading,
-    setStartFov: (fov) => (startFov = fov),
   };
 }

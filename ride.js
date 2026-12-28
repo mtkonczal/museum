@@ -180,7 +180,6 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
         0,
         "YXZ",
       );
-    camera.fov = pose.fov + ride.offFov * settle;
     camera.near = clamp(0.055 + up * 0.0012, 0.055, 0.9);
     camera.far = 95000 + up * 40;
     camera.updateProjectionMatrix();
@@ -195,7 +194,6 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       fromZ: camera.position.z - origin.z - pose.z,
       offYaw: ride.look ? wrap(camera.rotation.y - pose.yaw) : 0,
       offPitch: ride.look ? camera.rotation.x - pose.pitch : 0,
-      offFov: camera.fov - pose.fov,
     });
   }
   function show(h, dollars, where) {
@@ -255,7 +253,6 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       return;
     }
     aboard();
-    if (camera.fov) plan.setStartFov(camera.fov);
     document.body.dataset.riding = "true";
     ride = { phase: "board", t: 0, marks: [], look: true, fromX: 0, fromZ: 0 };
     city.update(camera, 0, 1);
@@ -287,7 +284,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       place(plan.stopPose(0));
       depart(0);
     } else if (ride.phase === "move") arrive();
-    else if (ride.phase === "return") leave();
+    else if (ride.phase === "return") leave(true);
     else if (ride.phase === "hold") ride.at === 3 ? goHome() : depart(ride.at);
   }
   // Back on the deck. After the full return the visitor is already there and
