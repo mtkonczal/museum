@@ -20,9 +20,9 @@ cpSync(join(source, "share"), target, { recursive: true });
 const { bins, summary, scale, tail_modes } = JSON.parse(
   readFileSync(join(source, "data/scf2025_wealth.json")),
 );
-// Everything the ride downloads, for the museum to fetch ahead of time
+// The city, which the museum loads for its own ride
 const files = readdirSync(target, { recursive: true, withFileTypes: true })
-  .filter((f) => f.isFile() && !keep.includes(f.name))
+  .filter((f) => f.isFile() && f.name.startsWith("nyc_"))
   .map((f) => relative(target, join(f.parentPath, f.name)));
 writeFileSync(
   join(target, "bars.json"),

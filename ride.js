@@ -57,7 +57,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     percent = 0;
     let done = 0;
     const mine = token,
-      names = data.files.filter((name) => name.includes("nyc_"));
+      names = data.files;
     files = Promise.all([
       import("./coaster/view"),
       ...names.map(async (name) => {
