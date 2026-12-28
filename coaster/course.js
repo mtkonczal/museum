@@ -37,14 +37,15 @@ export const short = (v) =>
   v < 1e6 ? money(Math.round(v / 1e4) * 1e4) : `$${(v / 1e6).toFixed(1)}M`;
 
 export function course(data) {
-  const { worth, median, dollarsPerMetre, slices } = data;
+  const { worth, median, p90, dollarsPerMetre, slices } = data;
   const top1 = data.heights[99],
     top01 = slices.at(-1).height;
   const dollarsAt = (m) => m * dollarsPerMetre;
-  // Net worth at percentile p, read between bar averages. The 50 mark is the median itself.
+  // Net worth at percentile p, read between bar averages. The 50 and 90
+  // marks are the median and the 90th percentile themselves.
   const worthAt = (p) => {
     const i = clamp(Math.floor(p), 1, 99),
-      at = (q) => (q === 50 ? median : worth[q - 1]);
+      at = (q) => (q === 50 ? median : q === 90 ? p90 : worth[q - 1]);
     return mix(at(i), at(i + 1), p - i);
   };
   // Level with the bar beside it, never below the floor
@@ -61,7 +62,8 @@ export function course(data) {
       b = trackAt(50 + i / 40);
     climb.push({ ...b, d: a.d + Math.hypot(b.x - a.x, b.h - a.h, b.z - a.z) });
   }
-  const climbLength = climb.at(-1).d;
+  const climbLength = climb.at(-1).d,
+    toP90 = climb[1600].d; // 40 points a percentile, from the 50th
   const climbAt = (d) => {
     let lo = 0,
       hi = climb.length - 1;
@@ -83,17 +85,22 @@ export function course(data) {
     { h: worthAt(1) / dollarsPerMetre, money: money(worthAt(1)), place: "Percentile 1" },
     { h: EYE, money: money(median), place: "Median" },
     {
+      h: p90 / dollarsPerMetre,
+      money: short(p90),
+      place: `90th percentile. The top 10% of families hold ${Math.round(data.top10Share)}% of all wealth.`,
+    },
+    {
       h: top1,
       money: short(worth[99]),
       place: `Top 1% average. Split into tenths, it runs from ${short(slices[0].worth)} to ${short(slices.at(-1).worth)}.`
     },
     { h: top01, money: short(slices.at(-1).worth), place: "Top 0.1% average" },
   ];
-  // One shared ramp gives both long legs the same cruise speed, so the longer
+  // One shared ramp gives the two long legs the same cruise speed, so the longer
   // wait comes only from the larger dollar gap.
-  const LEG = [4.5, 4.5, 9],
-    legRatio = (top01 - top1) / climbLength,
-    RAMP = clamp((LEG[1] * legRatio - LEG[2]) / (legRatio - 1), 0.4, LEG[1] / 2);
+  const LEG = [4.5, 3.5, 4.5, 9],
+    legRatio = (top01 - top1) / (climbLength - toP90),
+    RAMP = clamp((LEG[2] * legRatio - LEG[3]) / (legRatio - 1), 0.4, LEG[2] / 2);
   const area = (x) => x * x * x - (x * x * x * x) / 2;
   function climbed(t, dur) {
     if (t <= 0) return 0;
@@ -121,9 +128,11 @@ export function course(data) {
         ...blend(BOARD, ACROSS, smooth(0.35, 1, u)),
       };
     const done = climbed(u * LEG[i], LEG[i]);
-    // Swing out while following the bar tops
-    if (i === 1) {
-      const at = climbAt(done * climbLength);
+    // Along the bar tops to the 90th percentile, still in the boarding lane
+    if (i === 1) return { ...climbAt(done * toP90), x: LANE };
+    // Swing out while following the rest
+    if (i === 2) {
+      const at = climbAt(mix(toP90, climbLength, done));
       return {
         ...at,
         x: mix(LANE, OUT.x, smooth(0, 1, u)),
@@ -160,6 +169,9 @@ export function course(data) {
     ],
     [
       { k: data.meanHeight, name: "Average family" },
+      { k: p90 / dollarsPerMetre, name: "90th percentile" },
+    ],
+    [
       { k: data.top1From / dollarsPerMetre, name: "Entry to the top 1%" },
       { k: 154, name: "UN Secretariat", height: "505 ft" },
       { k: top1, name: "Top 1% average" },
@@ -202,12 +214,15 @@ export function course(data) {
     START,
     LEG,
     RETURN: 7,
-    names: ["Percentile 1", "Median", "Top 1%", "Top 0.1%"],
+    names: ["Percentile 1", "Median", "Top 10%", "Top 1%", "Top 0.1%"],
     stops,
     marks,
     legPose,
     returnPose,
-    stopPose: (at) => (at < 3 ? legPose(at, 0) : legPose(2, 1)),
+    last: LEG.length,
+    // Which kind of reading each leg takes
+    part: (leg) => (leg === 0 ? 0 : leg < 3 ? 1 : 2),
+    stopPose: (at) => (at < LEG.length ? legPose(at, 0) : legPose(LEG.length - 1, 1)),
     reading,
   };
 }

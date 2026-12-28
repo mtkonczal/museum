@@ -236,7 +236,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
     Object.assign(ride, { phase: "hold", at });
     const stop = plan.stops[at];
     show(stop.h, stop.money, stop.place);
-    row.change({ lit: at === 1 ? 50 : 0 });
+    row.change({ lit: [0, 50, 90][at] ?? 0 });
   }
   function goHome() {
     if (reduced.matches) return leave();
@@ -285,7 +285,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       depart(0);
     } else if (ride.phase === "move") arrive();
     else if (ride.phase === "return") leave(true);
-    else if (ride.phase === "hold") ride.at === 3 ? goHome() : depart(ride.at);
+    else if (ride.phase === "hold") ride.at === plan.last ? goHome() : depart(ride.at);
   }
   // Back on the deck. After the full return the visitor is already there and
   // keeps their view; leaving early puts them at the platform.
@@ -320,7 +320,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       if (u >= 1) return arrive();
       const pose = plan.legPose(ride.leg, u);
       place(pose, ride.leg ? ease : 0, ease);
-      moving(pose, ride.leg);
+      moving(pose, plan.part(ride.leg));
     } else if (ride.phase === "return") {
       const u = ride.t / plan.RETURN;
       if (u >= 1) {
@@ -343,7 +343,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
           ? `Loading the city ${percent}%`
           : "Start the ride";
     if (ride.phase === "hold")
-      return ride.at === 3 ? "Back to the museum" : `Next stop: ${plan.names[ride.at + 1]}`;
+      return ride.at === plan.last ? "Back to the museum" : `Next stop: ${plan.names[ride.at + 1]}`;
     if (ride.phase === "move") return `Skip to ${plan.names[ride.leg + 1]}`;
     if (ride.phase === "return" || ride.phase === "leaving") return "Skip to the museum";
     return "Skip to the platform";
