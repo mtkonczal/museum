@@ -7,21 +7,21 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Survey of Consumer Finances (2025) | Working Macro Museum Prototype</title>
-    <meta name="claude:search" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median household stands at eye height. The top 1% average is 307 meters up, above most of Midtown. Visitors move between viewpoints, switch between day and dusk, and read net worth at each percentile. A 3D data visualization and museum prototype." />
-    <meta name="description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median household stands at eye height. The top 1% average is 307 meters up, above most of Midtown." />
+    <meta name="claude:search" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown. Visitors move between viewpoints, switch between day and dusk, and read net worth at each percentile. A 3D data visualization and museum prototype." />
+    <meta name="description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown." />
     <meta name="robots" content="noindex" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Working Macro Museum" />
     <meta property="og:title" content="U.S. Wealth Distribution, 2025 (prototype)" />
-    <meta property="og:description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median household stands at eye height. The top 1% average is 307 meters up, above most of Midtown." />
+    <meta property="og:description" content="Walk along the 2025 U.S. wealth distribution on Roosevelt Island, at one meter per percentile. The median family's bar is as tall as an adult. The top 1% average is 307 meters up, above most of Midtown." />
     <meta property="og:url" content="https://museum.workingmacro.org/wealth/" />
     <meta property="og:image" content="https://museum.workingmacro.org/wealth/card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-CLM_J3Yj.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Xe3EJlsU.css">
+    <script type="module" crossorigin src="./assets/index-BEr0a-C8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D2onWf1D.css">
   </head>
   <body>
     <main id="stage"></main>
@@ -41,7 +41,7 @@
 
     <div id="horizonBar" hidden aria-live="polite">
       <div class="hz-item">
-        <span class="hz-label">Altitude</span>
+        <span class="hz-label">Eye altitude</span>
         <span id="hzAlt" class="hz-value">307.5 m</span>
       </div>
       <div class="hz-item">
@@ -71,7 +71,7 @@
       </div>
       <div id="readoutBody">
         <p id="readoutSub" class="readout-sub">
-          100 m along Roosevelt Island (1 m per percentile). Median equals standing eye height (1.72 m).
+          100 m along Roosevelt Island (1 m per percentile). The median family's net worth is set to an adult's height (1.72 m). Click a bar for its balance sheet, or take the ride.
         </p>
         <div id="readoutStats" class="stats-grid">
           <div>
@@ -93,15 +93,35 @@
         </div>
         <div id="readoutCutoff" class="readout-cutoff"></div>
         <div id="balanceBlock" class="balance-block" hidden>
-          <div class="balance-heading">Balance sheet composition</div>
+          <div class="balance-heading">Assets, with debt below on the same scale</div>
           <div id="balanceBar" class="balance-bar" role="img" aria-label="Asset composition bar"></div>
+          <div id="debtBar" class="balance-bar debt-bar" role="img" aria-label="Total debt on the same dollar scale"><span></span></div>
           <div id="balanceRows" class="balance-rows"></div>
         </div>
         <div id="readoutNote" class="readout-note">
-          Source: Federal Reserve 2025 SCF Summary Extract (2025 dollars, excludes Forbes 400).
+          Source: Federal Reserve, 2025 Survey of Consumer Finances (2025 dollars). Excludes the Forbes 400.
         </div>
       </div>
     </aside>
+
+    <section id="ridePanel" aria-label="Elevator" hidden>
+      <div class="ride-now" aria-hidden="true">
+        <span id="rideDollars"></span>
+        <span id="rideMeters"></span>
+      </div>
+      <p id="ridePlace" aria-hidden="true"></p>
+      <ul id="rideMarks" aria-live="polite"></ul>
+      <p id="rideHint">Drag to look around.</p>
+    </section>
+    <button
+      id="ridePrompt"
+      type="button"
+      aria-keyshortcuts="e"
+      title="Ride from percentile 1 to the median, the top 1% and the top 0.1%, then straight back"
+    >
+      <kbd>E</kbd> <span id="ridePromptLabel">Begin the ride</span>
+    </button>
+    <div id="rideFade" aria-hidden="true"></div>
 
     <button id="sitPrompt" type="button" hidden>
       <kbd>B</kbd> <span id="sitLabel">Sit on bench</span>
@@ -152,14 +172,6 @@
         <button type="button" data-tail="0.1" aria-pressed="false" title="Top 0.1% (1,188 m)">0.1%</button>
       </div>
       <button
-        id="elevatorBtn"
-        type="button"
-        aria-keyshortcuts="e"
-        title="Ride the elevator between ground, Top 1%, and Top 0.1%"
-      >
-        <kbd>E</kbd> <span id="elevatorLabel">Ride to Top</span>
-      </button>
-      <button
         id="landmarksBtn"
         type="button"
         aria-keyshortcuts="h"
@@ -198,11 +210,11 @@
             <dt>Click column</dt>
             <dd>Inspect percentile or tail balance sheet</dd>
             <dt><kbd>E</kbd></dt>
-            <dd>Ride elevator: Median, Top 1%, Top 0.1%</dd>
+            <dd>Take the ride; press again for the next stop, <kbd>Esc</kbd> to get off</dd>
             <dt><kbd>T</kbd></dt>
             <dd>Switch top-tail mode (1% or 0.1%)</dd>
             <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
-            <dd>Walk or fly laterally (hold <kbd>Shift</kbd> for speed)</dd>
+            <dd>Walk on the court (hold <kbd>Shift</kbd> for speed)</dd>
             <dt><kbd>L</kbd></dt>
             <dd>Pointer-lock look (<kbd>Esc</kbd> to exit)</dd>
             <dt><kbd>H</kbd></dt>
@@ -214,6 +226,11 @@
             <dt><kbd>1</kbd> to <kbd>9</kbd></dt>
             <dd>Jump directly to viewpoints</dd>
           </dl>
+          <p class="help-credit">
+            Wealth figures are averages from the survey's public file and can differ slightly from
+            the Federal Reserve's published tables. A bar's breakdown can rest on as few as 13
+            sampled families.
+          </p>
           <p class="help-credit">
             City data: aerial photos from NYS ITS (2024) and USGS; buildings, street trees
             and parks from NYC Open Data;
