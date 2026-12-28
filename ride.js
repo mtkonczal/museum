@@ -196,7 +196,7 @@ export function createRide({ study, camera, scene, renderer, aboard, ashore }) {
       offPitch: ride.look ? camera.rotation.x - pose.pitch : 0,
     });
   }
-  // At the top 10%, 1% and 0.1% the numbers are set large
+  // At the top 10%, 1% and 0.1% the name and height are set bold
   function show(h, dollars, where, note = "", big = false) {
     panel.classList.toggle("big", big);
     $("rideNote").textContent = note;
