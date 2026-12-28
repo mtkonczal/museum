@@ -1034,7 +1034,6 @@ output {
 }
 .big #rideDollars {
   font-size: 64px;
-  color: #0f5c66;
 }
 .big :is(#rideHeight, #ridePlace) {
   font-weight: 700;
