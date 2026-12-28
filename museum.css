@@ -1018,7 +1018,7 @@ output {
   justify-content: space-between;
 }
 #rideDollars {
-  font: 600 40px/1.1 Georgia, serif;
+  font: 600 36px/1.1 Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 #rideHeight {

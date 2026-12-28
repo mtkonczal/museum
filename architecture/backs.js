@@ -66,15 +66,17 @@ export function growthBacks({ box: solid }) {
         put(m.bronze, s, 0.16, y, w, 0.28, 0.07);
     }
   }
+  // Clear of the room's own walls, which have no thickness
+  const gap = 0.06;
   // North, then east, then the west wall above the Prices roof
   face(19, 4, 0, (mat, s, out, y, w, d, h) =>
-    box(mat, s - 9.5, y, 25 + out, w, h, d),
+    box(mat, s - 9.5, y, 25 + gap + out, w, h, d),
   );
   face(25.1, 5, 0, (mat, s, out, y, w, d, h) =>
-    box(mat, -9.5 - out, y, s - 0.1, d, h, w),
+    box(mat, -9.5 - gap - out, y, s - 0.1, d, h, w),
   );
   face(25.1, 5, 8.6, (mat, s, out, y, w, d, h) =>
-    box(mat, 9.5 + out, y, s - 0.1, d, h, w),
+    box(mat, 9.5 + gap + out, y, s - 0.1, d, h, w),
   );
   // Roof paving around the skylight
   const roof = WINTER ? evening(own(m.stone)) : base;
@@ -83,7 +85,7 @@ export function growthBacks({ box: solid }) {
     [8.4, 13.5, 2.2, 23],
     [1.4, 23.2, 11.8, 3.6],
   ])
-    box(roof, u, 14.03, v, w, 0.06, d);
+    box(roof, u, 14.1, v, w, 0.06, d);
 }
 
 // The open ground around the galleries, laid out as formal gardens so the

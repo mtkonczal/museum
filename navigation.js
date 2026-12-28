@@ -958,6 +958,7 @@ export function navigate(layout, camera, renderer, scene, initial) {
       } else if (e.repeat) return;
       else if (k === "e") ride.start();
       else if (k === "escape") ride.leave();
+      else if (k === "l") $("lookButton").click();
       return;
     }
     if (!document.body.dataset.ready || (k === "m" && e.repeat)) return;
